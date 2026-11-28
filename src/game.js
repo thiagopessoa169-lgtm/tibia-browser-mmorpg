@@ -3,12 +3,36 @@
 const TILE=32, MAP_W=72, MAP_H=48, WORLD_W=MAP_W*TILE, WORLD_H=MAP_H*TILE;
 class WorldScene extends Phaser.Scene {
   constructor(){super("WorldScene")}
+  getAvatarTexture(appearance){
+    const avatar=window.AetheriaAvatar;
+    if(!avatar)return "player";
+    const safe=avatar.sanitize(appearance||avatar.defaults);
+    const raw=JSON.stringify(safe);
+    let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
+    const key="avatar-"+(hash>>>0).toString(16);
+    if(!this.textures.exists(key)){
+      const canvas=document.createElement("canvas");canvas.width=64;canvas.height=80;
+      avatar.draw(canvas,safe);this.textures.addCanvas(key,canvas);
+    }
+    return key;
+  }
+  setCameraZoom(value){
+    this.cameraZoom=Phaser.Math.Clamp(Number(value)||1.25,.8,2.1);
+    this.cameras.main.setZoom(this.cameraZoom);
+    const label=document.getElementById("zoom-level");if(label)label.textContent=Math.round(this.cameraZoom*100)+"%";
+    return this.cameraZoom;
+  }
+  adjustCameraZoom(delta){return this.setCameraZoom(this.cameraZoom+delta)}
   create(data={}){
     this.mapId=["bosque-antigo","ruinas-elyndor"].includes(data.mapId)?data.mapId:"aetheria-village";
     this.mapTransitioning=false;
-    this.createTextures(); this.drawWorld(); this.createPlayer(); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.createVillagers(); this.createHerbNodes(); this.createRuneNodes(); this.createMonsters(); this.createPortals();
+    this.createTextures(); this.drawWorld(); this.createPlayer(data.appearance); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.createVillagers(); this.createHerbNodes(); this.createRuneNodes(); this.createMonsters(); this.createPortals();
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
-    this.cameras.main.startFollow(this.player,true,.085,.085); this.cameras.main.setZoom(1.25);
+    this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
+    const zoomIn=document.getElementById("zoom-in"),zoomOut=document.getElementById("zoom-out");
+    if(zoomIn)zoomIn.onclick=()=>this.adjustCameraZoom(.12);
+    if(zoomOut)zoomOut.onclick=()=>this.adjustCameraZoom(-.12);
+    this.input.on("wheel",(_pointer,_objects,_dx,deltaY)=>this.adjustCameraZoom(deltaY<0?.1:-.1));
     this.cursors=this.input.keyboard.createCursorKeys();
     // addKeys captura W/A/S/D por padrão e pode impedir que inputs recebam essas letras.
     // Desabilitamos a captura padrão para que o navegador processe a digitação normalmente.
@@ -79,6 +103,8 @@ class WorldScene extends Phaser.Scene {
     if(this.dialoguePanel)this.dialoguePanel.hidden=true;
     this.wasInArena = false;
     window.AetheriaWorld = {
+      setAppearance: (appearance) => { this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance; if(this.player?.active)this.player.setTexture(this.getAvatarTexture(this.playerAppearance)); },
+      setZoom: (value) => this.setCameraZoom(value),
       setLocalPosition: (x, y) => {
         if (Number.isFinite(x) && Number.isFinite(y)) this.player.setPosition(
           Phaser.Math.Clamp(x, 16, WORLD_W - 16),
@@ -165,7 +191,7 @@ class WorldScene extends Phaser.Scene {
     else if(this.mapId==="bosque-antigo"){const clearing=this.add.graphics().setDepth(4);clearing.fillStyle(0x293d2d,.42).fillEllipse(36*TILE+16,24*TILE+16,420,300);this.add.text(36*TILE+16,14*TILE,"BOSQUE ANTIGO",{fontFamily:"Georgia,serif",fontSize:"18px",color:"#e0e8c3",stroke:"#263523",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
     else{const plaza=this.add.graphics().setDepth(4);plaza.fillStyle(0x3c4a4b,.5).fillCircle(36*TILE+16,24*TILE+16,190);plaza.lineStyle(5,0x9b9a82,.8).strokeCircle(36*TILE+16,24*TILE+16,155);this.add.text(36*TILE+16,18*TILE,"SANTUÁRIO ESQUECIDO",{fontFamily:"Georgia,serif",fontSize:"18px",color:"#d7d3b8",stroke:"#303b3b",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
   }
-  createPlayer(){this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,"player");this.player.setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,12);this.player.speed=145}
+  createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture);this.player.setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(23,43);this.player.speed=145}
   createVillagers(){
     this.villagers=this.physics.add.staticGroup();
     const characters=this.mapId==="ruinas-elyndor"?[
@@ -804,7 +830,10 @@ class WorldScene extends Phaser.Scene {
     if(!Number.isFinite(x) || !Number.isFinite(y)) return;
     let remote = this.remotePlayers.get(data.user_id);
     if(!remote){
-      const sprite = this.add.image(x,y,"player").setTint(0x91c9e8).setDepth(y+30);
+      const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
+      const texture=appearance?this.getAvatarTexture(appearance):"player";
+      const sprite = this.add.image(x,y,texture).setDepth(y+30);
+      if(!appearance)sprite.setTint(0x91c9e8);
       const label = this.add.text(x,y-28,String(data.name || "Aventureiro"),{
         fontFamily:"Arial",fontSize:"10px",color:"#d8efff",
         stroke:"#142b3b",strokeThickness:3
@@ -812,6 +841,7 @@ class WorldScene extends Phaser.Scene {
       remote = {
         sprite,label,targetX:x,targetY:y,
         characterId:data.character_id || null,
+        appearanceKey:appearance?texture:null,
         lastUpdateAt:Number(data.sent_at)||0
       };
       this.remotePlayers.set(data.user_id,remote);
@@ -822,6 +852,8 @@ class WorldScene extends Phaser.Scene {
       remote.targetX = x;
       remote.targetY = y;
       remote.characterId = data.character_id || remote.characterId;
+      const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
+      if(appearance){const texture=this.getAvatarTexture(appearance);if(remote.appearanceKey!==texture){remote.sprite.setTexture(texture).clearTint();remote.appearanceKey=texture;}}
       if (incomingAt) remote.lastUpdateAt = incomingAt;
       remote.label.setText(String(data.name || "Aventureiro"));
     }
