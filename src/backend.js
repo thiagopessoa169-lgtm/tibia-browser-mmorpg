@@ -208,8 +208,8 @@
     state.lastPersistAt = 0;
     state.lastBroadcastAt = 0;
     state.mapId = ["bosque-antigo","ruinas-elyndor"].includes(current.map_id) ? current.map_id : "aetheria-village";
-    window.AetheriaWorld?.loadMap?.(state.mapId, x, y, { level: currentLevel, hp: currentHp, max_hp: currentMaxHp, xp: currentXp });
     window.AetheriaWorld?.setAppearance?.(current.appearance);
+    window.AetheriaWorld?.loadMap?.(state.mapId, x, y, { level: currentLevel, hp: currentHp, max_hp: currentMaxHp, xp: currentXp });
     window.AetheriaAvatar?.setAppearance?.(current.appearance);
     window.AetheriaWorld?.loadProgress?.({ level: currentLevel, hp: currentHp, max_hp: currentMaxHp, xp: currentXp });
     $("player-name").textContent = current.name;
