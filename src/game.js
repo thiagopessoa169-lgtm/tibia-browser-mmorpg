@@ -175,12 +175,46 @@ class WorldScene extends Phaser.Scene {
     g.generateTexture("rune-wisp",64,64);
     g.destroy();
   }
+  drawGround(){
+    const key="ground-"+this.mapId;
+    if(!this.textures.exists(key)){
+      const canvas=document.createElement("canvas");
+      canvas.width=WORLD_W;canvas.height=WORLD_H;
+      const ctx=canvas.getContext("2d",{alpha:false});
+      const palettes={
+        "aetheria-village":["#527b58","#587f5d","#4d7654","#5c825f"],
+        "bosque-antigo":["#526b4c","#5b7352","#4b6447","#607856"],
+        "ruinas-elyndor":["#626d6c","#697473","#586363","#707a78"]
+      };
+      const palette=palettes[this.mapId]||palettes["aetheria-village"];
+      for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){
+        const n=(x*17+y*31+x*y*7)%4;
+        const px=x*TILE,py=y*TILE;
+        ctx.fillStyle=palette[n];ctx.fillRect(px,py,TILE,TILE);
+        ctx.fillStyle="rgba(235,235,190,.045)";
+        ctx.fillRect(px+2+(x%5),py+3+(y%4),8,2);
+        ctx.fillStyle="rgba(20,40,28,.07)";
+        ctx.fillRect(px,py+29,TILE,3);
+      }
+      const pathColor=this.mapId==="bosque-antigo"?"#8b8060":this.mapId==="ruinas-elyndor"?"#77766d":"#b4a078";
+      ctx.fillStyle=pathColor;
+      const horizontalStart=this.mapId==="aetheria-village"?7:this.mapId==="bosque-antigo"?3:4;
+      const horizontalEnd=this.mapId==="aetheria-village"?65:this.mapId==="bosque-antigo"?69:68;
+      const verticalStart=this.mapId==="aetheria-village"?8:this.mapId==="bosque-antigo"?7:6;
+      const verticalEnd=this.mapId==="aetheria-village"?40:this.mapId==="bosque-antigo"?42:43;
+      ctx.fillRect(horizontalStart*TILE,24*TILE,(horizontalEnd-horizontalStart)*TILE,TILE);
+      ctx.fillRect(36*TILE,verticalStart*TILE,TILE,(verticalEnd-verticalStart)*TILE);
+      if(this.mapId!=="bosque-antigo"){
+        ctx.fillStyle=this.mapId==="ruinas-elyndor"?"#99917b":"#b4a078";
+        ctx.fillRect(33*TILE,21*TILE,7*TILE,7*TILE);
+      }
+      this.textures.addCanvas(key,canvas);
+    }
+    this.add.image(0,0,key).setOrigin(0).setDepth(-1000);
+  }
   drawWorld(){
     this.obstacles=this.physics.add.staticGroup();
-    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const n=(x*17+y*31+x*y*7)%4;const tile=this.add.image(x*TILE+16,y*TILE+16,"grass"+n).setDepth(y*TILE);if(this.mapId==="bosque-antigo")tile.setTint(0x788b69);else if(this.mapId==="ruinas-elyndor")tile.setTint(0x777b80)}
-    if(this.mapId==="bosque-antigo"){for(let x=3;x<69;x++)this.add.image(x*TILE+16,24*TILE+16,"path").setTint(0x8b8060).setDepth(24*TILE+1);for(let y=7;y<42;y++)this.add.image(36*TILE+16,y*TILE+16,"path").setTint(0x8b8060).setDepth(y*TILE+1)}
-    else if(this.mapId==="ruinas-elyndor"){for(let x=4;x<68;x++)this.add.image(x*TILE+16,24*TILE+16,"path").setTint(0x77766d).setDepth(24*TILE+1);for(let y=6;y<43;y++)this.add.image(36*TILE+16,y*TILE+16,"path").setTint(0x77766d).setDepth(y*TILE+1);for(let y=21;y<28;y++)for(let x=33;x<40;x++)this.add.image(x*TILE+16,y*TILE+16,"path").setTint(0x99917b).setDepth(y*TILE+2)}
-    else{for(let x=7;x<65;x++)this.add.image(x*TILE+16,24*TILE+16,"path").setDepth(24*TILE+1);for(let y=8;y<40;y++)this.add.image(36*TILE+16,y*TILE+16,"path").setDepth(y*TILE+1);for(let y=21;y<28;y++)for(let x=33;x<40;x++)this.add.image(x*TILE+16,y*TILE+16,"path").setDepth(y*TILE+2)}
+    this.drawGround();
     const villageProps=[[15,17,"house"],[20,17,"house"],[52,17,"house"],[57,17,"house"],[15,31,"house"],[20,31,"house"],[52,31,"house"],[57,31,"house"],[10,10,"tree"],[13,8,"tree"],[24,9,"tree"],[47,9,"tree"],[61,10,"tree"],[8,37,"tree"],[13,39,"tree"],[25,38,"tree"],[47,39,"tree"],[63,37,"tree"],[29,15,"rock"],[43,14,"rock"],[29,33,"rock"],[44,34,"rock"]];
     const forestProps=[[8,8,"tree"],[13,12,"tree"],[20,7,"tree"],[27,11,"tree"],[45,8,"tree"],[53,12,"tree"],[63,8,"tree"],[9,37,"tree"],[18,40,"tree"],[27,36,"tree"],[45,39,"tree"],[56,36,"tree"],[65,39,"tree"],[18,20,"rock"],[27,29,"rock"],[48,19,"rock"],[57,29,"rock"]];
     const ruinProps=[[9,10,"ruin-pillar"],[16,10,"ruin-wall"],[23,10,"ruin-pillar"],[49,10,"ruin-pillar"],[56,10,"ruin-wall"],[63,10,"ruin-pillar"],[9,38,"ruin-pillar"],[16,38,"ruin-wall"],[23,38,"ruin-pillar"],[49,38,"ruin-pillar"],[56,38,"ruin-wall"],[63,38,"ruin-pillar"],[20,18,"rock"],[52,18,"rock"],[20,31,"rock"],[52,31,"rock"],[30,17,"ruin-crystal"],[42,31,"ruin-crystal"],[34,8,"ruin-crystal"],[38,40,"ruin-crystal"]];
@@ -720,14 +754,21 @@ class WorldScene extends Phaser.Scene {
     if(levelLabel)levelLabel.textContent="Nível "+this.playerLevel+" · Aventureiro";
     this.updatePlayerHud();
   }
-  applyServerHp(serverHp){
+  applyServerHp(serverHp,serverMaxHp){
     if(this.playerRespawning) return;
-    const nextHp=Phaser.Math.Clamp(Math.floor(Number(serverHp)),0,this.playerMaxHp);
-    if(!Number.isFinite(nextHp) || nextHp>=this.playerHp) return;
-    this.damagePlayer(this.playerHp-nextHp);
-    this.showCombatMessage(nextHp<=0
-      ? "Você foi derrotado na arena!"
-      : "Você recebeu dano na arena.");
+    const maxHp=Number(serverMaxHp);
+    if(Number.isFinite(maxHp)&&maxHp>0)this.playerMaxHp=Math.floor(maxHp);
+    const value=Number(serverHp);
+    if(!Number.isFinite(value))return;
+    const nextHp=Phaser.Math.Clamp(Math.floor(value),0,this.playerMaxHp);
+    if(nextHp===this.playerHp)return;
+    if(nextHp<this.playerHp){
+      this.damagePlayer(this.playerHp-nextHp);
+      this.showCombatMessage(nextHp<=0?"Você foi derrotado!":"Você recebeu dano.");
+      return;
+    }
+    this.playerHp=nextHp;
+    this.updatePlayerHud();
   }
   damagePlayer(amount){
     if(this.playerRespawning) return;
@@ -960,8 +1001,14 @@ class WorldScene extends Phaser.Scene {
     this.updateRegionalBoss(time);
     this.attackNearbyMonster(time);
     const left=this.cursors.left.isDown||this.keys.A.isDown||this.touchAxisX<-.18,right=this.cursors.right.isDown||this.keys.D.isDown||this.touchAxisX>.18,up=this.cursors.up.isDown||this.keys.W.isDown||this.touchAxisY<-.18,down=this.cursors.down.isDown||this.keys.S.isDown||this.touchAxisY>.18;
-    const speed=this.keys.SHIFT.isDown||this.touchRunning?205:this.player.speed;let vx=(right?1:0)-(left?1:0),vy=(down?1:0)-(up?1:0),len=Math.hypot(vx,vy)||1;
-    vx=vx/len*speed;vy=vy/len*speed;this.player.setVelocity(vx,vy);this.player.setDepth(this.player.y+30);window.AetheriaBackend?.sendPosition({x:this.player.x,y:this.player.y,map_id:this.mapId});
+    const speed=this.keys.SHIFT.isDown||this.touchRunning?205:this.player.speed;
+    let vx=(right?1:0)-(left?1:0),vy=(down?1:0)-(up?1:0),len=Math.hypot(vx,vy)||1;
+    vx=vx/len*speed;vy=vy/len*speed;
+    this.player.setVelocity(vx,vy).setDepth(this.player.y+30);
+    if(time>=(this.nextPositionSyncAt||0)){
+      this.nextPositionSyncAt=time+100;
+      window.AetheriaBackend?.sendPosition({x:this.player.x,y:this.player.y,map_id:this.mapId});
+    }
     this.player.setAngle(vx<0?-4:vx>0?4:0);
   }
 }
