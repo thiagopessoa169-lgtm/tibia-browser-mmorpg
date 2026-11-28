@@ -211,8 +211,9 @@ class WorldScene extends Phaser.Scene {
     const press=(element,callback)=>{if(!element)return;const handler=(event)=>{event.preventDefault();callback();};element.addEventListener("pointerdown",handler);this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>element.removeEventListener("pointerdown",handler));};
     press(attack,()=>{this.touchAttackRequested=true;});press(interact,()=>{this.touchInteractRequested=true;});press(bag,()=>window.AetheriaBackend?.openInventory?.());
     if(run){const start=event=>{event.preventDefault();this.touchRunning=true;run.classList.add("is-active");};const stop=()=>{this.touchRunning=false;run.classList.remove("is-active");};run.addEventListener("pointerdown",start);run.addEventListener("pointerup",stop);run.addEventListener("pointercancel",stop);run.addEventListener("lostpointercapture",stop);this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{run.removeEventListener("pointerdown",start);run.removeEventListener("pointerup",stop);run.removeEventListener("pointercancel",stop);run.removeEventListener("lostpointercapture",stop);});}
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{pad.removeEventListener("pointerdown",onStart);pad.removeEventListener("pointermove",onMove);pad.removeEventListener("pointerup",onEnd);pad.removeEventListener("pointercancel",onEnd);pad.removeEventListener("lostpointercapture",resetStick);resetStick();});
-    document.addEventListener("visibilitychange",()=>{if(document.hidden){resetStick();this.touchRunning=false;}});
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{pad.removeEventListener("pointerdown",onStart);pad.removeEventListener("pointermove",onMove);pad.removeEventListener("pointerup",onEnd);pad.removeEventListener("pointercancel",onEnd);pad.removeEventListener("lostpointercapture",resetStick);document.removeEventListener("visibilitychange",onVisibilityChange);resetStick();});
+    const onVisibilityChange=()=>{if(document.hidden){resetStick();this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;}};
+    document.addEventListener("visibilitychange",onVisibilityChange);
   }
   createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture);this.player.setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145}
   createVillagers(){
@@ -919,6 +920,7 @@ class WorldScene extends Phaser.Scene {
     }
     if(!this.player?.body)return;
     if(this.inventoryOpen){
+      this.touchAttackRequested=false;this.touchInteractRequested=false;
       this.player.setVelocity(0,0);
       if(Phaser.Input.Keyboard.JustDown(this.keys.ESC) || Phaser.Input.Keyboard.JustDown(this.keys.I)){
         window.AetheriaBackend?.closeInventory?.();
@@ -935,7 +937,8 @@ class WorldScene extends Phaser.Scene {
     if(typing || this.playerRespawning){this.player.setVelocity(0,0);return;}
     if(this.dialogueOpen){
       this.player.setVelocity(0,0);
-      if(Phaser.Input.Keyboard.JustDown(this.keys.E) || Phaser.Input.Keyboard.JustDown(this.keys.ESC)){
+      if(Phaser.Input.Keyboard.JustDown(this.keys.E) || Phaser.Input.Keyboard.JustDown(this.keys.ESC) || this.touchInteractRequested){
+        this.touchInteractRequested=false;
         this.closeNpcDialog();
       }
       return;
