@@ -324,3 +324,61 @@ footer{color:#c1d1f2}
  .game-shell:fullscreen .camera-zoom-controls,.game-shell.is-fullscreen .camera-zoom-controls{top:10px;right:10px}
 }
 @media(max-width:420px){.character-options{grid-template-columns:1fr 1fr}.camera-zoom-controls span{min-width:34px;font-size:9px}}
+
+
+/* Controles móveis por toque: joystick analógico e ações acessíveis */
+.touch-controls{display:none;position:absolute;z-index:15;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+.touch-movement,.touch-actions{position:absolute;bottom:clamp(16px,4vh,36px);display:flex;align-items:flex-end;gap:12px;pointer-events:none}
+.touch-movement{left:clamp(14px,3vw,34px)}
+.virtual-joystick{position:relative;width:clamp(112px,17vw,148px);height:clamp(112px,17vw,148px);border-radius:50%;background:radial-gradient(circle,#ffffff20 0 42%,#17284d88 43% 70%,#d8e5ff22 71%);border:2px solid #e7efff99;box-shadow:0 8px 22px #0006;touch-action:none;pointer-events:auto}
+.joystick-ring{position:absolute;inset:13%;border:1px solid #ffffff45;border-radius:50%}
+.joystick-knob{position:absolute;left:50%;top:50%;width:40%;height:40%;border:2px solid #fff2c7;border-radius:50%;background:linear-gradient(145deg,#ffe49a,#e99c72);box-shadow:0 4px 12px #0007;transform:translate(-50%,-50%);pointer-events:none}
+.virtual-joystick.is-active .joystick-knob{filter:brightness(1.08)}
+.touch-run{min-width:65px;min-height:44px;padding:9px 12px;border:1px solid #c7d9ff;border-radius:14px;background:#20375bdc;color:#fff;font-size:12px;font-weight:800;box-shadow:0 5px 14px #0006;pointer-events:auto;touch-action:none}
+.touch-run.is-active{background:#e7b75d;color:#26334e}
+.touch-actions{right:clamp(14px,3vw,34px);gap:10px;align-items:flex-end}
+.touch-action{display:grid;place-items:center;min-width:clamp(62px,10vw,82px);min-height:clamp(62px,10vw,82px);padding:8px;border:2px solid #fff0c2;border-radius:50%;background:linear-gradient(145deg,#354e7ddd,#17284ddd);color:#fff;font-size:11px;font-weight:900;letter-spacing:.2px;box-shadow:0 7px 18px #0007;pointer-events:auto;touch-action:manipulation}
+.touch-action:active{transform:scale(.94);filter:brightness(1.2)}
+.touch-attack{min-width:clamp(76px,12vw,96px);min-height:clamp(76px,12vw,96px);background:linear-gradient(145deg,#f2a06e,#bb4e64);color:#fff}
+.touch-interact{background:linear-gradient(145deg,#79cdb8,#337f83);color:#102e42}
+.touch-bag{min-width:54px;min-height:54px;background:linear-gradient(145deg,#e6c77b,#b58b48);color:#3c3044}
+@media(max-width:800px),(pointer:coarse){
+ .touch-controls{display:block}
+ .game-shell{touch-action:pan-y}
+ .game-shell:fullscreen,.game-shell.is-fullscreen{touch-action:none}
+ .hud{inset:8px 8px auto}
+ .player-card{transform:scale(.88);transform-origin:top left}
+ .location-card{transform:scale(.88);transform-origin:top right}
+ .quest-panel{max-width:42%;max-height:140px;overflow:auto}
+ .hint{display:none}
+}
+@media(max-width:600px){
+ .touch-movement,.touch-actions{bottom:14px}
+ .touch-movement{left:10px;gap:7px}
+ .virtual-joystick{width:116px;height:116px}
+ .touch-run{min-width:54px;min-height:42px;font-size:10px;padding:7px}
+ .touch-actions{right:10px;gap:7px}
+ .touch-action{min-width:60px;min-height:60px;font-size:10px}
+ .touch-attack{min-width:74px;min-height:74px}
+ .touch-bag{min-width:48px;min-height:48px}
+ .camera-zoom-controls{top:52px;right:8px}
+ .fullscreen-toggle{top:8px;left:50%;transform:translateX(-50%)}
+}
+@media(max-width:420px){
+ .virtual-joystick{width:100px;height:100px}
+ .touch-run{display:none}
+ .touch-actions{gap:5px;right:7px}
+ .touch-action{min-width:52px;min-height:52px;font-size:9px}
+ .touch-attack{min-width:66px;min-height:66px}
+ .touch-bag{min-width:44px;min-height:44px}
+}
+@media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+ .touch-movement,.touch-actions{bottom:8px}
+ .virtual-joystick{width:92px;height:92px}
+ .touch-action{min-width:54px;min-height:54px}
+ .touch-attack{min-width:64px;min-height:64px}
+ .touch-bag{min-width:42px;min-height:42px}
+ .hud{inset:6px 8px auto}
+ .player-card{transform:scale(.78)}
+ .quest-panel{max-height:92px}
+}
