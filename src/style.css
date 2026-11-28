@@ -210,3 +210,32 @@ footer{font-size:12px;color:#b2c2ae}
   .control-tip{gap:3px}
   .control-tip kbd{font-size:8px;padding:1px 4px}
 }
+
+
+/* Nova experiência escolar — primeira camada visual */
+:root{--aether-ink:#17243a;--aether-panel:#fffaf0;--aether-line:#b8c6df;--aether-gold:#ffd36b;--aether-leaf:#77d8bd;--aether-muted:#52627d}
+html,body{background:radial-gradient(ellipse at 12% 0%,#354f83 0%,#202e54 42%,#111b35 100%);color:#f8f6ff}
+body{padding:20px}
+.topbar{border-bottom-color:#ffffff26}
+.brand-mark{border:1px solid #ffe4a0;background:linear-gradient(145deg,#ffd36b,#f28f78);color:#43335a;box-shadow:0 6px 20px #090f2d66}
+.brand strong{color:#fff3d1}
+.brand small{color:#c8d9ff}
+.world-status{border-color:#a9c8ff55;background:#182747dd;color:#e5edff}
+.status-dot{background:#7be5c4;box-shadow:0 0 12px #7be5c4}
+.account-panel,.account-bar{border:1px solid #c6d7ff66;background:linear-gradient(135deg,#263d68f5,#1a294cf5);box-shadow:0 15px 40px #080f2b88,inset 0 1px #ffffff20}
+.panel-title{color:#ffe5a8}
+.panel-subtitle,.status-message{color:#d0dcf5}
+.auth-form label,.character-form label{color:#dce6ff}
+.auth-form input,.character-form input{background:#101c38;border-color:#718bb9;color:#fff}
+.account-panel button,.account-bar button,.npc-quest-accept{background:linear-gradient(180deg,#ffe49a,#ffc66e);border-color:#fff0bd;color:#382b4d;box-shadow:0 3px 0 #a66e56,0 7px 16px #080f2b55}
+.account-panel button.secondary,.account-bar button.secondary{background:linear-gradient(180deg,#536d9e,#344b79);border-color:#91b3ed;color:#fff}
+.game-shell{border:2px solid #e2c6ff;border-radius:20px;box-shadow:0 0 0 5px #d7b9ff20,0 25px 75px #080f2bbb,0 0 42px #89baff20}
+#game{background:linear-gradient(135deg,#84d6bd,#8fb4ed)}
+.player-card,.location-card,.quest-panel{border-color:#c9d8ff99;background:linear-gradient(135deg,#1b2e53f2,#101d3af2)}
+.player-info strong,.location-card strong{color:#fff0c9}
+.hint{border-color:#c8d8ff99;background:linear-gradient(90deg,#182b4df5,#334d78f5,#182b4df5);color:#f7f5ff}
+.fullscreen-toggle{position:absolute;z-index:12;top:17px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid #f7dfa5;border-radius:999px;background:#17284ddd;color:#fff2ca;font:700 11px system-ui;cursor:pointer;box-shadow:0 5px 16px #0005;backdrop-filter:blur(8px)}
+.fullscreen-toggle:hover{filter:brightness(1.15)}
+.fullscreen-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+footer{color:#c1d1f2}
+@media(max-width:600px){body{padding:8px}.fullscreen-toggle{top:8px;padding:6px 9px;font-size:10px}.fullscreen-toggle span{display:none}}
