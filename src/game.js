@@ -33,6 +33,7 @@ class WorldScene extends Phaser.Scene {
     if(zoomIn)zoomIn.onclick=()=>this.adjustCameraZoom(.12);
     if(zoomOut)zoomOut.onclick=()=>this.adjustCameraZoom(-.12);
     this.input.on("wheel",(_pointer,_objects,_dx,deltaY)=>this.adjustCameraZoom(deltaY<0?.1:-.1));
+    this.setupTouchControls();
     this.cursors=this.input.keyboard.createCursorKeys();
     // addKeys captura W/A/S/D por padrão e pode impedir que inputs recebam essas letras.
     // Desabilitamos a captura padrão para que o navegador processe a digitação normalmente.
@@ -190,6 +191,28 @@ class WorldScene extends Phaser.Scene {
     if(this.mapId==="aetheria-village"){const arenaX=31*TILE,arenaY=35*TILE,arenaW=12*TILE,arenaH=9*TILE;const arena=this.add.graphics().setDepth(4);arena.fillStyle(0x294b68,.34).fillRect(arenaX,arenaY,arenaW,arenaH);arena.lineStyle(5,0xa7d5e8,.95).strokeRect(arenaX,arenaY,arenaW,arenaH);this.add.text(arenaX+arenaW/2,arenaY+18,"ARENA DE AETHERIA",{fontFamily:"Georgia,serif",fontSize:"16px",color:"#e2f4ff",stroke:"#17334a",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
     else if(this.mapId==="bosque-antigo"){const clearing=this.add.graphics().setDepth(4);clearing.fillStyle(0x293d2d,.42).fillEllipse(36*TILE+16,24*TILE+16,420,300);this.add.text(36*TILE+16,14*TILE,"BOSQUE ANTIGO",{fontFamily:"Georgia,serif",fontSize:"18px",color:"#e0e8c3",stroke:"#263523",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
     else{const plaza=this.add.graphics().setDepth(4);plaza.fillStyle(0x3c4a4b,.5).fillCircle(36*TILE+16,24*TILE+16,190);plaza.lineStyle(5,0x9b9a82,.8).strokeCircle(36*TILE+16,24*TILE+16,155);this.add.text(36*TILE+16,18*TILE,"SANTUÁRIO ESQUECIDO",{fontFamily:"Georgia,serif",fontSize:"18px",color:"#d7d3b8",stroke:"#303b3b",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
+  }
+  setupTouchControls(){
+    this.touchAxisX=0;this.touchAxisY=0;this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;
+    const pad=document.getElementById("virtual-joystick"),knob=document.getElementById("joystick-knob");
+    const attack=document.getElementById("touch-attack"),interact=document.getElementById("touch-interact"),run=document.getElementById("touch-run"),bag=document.getElementById("touch-bag");
+    if(!pad||!knob)return;
+    const resetStick=()=>{this.touchAxisX=0;this.touchAxisY=0;pad.classList.remove("is-active");knob.style.transform="translate(-50%,-50%)";};
+    const moveStick=(event)=>{
+      const rect=pad.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+      const max=rect.width*.31,dx=event.clientX-cx,dy=event.clientY-cy,len=Math.hypot(dx,dy)||1,scale=Math.min(1,max/len);
+      const x=dx*scale,y=dy*scale;this.touchAxisX=x/max;this.touchAxisY=y/max;
+      knob.style.transform="translate(calc(-50% + "+x+"px),calc(-50% + "+y+"px))";pad.classList.add("is-active");
+    };
+    const onStart=(event)=>{event.preventDefault();pad.setPointerCapture?.(event.pointerId);moveStick(event);};
+    const onMove=(event)=>{if(pad.hasPointerCapture?.(event.pointerId))moveStick(event);};
+    const onEnd=(event)=>{if(pad.hasPointerCapture?.(event.pointerId))pad.releasePointerCapture(event.pointerId);resetStick();};
+    pad.addEventListener("pointerdown",onStart);pad.addEventListener("pointermove",onMove);pad.addEventListener("pointerup",onEnd);pad.addEventListener("pointercancel",onEnd);pad.addEventListener("lostpointercapture",resetStick);
+    const press=(element,callback)=>{if(!element)return;const handler=(event)=>{event.preventDefault();callback();};element.addEventListener("pointerdown",handler);this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>element.removeEventListener("pointerdown",handler));};
+    press(attack,()=>{this.touchAttackRequested=true;});press(interact,()=>{this.touchInteractRequested=true;});press(bag,()=>window.AetheriaBackend?.openInventory?.());
+    if(run){const start=event=>{event.preventDefault();this.touchRunning=true;run.classList.add("is-active");};const stop=()=>{this.touchRunning=false;run.classList.remove("is-active");};run.addEventListener("pointerdown",start);run.addEventListener("pointerup",stop);run.addEventListener("pointercancel",stop);run.addEventListener("lostpointercapture",stop);this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{run.removeEventListener("pointerdown",start);run.removeEventListener("pointerup",stop);run.removeEventListener("pointercancel",stop);run.removeEventListener("lostpointercapture",stop);});}
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{pad.removeEventListener("pointerdown",onStart);pad.removeEventListener("pointermove",onMove);pad.removeEventListener("pointerup",onEnd);pad.removeEventListener("pointercancel",onEnd);pad.removeEventListener("lostpointercapture",resetStick);resetStick();});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden){resetStick();this.touchRunning=false;}});
   }
   createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture);this.player.setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145}
   createVillagers(){
@@ -632,7 +655,8 @@ class WorldScene extends Phaser.Scene {
     return true;
   }
   attackNearbyMonster(time){
-    if(!Phaser.Input.Keyboard.JustDown(this.keys.SPACE) || time<this.attackCooldownAt || this.playerRespawning) return;
+    const touchAttack=Boolean(this.touchAttackRequested);this.touchAttackRequested=false;
+    if((!Phaser.Input.Keyboard.JustDown(this.keys.SPACE)&&!touchAttack) || time<this.attackCooldownAt || this.playerRespawning) return;
     if(this.attackNearbyPlayer(time)) return;
     if(this.attackRegionalBoss(time))return;
     this.attackCooldownAt=time+550;
@@ -916,7 +940,7 @@ class WorldScene extends Phaser.Scene {
       }
       return;
     }
-    if(Phaser.Input.Keyboard.JustDown(this.keys.E)){if(this.findNearbyPortal()){this.transitionMap();return;}if(this.interactWithNpc())return;if(this.interactWithHerb())return;if(this.interactWithRune())return;}
+    if(Phaser.Input.Keyboard.JustDown(this.keys.E)||this.touchInteractRequested){this.touchInteractRequested=false;if(this.findNearbyPortal()){this.transitionMap();return;}if(this.interactWithNpc())return;if(this.interactWithHerb())return;if(this.interactWithRune())return;}
     this.findNearbyPortal();
     this.findNearbyNpc();
     this.findNearbyHerb();
@@ -932,8 +956,8 @@ class WorldScene extends Phaser.Scene {
     this.updateMonsters(time);
     this.updateRegionalBoss(time);
     this.attackNearbyMonster(time);
-    const left=this.cursors.left.isDown||this.keys.A.isDown,right=this.cursors.right.isDown||this.keys.D.isDown,up=this.cursors.up.isDown||this.keys.W.isDown,down=this.cursors.down.isDown||this.keys.S.isDown;
-    const speed=this.keys.SHIFT.isDown?205:this.player.speed;let vx=(right?1:0)-(left?1:0),vy=(down?1:0)-(up?1:0),len=Math.hypot(vx,vy)||1;
+    const left=this.cursors.left.isDown||this.keys.A.isDown||this.touchAxisX<-.18,right=this.cursors.right.isDown||this.keys.D.isDown||this.touchAxisX>.18,up=this.cursors.up.isDown||this.keys.W.isDown||this.touchAxisY<-.18,down=this.cursors.down.isDown||this.keys.S.isDown||this.touchAxisY>.18;
+    const speed=this.keys.SHIFT.isDown||this.touchRunning?205:this.player.speed;let vx=(right?1:0)-(left?1:0),vy=(down?1:0)-(up?1:0),len=Math.hypot(vx,vy)||1;
     vx=vx/len*speed;vy=vy/len*speed;this.player.setVelocity(vx,vy);this.player.setDepth(this.player.y+30);window.AetheriaBackend?.sendPosition({x:this.player.x,y:this.player.y,map_id:this.mapId});
     this.player.setAngle(vx<0?-4:vx>0?4:0);
   }
