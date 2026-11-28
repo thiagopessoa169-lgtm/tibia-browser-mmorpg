@@ -67,6 +67,19 @@
     <button id="zoom-in" type="button" aria-label="Aproximar câmera">+</button>
   </div>
   <div id="game"></div>
+  <div id="touch-controls" class="touch-controls" aria-label="Controles de toque">
+    <div class="touch-movement">
+      <div id="virtual-joystick" class="virtual-joystick" role="application" aria-label="Joystick virtual para movimentar">
+        <div class="joystick-ring"></div><div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+      <button id="touch-run" class="touch-run" type="button" aria-label="Segurar para correr">Correr</button>
+    </div>
+    <div class="touch-actions">
+      <button id="touch-bag" class="touch-action touch-bag" type="button" aria-label="Abrir bolsa">Bolsa</button>
+      <button id="touch-interact" class="touch-action touch-interact" type="button" aria-label="Interagir">Interagir</button>
+      <button id="touch-attack" class="touch-action touch-attack" type="button" aria-label="Atacar">Atacar</button>
+    </div>
+  </div>
   <section id="npc-dialogue" class="npc-dialogue" role="dialog" aria-modal="false" aria-labelledby="npc-dialogue-title" hidden>
     <div class="npc-dialogue-heading">
       <div><span class="npc-dialogue-kicker">CONVERSA</span><h2 id="npc-dialogue-title">Personagem</h2></div>
