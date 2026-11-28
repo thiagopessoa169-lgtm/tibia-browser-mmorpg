@@ -275,8 +275,8 @@
         if (!row || row.id !== state.character?.id) return;
         const hp = Number(row.hp);
         if (Number.isFinite(hp)) {
-          window.AetheriaWorld?.applyServerHp?.(hp);
-          state.character = { ...state.character, hp };
+          window.AetheriaWorld?.applyServerHp?.(hp, row.max_hp);
+          state.character = { ...state.character, hp, max_hp: Number(row.max_hp)||state.character.max_hp };
         }
       })
       .subscribe((status) => {
@@ -350,7 +350,7 @@
     const position = currentPosition();
     if (!position || !(await persistPosition(position))) return { ok: false, message: "Não foi possível validar sua posição." };
     const result = await invokeProgressAction("monster_damage", { spawn_index: spawnIndex });
-    if (result?.ok && result.character) window.AetheriaWorld?.applyServerHp?.(result.character.hp);
+    if (result?.ok && result.character) window.AetheriaWorld?.applyServerHp?.(result.character.hp,result.character.max_hp);
     return result;
   }
 
@@ -379,7 +379,7 @@
     const position=currentPosition();
     if(!position || !(await persistPosition(position))) return {ok:false,message:"Não foi possível validar sua posição."};
     const result=await invokeProgressAction("boss_strike");
-    if(result?.ok && result.character) window.AetheriaWorld?.applyServerHp?.(result.character.hp);
+    if(result?.ok && result.character) window.AetheriaWorld?.applyServerHp?.(result.character.hp,result.character.max_hp);
     return result;
   }
 
@@ -746,7 +746,17 @@
     $("character-form").addEventListener("submit", createCharacter);
     $("logout-btn").addEventListener("click", logout);
     $("inventory-open")?.addEventListener("click", openInventory);
-    $("inventory-close")?.addEventListener("click", closeInventory);
+    const inventoryClose=$("inventory-close");
+    inventoryClose?.addEventListener("click",closeInventory);
+    inventoryClose?.addEventListener("pointerup",(event)=>{
+      event.stopPropagation();
+      closeInventory();
+    });
+    $("inventory-return")?.addEventListener("click",closeInventory);
+    $("inventory-return")?.addEventListener("pointerup",(event)=>{
+      event.stopPropagation();
+      closeInventory();
+    });
     $("inventory-panel")?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-inventory-action]");
       if (!button || button.disabled) return;
