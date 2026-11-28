@@ -11,16 +11,17 @@ class WorldScene extends Phaser.Scene {
     let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
     const key="avatar-"+(hash>>>0).toString(16);
     if(!this.textures.exists(key)){
-      const frameWidth=64,frameHeight=80,canvas=document.createElement("canvas");
-      canvas.width=frameWidth*4;canvas.height=frameHeight;
+      const frameWidth=64,frameHeight=80,frameCount=12,canvas=document.createElement("canvas");
+      canvas.width=frameWidth*frameCount;canvas.height=frameHeight;
       const ctx=canvas.getContext("2d");
-      for(let frame=0;frame<4;frame++){
+      for(let frame=0;frame<frameCount;frame++){
         const frameCanvas=document.createElement("canvas");frameCanvas.width=frameWidth;frameCanvas.height=frameHeight;
         avatar.draw(frameCanvas,safe,frame);ctx.drawImage(frameCanvas,frame*frameWidth,0);
       }
-      this.textures.addSpriteSheet(key,canvas,{frameWidth,frameHeight,endFrame:3});
-      this.anims.create({key:key+"-walk",frames:this.anims.generateFrameNumbers(key,{start:1,end:3}),frameRate:9,repeat:-1});
-      this.anims.create({key:key+"-idle",frames:[{key,frame:0}],frameRate:1,repeat:0});
+      this.textures.addSpriteSheet(key,canvas,{frameWidth,frameHeight,endFrame:frameCount-1});
+      this.anims.create({key:key+"-idle",frames:this.anims.generateFrameNumbers(key,{start:0,end:3}),frameRate:4,repeat:-1});
+      this.anims.create({key:key+"-walk",frames:this.anims.generateFrameNumbers(key,{start:4,end:11}),frameRate:10,repeat:-1});
+      this.anims.create({key:key+"-run",frames:this.anims.generateFrameNumbers(key,{start:4,end:11}),frameRate:15,repeat:-1});
     }
     return key;
   }
@@ -962,8 +963,9 @@ class WorldScene extends Phaser.Scene {
       remote.sprite.setPosition(nextX, nextY).setDepth(nextY + 30);
       const remoteMoving=Math.hypot(nextX-(remote.lastVisualX??nextX),nextY-(remote.lastVisualY??nextY))>0.18;
       const remoteKey=remote.appearanceKey||"player";
-      if(remoteMoving){if(!remote.sprite.anims.isPlaying||remote.sprite.anims.currentAnim?.key!==remoteKey+"-walk")remote.sprite.play(remoteKey+"-walk",true);}
+      if(remoteMoving){if(remote.sprite.anims.currentAnim?.key!==remoteKey+"-walk")remote.sprite.play(remoteKey+"-walk",true);}
       else if(remote.sprite.anims.currentAnim?.key!==remoteKey+"-idle")remote.sprite.play(remoteKey+"-idle",true);
+      if(Math.abs(remote.targetX-nextX)>0.15)remote.sprite.setFlipX(remote.targetX<nextX);
       remote.lastVisualX=nextX;remote.lastVisualY=nextY;
       remote.label.setPosition(nextX, nextY - 28).setDepth(nextY + 50);
     }
@@ -1022,8 +1024,8 @@ class WorldScene extends Phaser.Scene {
     vx=vx/len*speed;vy=vy/len*speed;
     this.player.setVelocity(vx,vy).setDepth(this.player.y+30);
     const moving=Math.hypot(vx,vy)>1;
-    if(moving){if(!this.player.anims.isPlaying||this.player.anims.currentAnim?.key!==this.playerVisualKey+"-walk")this.player.play(this.playerVisualKey+"-walk",true);}
-    else if(this.player.anims.currentAnim?.key!==this.playerVisualKey+"-idle")this.player.play(this.playerVisualKey+"-idle",true);
+    const desiredAnimation=!moving?this.playerVisualKey+"-idle":(speed>this.player.speed+1?this.playerVisualKey+"-run":this.playerVisualKey+"-walk");
+    if(this.player.anims.currentAnim?.key!==desiredAnimation)this.player.play(desiredAnimation,true);
     if(Math.abs(vx)>1)this.player.setFlipX(vx<0);
     if(time>=(this.nextPositionSyncAt||0)){
       this.nextPositionSyncAt=time+100;
