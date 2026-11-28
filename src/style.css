@@ -382,3 +382,19 @@ footer{color:#c1d1f2}
  .player-card{transform:scale(.78)}
  .quest-panel{max-height:92px}
 }
+
+/* Correção de interação no celular e painel de bolsa */
+.inventory-panel{touch-action:pan-y;overscroll-behavior:contain}
+.inventory-heading>button{min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}
+.inventory-return{
+  display:block;width:100%;min-height:46px;margin:14px 0 0;padding:11px 16px;
+  border:1px solid #d6dfa8;border-radius:9px;
+  background:linear-gradient(135deg,#b9d18b,#7f9e68);
+  color:#17291d;font-size:14px;font-weight:800;letter-spacing:.2px;
+  cursor:pointer;touch-action:manipulation;pointer-events:auto;
+}
+.inventory-return:active{filter:brightness(.94);transform:translateY(1px)}
+@media(max-width:600px){
+  .inventory-panel{max-height:88%;padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .inventory-return{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px #10201988}
+}
