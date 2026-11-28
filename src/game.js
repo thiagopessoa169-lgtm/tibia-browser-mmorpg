@@ -241,6 +241,16 @@ class WorldScene extends Phaser.Scene {
       const verticalEnd=this.mapId==="aetheria-village"?40:this.mapId==="bosque-antigo"?42:43;
       ctx.fillRect(horizontalStart*TILE,24*TILE,(horizontalEnd-horizontalStart)*TILE,TILE);
       ctx.fillRect(36*TILE,verticalStart*TILE,TILE,(verticalEnd-verticalStart)*TILE);
+      if(this.mapId==="aetheria-village"){
+        // Ruas secundárias organizam a vila em quadras residenciais e comerciais.
+        const street=(x,y,w,h)=>{ctx.fillStyle="#a99572";ctx.fillRect(x*TILE,y*TILE,w*TILE,h*TILE);ctx.fillStyle="rgba(238,222,184,.45)";ctx.fillRect(x*TILE,y*TILE,w*TILE,3);ctx.fillStyle="rgba(74,67,52,.24)";ctx.fillRect(x*TILE,(y+h)*TILE-3,w*TILE,3);};
+        street(5,13,62,2);street(5,29,62,2);street(5,35,25,1.5);street(42,35,25,1.5);
+        // Travessas curtas conectam as quadras à avenida central.
+        street(13,13,1,16);street(26,13,1,16);street(49,13,1,16);street(61,13,1,16);
+        // Calçadas claras nas fachadas dão leitura de bairro construído.
+        ctx.fillStyle="rgba(220,205,166,.72)";
+        [[6,15,60,0.35],[6,27.7,60,0.35],[6,31,60,0.3],[6,12.7,60,0.3]].forEach(([x,y,w,h])=>ctx.fillRect(x*TILE,y*TILE,w*TILE,h*TILE));
+      }
       if(this.mapId!=="bosque-antigo"){
         ctx.fillStyle=this.mapId==="ruinas-elyndor"?"#99917b":"#b4a078";
         ctx.fillRect(33*TILE,21*TILE,7*TILE,7*TILE);
@@ -290,10 +300,10 @@ class WorldScene extends Phaser.Scene {
       const c=canvas.getContext("2d");
       c.fillStyle="rgba(7,15,17,.28)";c.beginPath();c.ellipse(64,96,53,11,0,0,Math.PI*2);c.fill();
       const poly=(points,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.fill();};
-      if(kind==="house"||kind==="inn"||kind==="smith"||kind==="hut"){
-        const hut=kind==="hut",smith=kind==="smith",inn=kind==="inn";
-        const wall=hut?"#76664b":smith?"#916b4d":"#b58b63";
-        const roof=inn?"#654451":smith?"#3f5054":hut?"#4c6048":"#85483d";
+      if(kind==="house"||kind==="inn"||kind==="smith"||kind==="hut"||kind==="shop"||kind==="bakery"||kind==="apothecary"||kind==="tailor"){
+        const hut=kind==="hut",smith=kind==="smith",inn=kind==="inn",shop=["shop","bakery","apothecary","tailor"].includes(kind);
+        const wall=hut?"#76664b":smith?"#916b4d":kind==="bakery"?"#c39b70":kind==="apothecary"?"#8e9a70":kind==="tailor"?"#9b7892":"#b58b63";
+        const roof=inn?"#654451":smith?"#3f5054":hut?"#4c6048":kind==="bakery"?"#9b5941":kind==="apothecary"?"#496b57":kind==="tailor"?"#66527f":"#85483d";
         // Base de pedra e paredes com volumes separados para dar leitura de fachada.
         poly([[12,75],[64,55],[117,75],[64,103]],"#342f2a");
         poly([[17,48],[64,64],[64,101],[17,82]],wall);
@@ -329,6 +339,7 @@ class WorldScene extends Phaser.Scene {
         for(let row=0;row<3;row++){c.beginPath();c.moveTo(24+row*7,39+row*4);c.lineTo(63,16+row*4);c.lineTo(105-row*4,42+row*3);c.stroke();}
         if(inn){c.fillStyle="#d9b56f";c.fillRect(78,43,28,10);c.fillStyle="#4b392e";c.font="bold 8px Georgia";c.textAlign="center";c.fillText("TAVERNA",92,51);}
         if(smith){c.fillStyle="#d6a45d";c.fillRect(82,48,22,5);c.fillStyle="#ff9e4f";c.beginPath();c.arc(93,58,5,0,Math.PI*2);c.fill();}
+        if(shop){const sign=kind==="bakery"?"PÃO":kind==="apothecary"?"ERVAS":kind==="tailor"?"ATELIÊ":"MERCADO";c.fillStyle=kind==="apothecary"?"#d7e5b4":kind==="tailor"?"#e6c5e2":"#f0d18a";c.fillRect(76,42,35,13);c.strokeStyle="#604a37";c.lineWidth=2;c.strokeRect(76,42,35,13);c.fillStyle="#46372d";c.font="bold 8px Georgia";c.textAlign="center";c.fillText(sign,93.5,51);c.fillStyle=kind==="bakery"?"#e9b66f":kind==="apothecary"?"#9fcf8a":kind==="tailor"?"#c89bc7":"#e0b65f";c.fillRect(83,59,20,3);}
         if(hut){c.fillStyle="#b7c88a";c.beginPath();c.arc(64,28,5,Math.PI,0);c.fill();}
       }else if(kind==="shrine"){
         poly([[13,86],[64,66],[116,86],[64,106]],"#343e3a");
@@ -357,8 +368,9 @@ class WorldScene extends Phaser.Scene {
     };
     const buildingSets=this.mapId==="aetheria-village"?[
       [15,17,"aetheria-home","house"],[20,17,"aetheria-inn","inn"],[52,32,"aetheria-smith","smith"],[57,32,"aetheria-home2","house"],
-      [10,31,"aetheria-cottage-west","house"],[24,31,"aetheria-cottage-north","house"],[49,16,"aetheria-market-house","inn"],[62,17,"aetheria-guard-post","smith"],[62,31,"aetheria-cottage-east","house"],
-      [8,17,"aetheria-west-home","house"],[28,17,"aetheria-north-home","house"],[43,17,"aetheria-east-home","house"],[8,38,"aetheria-farmhouse","house"],[27,38,"aetheria-south-inn","inn"],[44,38,"aetheria-south-home","house"],[65,38,"aetheria-east-cottage","house"]
+      [10,31,"aetheria-cottage-west","apothecary"],[24,31,"aetheria-cottage-north","bakery"],[49,16,"aetheria-market-house","shop"],[62,17,"aetheria-guard-post","smith"],[62,31,"aetheria-cottage-east","house"],
+      [8,17,"aetheria-west-home","house"],[28,17,"aetheria-north-home","house"],[43,17,"aetheria-east-home","tailor"],[8,38,"aetheria-farmhouse","house"],[27,38,"aetheria-south-inn","inn"],[44,38,"aetheria-south-home","house"],[65,38,"aetheria-east-cottage","house"],
+      [15,10,"aetheria-north-row-home","house"],[25,10,"aetheria-north-row-cottage","house"],[48,10,"aetheria-east-row-home","house"],[58,10,"aetheria-east-row-cottage","house"],[15,31,"aetheria-west-row-home","house"],[39,31,"aetheria-central-home","house"],[57,38,"aetheria-south-east-home","house"]
     ]:this.mapId==="bosque-antigo"?[
       [35,10,"forest-hut","hut"],[57,31,"forest-shrine","shrine"],
       [10,17,"forest-watch-hut","hut"],[63,14,"forest-herbalist-hut","hut"],[10,35,"forest-ranger-cabin","hut"],[31,38,"forest-old-shrine","shrine"],[64,39,"forest-woodcutter-hut","hut"],
