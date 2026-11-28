@@ -69,8 +69,8 @@ Ampliar Aetheria Online com uma terceira região explorável, novos monstros, um
 - A bolsa continua limitada a 20 itens; recompensas de missão não são concluídas se não houver espaço suficiente.
 
 ### 6.6 — Multiplayer e balanceamento dos desafios
-**Status: em andamento; primeira melhoria de sincronização publicada e aguardando teste do usuário.**
-- [x] 6.6.1 — Proteção contra consultas simultâneas ao estado do Guardião: bloqueio de chamadas sobrepostas, tratamento de falhas e preservação da atualização compartilhada. Publicada na Vercel em 2026-11-28 (commit `ff5ffd5`).
+**Status: em andamento; melhoria de sincronização commitada no GitHub, aguardando novo deploy da Vercel e teste do usuário.**
+- [x] 6.6.1 — Proteção contra consultas simultâneas ao estado do Guardião: bloqueio de chamadas sobrepostas, tratamento de falhas e preservação da atualização compartilhada. Commit `ff5ffd5` no GitHub em 2026-11-28; deploy e teste online pendentes devido ao limite diário da Vercel.
 - Testar exploração e combate cooperativo entre jogadores em sessões e computadores diferentes.
 - Ajustar vida, dano, frequência de surgimento e recompensas com base nos testes, sem alterar números aprovados antes da validação.
 - Verificar presença, sincronização, troca de região e recuperação de desconexão.
