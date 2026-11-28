@@ -333,11 +333,14 @@ class WorldScene extends Phaser.Scene {
       this.textures.addCanvas(key,canvas);
     };
     const buildingSets=this.mapId==="aetheria-village"?[
-      [15,17,"aetheria-home","house"],[20,17,"aetheria-inn","inn"],[52,32,"aetheria-smith","smith"],[57,32,"aetheria-home2","house"]
+      [15,17,"aetheria-home","house"],[20,17,"aetheria-inn","inn"],[52,32,"aetheria-smith","smith"],[57,32,"aetheria-home2","house"],
+      [10,31,"aetheria-cottage-west","house"],[24,31,"aetheria-cottage-north","house"],[49,16,"aetheria-market-house","inn"],[62,17,"aetheria-guard-post","smith"],[62,31,"aetheria-cottage-east","house"]
     ]:this.mapId==="bosque-antigo"?[
-      [35,10,"forest-hut","hut"],[57,31,"forest-shrine","shrine"]
+      [35,10,"forest-hut","hut"],[57,31,"forest-shrine","shrine"],
+      [10,17,"forest-watch-hut","hut"],[63,14,"forest-herbalist-hut","hut"],[10,35,"forest-ranger-cabin","hut"],[31,38,"forest-old-shrine","shrine"],[64,39,"forest-woodcutter-hut","hut"]
     ]:[
-      [15,20,"elyndor-hall","ruin"],[57,20,"elyndor-tower","tower"],[15,32,"elyndor-tower2","tower"],[57,32,"elyndor-hall2","ruin"]
+      [15,20,"elyndor-hall","ruin"],[57,20,"elyndor-tower","tower"],[15,32,"elyndor-tower2","tower"],[57,32,"elyndor-hall2","ruin"],
+      [9,8,"elyndor-outer-sanctum","ruin"],[63,8,"elyndor-watchtower","tower"],[9,40,"elyndor-archive","ruin"],[63,40,"elyndor-broken-tower","tower"]
     ];
     buildingSets.forEach(([tx,ty,key,kind])=>buildingTexture(key,kind));
     buildingSets.forEach(([tx,ty,key,kind])=>{
@@ -699,16 +702,29 @@ class WorldScene extends Phaser.Scene {
   createMonsters(){
     this.monsters = this.physics.add.group();
     this.monsterSpawns=this.mapId==="ruinas-elyndor"?[
-      {x:25*TILE+16,y:16*TILE+16,name:"Sentinela de Pedra",texture:"stone-sentinel",hp:145,xp:55,damage:12,speed:43,aggro:190,tint:0xc3c9c3},
-      {x:47*TILE+16,y:17*TILE+16,name:"Fagulha Rúnica",texture:"rune-wisp",hp:90,xp:50,damage:8,speed:86,aggro:255,tint:0xb5e8ef},
-      {x:25*TILE+16,y:32*TILE+16,name:"Sentinela de Pedra",texture:"stone-sentinel",hp:145,xp:55,damage:12,speed:43,aggro:190,tint:0xc3c9c3},
-      {x:47*TILE+16,y:31*TILE+16,name:"Fagulha Rúnica",texture:"rune-wisp",hp:90,xp:50,damage:8,speed:86,aggro:255,tint:0xb5e8ef}
+      {x:25*TILE+16,y:16*TILE+16,name:"Sentinela de Pedra",zoneName:"Pátio das Sentinelas",texture:"stone-sentinel",hp:145,xp:55,damage:12,speed:43,aggro:190,tint:0xc3c9c3},
+      {x:47*TILE+16,y:17*TILE+16,name:"Fagulha Rúnica",zoneName:"Jardim dos Cristais",texture:"rune-wisp",hp:90,xp:50,damage:8,speed:86,aggro:255,tint:0xb5e8ef},
+      {x:25*TILE+16,y:32*TILE+16,name:"Sentinela de Pedra",zoneName:"Galeria Soterrada",texture:"stone-sentinel",hp:145,xp:55,damage:12,speed:43,aggro:190,tint:0xc3c9c3},
+      {x:47*TILE+16,y:31*TILE+16,name:"Fagulha Rúnica",zoneName:"Altar das Runas",texture:"rune-wisp",hp:90,xp:50,damage:8,speed:86,aggro:255,tint:0xb5e8ef}
     ]:this.mapId==="bosque-antigo"?[
-      {x:22*TILE+16,y:13*TILE+16,name:"Lodo Ancestral",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:49*TILE+16,y:14*TILE+16,name:"Lodo Ancestral",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:17*TILE+16,y:33*TILE+16,name:"Lodo Ancestral",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:58*TILE+16,y:32*TILE+16,name:"Lodo Ancestral",hp:105,xp:40,damage:10,tint:0x9c83b7}
+      {x:22*TILE+16,y:13*TILE+16,name:"Lodo Ancestral",zoneName:"Clareira das Raízes",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:49*TILE+16,y:14*TILE+16,name:"Lodo Ancestral",zoneName:"Pântano das Brumas",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:17*TILE+16,y:33*TILE+16,name:"Lodo Ancestral",zoneName:"Trilha dos Cogumelos",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:58*TILE+16,y:32*TILE+16,name:"Lodo Ancestral",zoneName:"Ruínas Cobertas",hp:105,xp:40,damage:10,tint:0x9c83b7}
     ]:[
-      {x:24*TILE+16,y:13*TILE+16,name:"Lodo da Floresta",hp:70,xp:25,damage:7,questTracked:true},{x:48*TILE+16,y:14*TILE+16,name:"Lodo da Floresta",hp:70,xp:25,damage:7,questTracked:true},{x:13*TILE+16,y:29*TILE+16,name:"Lodo da Floresta",hp:70,xp:25,damage:7,questTracked:true},{x:60*TILE+16,y:30*TILE+16,name:"Lodo da Floresta",hp:70,xp:25,damage:7,questTracked:true}
+      {x:24*TILE+16,y:13*TILE+16,name:"Lodo da Floresta",zoneName:"Campos do Norte",hp:70,xp:25,damage:7,questTracked:true},{x:48*TILE+16,y:14*TILE+16,name:"Lodo da Floresta",zoneName:"Bosque Oriental",hp:70,xp:25,damage:7,questTracked:true},{x:13*TILE+16,y:29*TILE+16,name:"Lodo da Floresta",zoneName:"Campos do Oeste",hp:70,xp:25,damage:7,questTracked:true},{x:60*TILE+16,y:30*TILE+16,name:"Lodo da Floresta",zoneName:"Estrada do Leste",hp:70,xp:25,damage:7,questTracked:true}
     ];
+    // Cada grupo mantém seu próprio território; os índices continuam compatíveis com o servidor.
     this.monsterSpawns.forEach((spawn,index)=>this.spawnMonster(spawn,index));
+    this.monsterSpawns.forEach((spawn)=>{
+      const x=spawn.x,y=spawn.y;
+      const zone=this.add.graphics().setDepth(y-18);
+      zone.lineStyle(2,this.mapId==="ruinas-elyndor"?0x9de6d9:this.mapId==="bosque-antigo"?0xb1c88a:0xe3cf91,.28);
+      zone.strokeEllipse(x,y,190,132);
+      zone.fillStyle(this.mapId==="ruinas-elyndor"?0x79cfc0:this.mapId==="bosque-antigo"?0x8da86b:0xc5a96e,.035);
+      zone.fillEllipse(x,y,190,132);
+      this.add.text(x,y-74,spawn.zoneName,{
+        fontFamily:"Georgia,serif",fontSize:"10px",color:"#f0e8c7",
+        stroke:"#18251f",strokeThickness:4,letterSpacing:1
+      }).setOrigin(.5).setDepth(y+2).setAlpha(.88);
+    });
     if(this.mapId==="ruinas-elyndor")this.createRegionalBoss();
   }
   spawnMonster(spawn,index){
@@ -716,7 +732,7 @@ class WorldScene extends Phaser.Scene {
     monster.setDepth(monster.y+25).setCollideWorldBounds(true);
     monster.body.setSize(24,18).setOffset(4,12);
     monster.hp=spawn.hp||70;monster.maxHp=monster.hp;monster.speed=spawn.speed||(this.mapId==="bosque-antigo"?68:58);monster.aggroRange=spawn.aggro||210;monster.xpReward=spawn.xp||25;monster.attackDamage=spawn.damage||7;monster.questTracked=Boolean(spawn.questTracked);monster.regionId=this.mapId;monster.enemyType=spawn.texture||"slime";if(spawn.tint)monster.setTint(spawn.tint);
-    monster.homeX=spawn.x; monster.homeY=spawn.y; monster.spawnIndex=index;
+    monster.homeX=spawn.x; monster.homeY=spawn.y; monster.spawnIndex=index;monster.zoneName=spawn.zoneName||"Território";monster.homeRadius=spawn.texture==="rune-wisp"?48:38;
     monster.nextAttackAt=0; monster.patrolPhase=index*1.7;
     monster.name=spawn.name;
     monster.nameLabel=this.add.text(monster.x,monster.y-25,monster.name,{
