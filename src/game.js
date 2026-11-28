@@ -283,6 +283,72 @@ class WorldScene extends Phaser.Scene {
     const forestProps=[[8,8,"tree"],[13,12,"tree"],[20,7,"tree"],[27,11,"tree"],[45,8,"tree"],[53,12,"tree"],[63,8,"tree"],[9,37,"tree"],[18,40,"tree"],[27,36,"tree"],[45,39,"tree"],[56,36,"tree"],[65,39,"tree"],[18,20,"rock"],[27,29,"rock"],[48,19,"rock"],[57,29,"rock"]];
     const ruinProps=[[9,10,"ruin-pillar"],[16,10,"ruin-wall"],[23,10,"ruin-pillar"],[49,10,"ruin-pillar"],[56,10,"ruin-wall"],[63,10,"ruin-pillar"],[9,38,"ruin-pillar"],[16,38,"ruin-wall"],[23,38,"ruin-pillar"],[49,38,"ruin-pillar"],[56,38,"ruin-wall"],[63,38,"ruin-pillar"],[20,18,"rock"],[52,18,"rock"],[20,31,"rock"],[52,31,"rock"],[30,17,"ruin-crystal"],[42,31,"ruin-crystal"],[34,8,"ruin-crystal"],[38,40,"ruin-crystal"],[36,10,"ruin-arch"],[36,37,"ruin-arch"]];
     const props=this.mapId==="bosque-antigo"?forestProps:this.mapId==="ruinas-elyndor"?ruinProps:villageProps;
+    // Construções em camadas, desenhadas em alta resolução para combinar com o estilo do mundo.
+    const buildingTexture=(key,kind)=>{
+      if(this.textures.exists(key))return;
+      const canvas=document.createElement("canvas");canvas.width=128;canvas.height=112;
+      const c=canvas.getContext("2d");
+      c.fillStyle="rgba(7,15,17,.28)";c.beginPath();c.ellipse(64,96,53,11,0,0,Math.PI*2);c.fill();
+      const poly=(points,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.fill();};
+      if(kind==="house"||kind==="inn"||kind==="smith"||kind==="hut"){
+        const wall=kind==="hut"?"#80694a":kind==="smith"?"#8a6347":"#b8895d";
+        const roof=kind==="inn"?"#704451":kind==="smith"?"#46535a":kind==="hut"?"#536247":"#8a493d";
+        poly([[18,44],[64,25],[111,44],[111,82],[64,101],[18,82]],"#463c35");
+        poly([[18,43],[64,60],[64,103],[18,82]],wall);
+        poly([[64,60],[111,43],[111,82],[64,103]],kind==="hut"?"#66553e":"#936d4b");
+        poly([[10,44],[64,9],[119,43],[64,68]],roof);
+        poly([[10,44],[64,68],[64,77],[10,52]],kind==="hut"?"#46543b":"#633b38");
+        poly([[64,68],[119,43],[119,52],[64,77]],kind==="inn"?"#583541":"#75423a");
+        poly([[17,43],[64,13],[112,43],[103,48],[64,25],[26,49]],kind==="inn"?"#b47c53":"#c08b5b");
+        c.fillStyle="#49352b";c.fillRect(51,70,17,31);
+        c.fillStyle="#d4a86b";c.fillRect(54,73,11,27);
+        c.fillStyle="#f3d28d";c.fillRect(57,77,2,2);
+        [[29,58],[84,59]].forEach(([x,y])=>{c.fillStyle="#443c39";c.fillRect(x,y,14,15);c.fillStyle=kind==="smith"?"#ffb65d":"#8fd0d0";c.fillRect(x+2,y+2,10,11);c.fillStyle="#d8c28d";c.fillRect(x+6,y,2,15);});
+        if(kind==="inn"){c.fillStyle="#d9b36c";c.fillRect(73,39,22,7);c.fillStyle="#513c32";c.font="bold 7px Georgia";c.fillText("INN",79,45);}
+        if(kind==="smith"){c.fillStyle="#d4a45c";c.fillRect(81,48,17,5);c.fillStyle="#3a4140";c.fillRect(86,53,6,12);c.fillStyle="#ff9e4f";c.fillRect(89,55,3,7);}
+        if(kind==="hut"){c.fillStyle="#9eae7a";c.beginPath();c.arc(64,27,7,Math.PI,0);c.fill();}
+      }else if(kind==="shrine"){
+        poly([[13,86],[64,66],[116,86],[64,106]],"#343e3a");
+        poly([[23,54],[40,42],[40,91],[23,98]],"#596d5b");poly([[88,42],[105,54],[105,98],[88,91]],"#40564b");
+        poly([[15,51],[64,24],[113,51],[64,73]],"#8b9a76");
+        poly([[24,51],[64,30],[104,51],[64,66]],"#3d5b50");
+        c.fillStyle="#9ce4cb";c.shadowColor="#8bf3d5";c.shadowBlur=13;c.beginPath();c.moveTo(64,36);c.lineTo(76,60);c.lineTo(64,70);c.lineTo(52,60);c.closePath();c.fill();c.shadowBlur=0;
+        c.fillStyle="#d4cba0";c.fillRect(60,72,8,23);
+      }else if(kind==="ruin"){
+        poly([[12,91],[64,70],[116,91],[64,108]],"#303b3a");
+        poly([[18,35],[34,30],[34,91],[18,97]],"#777d70");poly([[94,30],[110,35],[110,97],[94,91]],"#626e68");
+        poly([[10,37],[64,11],[118,37],[108,44],[64,24],[20,45]],"#858b7e");
+        poly([[25,47],[40,42],[40,89],[25,95]],"#454e49");poly([[88,42],[103,47],[103,95],[88,89]],"#454e49");
+        c.fillStyle="#1d3435";c.fillRect(45,54,38,42);
+        c.fillStyle="#75c9bc";c.globalAlpha=.65;c.beginPath();c.moveTo(64,53);c.lineTo(74,76);c.lineTo(64,91);c.lineTo(54,76);c.closePath();c.fill();c.globalAlpha=1;
+        c.fillStyle="#b6b49a";c.fillRect(13,34,20,7);c.fillRect(91,34,22,7);
+        c.strokeStyle="#a7ad9c";c.lineWidth=3;c.beginPath();c.moveTo(22,30);c.lineTo(28,20);c.lineTo(34,27);c.stroke();
+      }else if(kind==="tower"){
+        poly([[31,40],[64,25],[97,40],[97,91],[64,106],[31,91]],"#4b5550");
+        poly([[31,40],[64,53],[64,106],[31,91]],"#777d70");poly([[64,53],[97,40],[97,91],[64,106]],"#59665e");
+        poly([[24,40],[64,13],[104,40],[96,48],[64,28],[32,48]],"#777f73");
+        c.fillStyle="#273b3a";c.fillRect(53,61,22,29);c.fillStyle="#8bd9ce";c.fillRect(59,65,10,15);
+      }
+      c.strokeStyle="rgba(255,239,196,.2)";c.lineWidth=2;c.beginPath();c.moveTo(19,44);c.lineTo(64,17);c.lineTo(108,44);c.stroke();
+      this.textures.addCanvas(key,canvas);
+    };
+    const buildingSets=this.mapId==="aetheria-village"?[
+      [16,17,"aetheria-home","house"],[55,17,"aetheria-inn","inn"],[16,32,"aetheria-smith","smith"],[55,32,"aetheria-home2","house"]
+    ]:this.mapId==="bosque-antigo"?[
+      [35,10,"forest-hut","hut"],[57,31,"forest-shrine","shrine"]
+    ]:[
+      [15,20,"elyndor-hall","ruin"],[57,20,"elyndor-tower","tower"],[15,32,"elyndor-tower2","tower"],[57,32,"elyndor-hall2","ruin"]
+    ];
+    buildingSets.forEach(([tx,ty,key,kind])=>buildingTexture(key,kind));
+    buildingSets.forEach(([tx,ty,key,kind])=>{
+      const x=tx*TILE+16,y=ty*TILE+16;
+      const building=this.add.image(x,y,key).setOrigin(.5,.72).setDepth(y+34);
+      building.setScale(kind==="tower"?.98:kind==="ruin"?1.12:1.02);
+      building.setData("structure",kind);
+      this.obstacles.add(building);
+      const base=this.add.ellipse(x,y+19,kind==="tower"?94:108,19,0x10191b,.23).setDepth(y-2);
+      building.setData("shadow",base);
+    });
     props.forEach(([x,y,key])=>{
       const px=x*TILE+16,py=y*TILE+16;
       this.add.ellipse(px+3,py+12,key==="tree"?35:27,key==="tree"?12:8,0x101b20,.22).setDepth(py-2);
