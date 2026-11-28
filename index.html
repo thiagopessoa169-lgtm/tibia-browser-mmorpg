@@ -31,8 +31,26 @@
     <p id="character-message" class="status-message" role="status">Carregando personagens...</p>
     <div id="character-list" class="character-list"></div>
     <form id="character-form" class="character-form">
-      <label>Novo personagem<input id="character-name" type="text" maxlength="16" required placeholder="3 a 16 caracteres"></label>
-      <button id="create-character-submit" type="submit">Criar personagem</button>
+      <label class="character-name-field">Nome do aventureiro<input id="character-name" type="text" maxlength="16" required placeholder="3 a 16 caracteres"></label>
+      <div class="character-creator">
+        <div class="character-preview-card">
+          <span class="creator-kicker">PRÉVIA DO PERSONAGEM</span>
+          <canvas id="character-preview" width="128" height="160" aria-label="Prévia do personagem personalizado"></canvas>
+          <strong id="character-preview-name">Seu aventureiro</strong>
+          <small>As mudanças aparecem aqui em tempo real.</small>
+        </div>
+        <div class="character-options">
+          <label>Estilo de cabelo<select id="avatar-hair-style"><option value="short">Curto</option><option value="long">Longo</option><option value="curly">Cacheado</option></select></label>
+          <label>Cor do cabelo<input id="avatar-hair" type="color" value="#5b3929"></label>
+          <label>Tom de pele<input id="avatar-skin" type="color" value="#f2c7a5"></label>
+          <label>Cor dos olhos<input id="avatar-eyes" type="color" value="#27344a"></label>
+          <label>Roupa<input id="avatar-outfit" type="color" value="#4b78ad"></label>
+          <label>Calça<input id="avatar-pants" type="color" value="#36445f"></label>
+          <label>Calçados<input id="avatar-shoes" type="color" value="#6f4d3d"></label>
+          <label>Acessório<select id="avatar-accessory"><option value="none">Nenhum</option><option value="headband">Faixa</option><option value="crown">Coroa</option><option value="glasses">Óculos</option></select></label>
+        </div>
+      </div>
+      <button id="create-character-submit" type="submit">Criar meu personagem</button>
     </form>
   </div>
   <div id="account-bar" class="account-bar" hidden>
@@ -43,6 +61,11 @@
 </section>
 <section class="game-shell" aria-label="Jogo Aetheria Online">
   <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Ativar tela cheia">⛶ <span>Tela cheia</span></button>
+  <div class="camera-zoom-controls" aria-label="Controles de zoom">
+    <button id="zoom-out" type="button" aria-label="Afastar câmera">−</button>
+    <span id="zoom-level" aria-live="polite">125%</span>
+    <button id="zoom-in" type="button" aria-label="Aproximar câmera">+</button>
+  </div>
   <div id="game"></div>
   <section id="npc-dialogue" class="npc-dialogue" role="dialog" aria-modal="false" aria-labelledby="npc-dialogue-title" hidden>
     <div class="npc-dialogue-heading">
@@ -81,6 +104,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script src="./src/supabase-config.js"></script>
+<script src="./src/avatar.js"></script>
 <script src="./src/backend.js"></script>
 <script src="./src/game.js"></script>
 <script src="./src/presentation-ui.js"></script>
