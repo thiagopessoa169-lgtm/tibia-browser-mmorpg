@@ -11,8 +11,8 @@
 <body>
 <main id="app">
 <header class="topbar">
-  <div class="brand"><span class="brand-mark">✦</span><div><strong>AETHERIA</strong><small>ONLINE · PROTÓTIPO</small></div></div>
-  <div class="world-status"><span class="status-dot"></span><span id="backend-status" role="status" aria-live="polite" aria-atomic="true">Mundo local</span><span class="divider">|</span> ETAPA 5 <span class="visual-version">EXPERIÊNCIA 5.3</span></div>
+  <div class="brand"><span class="brand-mark">✦</span><div><strong>AETHERIA</strong><small>AVENTURA COOPERATIVA · EDIÇÃO ESCOLAR</small></div></div>
+  <div class="world-status"><span class="status-dot"></span><span id="backend-status" role="status" aria-live="polite" aria-atomic="true">Mundo local</span><span class="divider">|</span> ETAPA 5 <span class="visual-version">NOVA EXPERIÊNCIA</span></div>
 </header>
 <section class="account-area" aria-label="Conta e personagens">
   <div id="auth-panel" class="account-panel">
@@ -41,7 +41,7 @@
     <button id="inventory-open" type="button" class="secondary" aria-label="Abrir bolsa de itens, atalho I">Bolsa (I)</button><button id="logout-btn" type="button" class="secondary">Sair</button>
   </div>
 </section>
-<section class="game-shell" aria-label="Jogo Aetheria Online">
+<section class="game-shell" aria-label="Jogo Aetheria Online">\n  <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Ativar tela cheia">⛶ <span>Tela cheia</span></button>
   <div id="game"></div>
   <section id="npc-dialogue" class="npc-dialogue" role="dialog" aria-modal="false" aria-labelledby="npc-dialogue-title" hidden>
     <div class="npc-dialogue-heading">
@@ -76,10 +76,10 @@
   </div>
   <div class="hint" role="status" aria-live="polite" aria-atomic="true"><span class="control-tip"><kbd>WASD</kbd> / <kbd>← ↑ ↓ →</kbd> mover</span><span class="control-tip"><kbd>Shift</kbd> correr</span><span class="control-tip"><kbd>Espaço</kbd> atacar / duelar</span><span class="control-tip"><kbd>E</kbd> interagir / portal</span><span class="control-tip"><kbd>I</kbd> bolsa</span><span class="control-tip"><kbd>Esc</kbd> fechar janela</span><span id="hint-message" hidden></span></div>
 </section>
-<footer>Protótipo de desenvolvimento · Entre com sua conta para salvar seu personagem e jogar online.</footer>
+<footer>Uma aventura cooperativa criada para a apresentação do curso de Desenvolvimento de Sistemas.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script src="./src/supabase-config.js"></script>
 <script src="./src/backend.js"></script>
-<script src="./src/game.js"></script>
+<script src="./src/game.js"></script>\n<script src="./src/presentation-ui.js"></script>
 </body></html>
