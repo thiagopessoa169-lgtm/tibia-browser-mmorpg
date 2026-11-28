@@ -46,13 +46,26 @@
     ctx.fillStyle=a.skin;ctx.beginPath();ctx.roundRect(27,24,10,10,4);ctx.fill();
     ctx.fillStyle=a.skin;ctx.beginPath();ctx.ellipse(32,17,13,15,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="rgba(179,92,83,.2)";ctx.beginPath();ctx.ellipse(22,22,3,2,0,0,Math.PI*2);ctx.ellipse(42,22,3,2,0,0,Math.PI*2);ctx.fill();
-    // Cabelo com volume e franja.
-    ctx.fillStyle=a.hair;ctx.beginPath();ctx.arc(32,15,14,Math.PI,Math.PI*2);ctx.lineTo(46,20);
-    if(a.hairStyle==="long"){ctx.lineTo(45,39);ctx.quadraticCurveTo(40,43,39,31);ctx.lineTo(25,31);ctx.quadraticCurveTo(23,43,18,39);ctx.lineTo(18,20);}
-    else if(a.hairStyle==="curly"){ctx.lineTo(46,21);ctx.arc(43,12,5,0,Math.PI*2);ctx.arc(36,7,6,0,Math.PI*2);ctx.arc(27,7,6,0,Math.PI*2);ctx.arc(20,12,5,0,Math.PI*2);ctx.lineTo(18,20);}
-    else{ctx.quadraticCurveTo(40,7,33,4);ctx.quadraticCurveTo(22,3,18,17);}
-    ctx.closePath();ctx.fill();
-    ctx.fillStyle=a.hair;ctx.beginPath();ctx.moveTo(19,14);ctx.quadraticCurveTo(29,20,38,12);ctx.quadraticCurveTo(43,15,45,19);ctx.lineTo(43,10);ctx.quadraticCurveTo(31,1,21,9);ctx.closePath();ctx.fill();
+    // Cabelo: laterais longas ficam atrás do contorno do rosto; franja curta não invade os olhos.
+    if(a.hairStyle==="long"){
+      ctx.fillStyle=a.hair;
+      ctx.beginPath();ctx.moveTo(20,10);ctx.quadraticCurveTo(15,18,17,31);ctx.lineTo(17,39);
+      ctx.quadraticCurveTo(21,42,23,35);ctx.lineTo(24,20);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(44,10);ctx.quadraticCurveTo(49,18,47,31);ctx.lineTo(47,39);
+      ctx.quadraticCurveTo(43,42,41,35);ctx.lineTo(40,20);ctx.closePath();ctx.fill();
+    }
+    ctx.fillStyle=a.hair;ctx.beginPath();ctx.arc(32,14,14,Math.PI,Math.PI*2);
+    ctx.quadraticCurveTo(44,10,45,17);ctx.lineTo(42,19);
+    ctx.quadraticCurveTo(38,14,34,14);ctx.quadraticCurveTo(29,17,23,14);
+    ctx.lineTo(20,19);ctx.quadraticCurveTo(18,11,25,7);ctx.quadraticCurveTo(32,2,39,7);
+    ctx.quadraticCurveTo(44,9,45,16);ctx.closePath();ctx.fill();
+    if(a.hairStyle==="curly"){
+      ctx.fillStyle=a.hair;[[20,12,5],[27,7,6],[36,7,6],[44,12,5]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();});
+    }else{
+      ctx.fillStyle=a.hair;ctx.beginPath();ctx.moveTo(21,13);ctx.quadraticCurveTo(27,17,32,14);
+      ctx.quadraticCurveTo(38,17,43,13);ctx.lineTo(41,16);ctx.quadraticCurveTo(36,15,32,16);
+      ctx.quadraticCurveTo(27,15,23,16);ctx.closePath();ctx.fill();
+    }
     // Olhos, brilho e sorriso.
     ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(27,19,2.7,3.5,0,0,Math.PI*2);ctx.ellipse(37,19,2.7,3.5,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=a.eyes;ctx.beginPath();ctx.arc(27,19,1.5,0,Math.PI*2);ctx.arc(37,19,1.5,0,Math.PI*2);ctx.fill();
