@@ -177,6 +177,10 @@ class WorldScene extends Phaser.Scene {
   }
   drawGround(){
     const key="ground-"+this.mapId;
+    if(this.activeGroundTextureKey&&this.activeGroundTextureKey!==key&&this.textures.exists(this.activeGroundTextureKey)){
+      this.textures.remove(this.activeGroundTextureKey);
+    }
+    this.activeGroundTextureKey=key;
     if(!this.textures.exists(key)){
       const canvas=document.createElement("canvas");
       canvas.width=WORLD_W;canvas.height=WORLD_H;
