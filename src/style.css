@@ -239,3 +239,57 @@ body{padding:20px}
 .fullscreen-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
 footer{color:#c1d1f2}
 @media(max-width:600px){body{padding:8px}.fullscreen-toggle{top:8px;padding:6px 9px;font-size:10px}.fullscreen-toggle span{display:none}}
+
+
+/* Tela cheia real: o canvas ocupa toda a área disponível */
+.game-shell:fullscreen,
+.game-shell.is-fullscreen{
+  position:fixed!important;
+  inset:0!important;
+  z-index:99999!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-width:none!important;
+  max-height:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  background:#17243a!important;
+  box-shadow:none!important;
+}
+.game-shell:fullscreen #game,
+.game-shell.is-fullscreen #game{
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+}
+.game-shell:fullscreen #game canvas,
+.game-shell.is-fullscreen #game canvas{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:fill;
+}
+.game-shell:fullscreen .fullscreen-toggle,
+.game-shell.is-fullscreen .fullscreen-toggle{top:14px;left:50%;transform:translateX(-50%)}
+.game-shell:fullscreen .hud,
+.game-shell.is-fullscreen .hud{inset:18px 20px auto}
+.game-shell:fullscreen .hint,
+.game-shell.is-fullscreen .hint{bottom:18px}
+@media(max-width:600px){
+  .game-shell:fullscreen .hud,
+  .game-shell.is-fullscreen .hud{inset:10px}
+  .game-shell:fullscreen .hint,
+  .game-shell.is-fullscreen .hint{bottom:10px}
+}
