@@ -89,6 +89,8 @@ class WorldScene extends Phaser.Scene {
     this.physics.world.setBounds(0,0,WORLD_W,WORLD_H);
     this.physics.add.collider(this.player,this.obstacles);
     this.physics.add.collider(this.player,this.villagers);
+    this.physics.add.collider(this.villagers,this.obstacles);
+    this.physics.add.collider(this.villagers,this.villagers);
     // Monstros não bloqueiam fisicamente o jogador: evita prendê-lo quando cercado.
     this.physics.add.overlap(this.player,this.monsters);
     this.physics.add.collider(this.monsters,this.obstacles);
@@ -182,6 +184,28 @@ class WorldScene extends Phaser.Scene {
     g.fillStyle(0x9ce9df,.8);g.fillTriangle(32,63,25,49,39,49);
     g.lineStyle(2,0xb4fff0,.85);g.strokeCircle(32,29,23);
     g.generateTexture("rune-wisp",64,64);
+    // Vegetação e elementos de cenário com volume, luz e silhuetas distintas.
+    g.clear();g.fillStyle(0x152b25,.28);g.fillEllipse(16,27,31,10);
+    g.fillStyle(0x254d39,1);g.fillCircle(10,19,9);g.fillCircle(21,17,11);g.fillCircle(27,22,8);
+    g.fillStyle(0x477c50,1);g.fillCircle(9,15,6);g.fillCircle(19,12,7);g.fillCircle(26,18,6);
+    g.fillStyle(0x8eb66b,.8);g.fillCircle(15,10,3);g.fillCircle(24,14,2);
+    g.generateTexture("bush",32,32);
+    g.clear();g.fillStyle(0x17372a,.22);g.fillEllipse(16,28,13,4);
+    g.lineStyle(2,0x39734b,1);g.lineBetween(16,27,16,12);g.lineBetween(16,22,8,16);g.lineBetween(16,22,24,15);
+    g.fillStyle(0xf0c5d2,1);g.fillCircle(8,15,4);g.fillCircle(24,14,4);g.fillCircle(16,10,5);
+    g.fillStyle(0xffe7a1,1);g.fillCircle(16,16,2.5);g.generateTexture("flower",32,32);
+    g.clear();g.fillStyle(0x182b24,.25);g.fillEllipse(16,28,12,4);
+    g.fillStyle(0xd7a27d,1);g.fillEllipse(16,20,9,8);g.fillStyle(0x9a594e,1);g.fillEllipse(16,15,10,7);
+    g.fillStyle(0xf3d6a6,.9);g.fillEllipse(16,13,5,2);g.generateTexture("mushroom",32,32);
+    g.clear();g.fillStyle(0x1a2533,.25);g.fillEllipse(16,29,12,4);
+    g.fillStyle(0x574331,1);g.fillRoundedRect(12,8,8,19,3);g.fillStyle(0xb88a4d,1);g.fillRoundedRect(10,5,12,5,2);
+    g.fillStyle(0xffc86e,.95);g.fillCircle(16,14,5);g.fillStyle(0xffedb2,.8);g.fillCircle(16,14,2);
+    g.generateTexture("lantern",32,32);
+    g.clear();g.fillStyle(0x273d39,.28);g.fillEllipse(16,28,16,5);
+    g.fillStyle(0x777d72,1);g.fillRect(5,7,5,22);g.fillRect(22,7,5,22);
+    g.fillStyle(0x9b9b83,1);g.fillRect(5,5,22,5);g.fillRect(9,9,14,3);
+    g.fillStyle(0x485b55,1);g.fillRect(10,13,12,16);g.fillStyle(0x9ce9df,.55);g.fillRect(13,14,6,12);
+    g.generateTexture("ruin-arch",32,32);
     g.destroy();
   }
   drawGround(){
@@ -221,6 +245,33 @@ class WorldScene extends Phaser.Scene {
         ctx.fillStyle=this.mapId==="ruinas-elyndor"?"#99917b":"#b4a078";
         ctx.fillRect(33*TILE,21*TILE,7*TILE,7*TILE);
       }
+      // Manchas orgânicas, pedrinhas, folhas e trilhas secundárias quebram a repetição em grade.
+      let seed=this.mapId==="bosque-antigo"?9137:this.mapId==="ruinas-elyndor"?4821:2719;
+      const rand=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
+      for(let i=0;i<950;i++){
+        const x=rand()*WORLD_W,y=rand()*WORLD_H;
+        const inMainPath=(y>23*TILE&&y<26*TILE)||(x>35*TILE&&x<38*TILE);
+        if(inMainPath)continue;
+        const radius=2+rand()*9;
+        if(this.mapId==="ruinas-elyndor"){
+          ctx.fillStyle=rand()>.5?"rgba(35,49,51,.15)":"rgba(190,183,148,.12)";
+        }else if(this.mapId==="bosque-antigo"){
+          ctx.fillStyle=rand()>.5?"rgba(17,39,26,.2)":"rgba(133,157,89,.13)";
+        }else{
+          ctx.fillStyle=rand()>.5?"rgba(34,65,42,.14)":"rgba(185,198,119,.13)";
+        }
+        ctx.beginPath();ctx.ellipse(x,y,radius*1.7,radius,rand()*Math.PI,0,Math.PI*2);ctx.fill();
+      }
+      // Textura granulada discreta para dar escala e quebrar a aparência chapada.
+      for(let i=0;i<6200;i++){
+        const x=rand()*WORLD_W,y=rand()*WORLD_H;
+        ctx.fillStyle=this.mapId==="ruinas-elyndor"?"rgba(225,220,190,.10)":"rgba(232,237,190,.12)";
+        ctx.fillRect(x,y,1+rand()*2,1+rand()*2);
+      }
+      // Vinheta suave nas bordas: profundidade sem esconder caminhos ou pontos de interesse.
+      const vignette=ctx.createRadialGradient(WORLD_W*.5,WORLD_H*.48,Math.min(WORLD_W,WORLD_H)*.18,WORLD_W*.5,WORLD_H*.48,WORLD_W*.76);
+      vignette.addColorStop(0,"rgba(8,18,24,0)");vignette.addColorStop(1,this.mapId==="aetheria-village"?"rgba(13,28,34,.24)":"rgba(7,17,24,.34)");
+      ctx.fillStyle=vignette;ctx.fillRect(0,0,WORLD_W,WORLD_H);
       this.textures.addCanvas(key,canvas);
     }
     this.add.image(0,0,key).setOrigin(0).setDepth(-1000);
@@ -230,9 +281,45 @@ class WorldScene extends Phaser.Scene {
     this.drawGround();
     const villageProps=[[15,17,"house"],[20,17,"house"],[52,17,"house"],[57,17,"house"],[15,31,"house"],[20,31,"house"],[52,31,"house"],[57,31,"house"],[10,10,"tree"],[13,8,"tree"],[24,9,"tree"],[47,9,"tree"],[61,10,"tree"],[8,37,"tree"],[13,39,"tree"],[25,38,"tree"],[47,39,"tree"],[63,37,"tree"],[29,15,"rock"],[43,14,"rock"],[29,33,"rock"],[44,34,"rock"]];
     const forestProps=[[8,8,"tree"],[13,12,"tree"],[20,7,"tree"],[27,11,"tree"],[45,8,"tree"],[53,12,"tree"],[63,8,"tree"],[9,37,"tree"],[18,40,"tree"],[27,36,"tree"],[45,39,"tree"],[56,36,"tree"],[65,39,"tree"],[18,20,"rock"],[27,29,"rock"],[48,19,"rock"],[57,29,"rock"]];
-    const ruinProps=[[9,10,"ruin-pillar"],[16,10,"ruin-wall"],[23,10,"ruin-pillar"],[49,10,"ruin-pillar"],[56,10,"ruin-wall"],[63,10,"ruin-pillar"],[9,38,"ruin-pillar"],[16,38,"ruin-wall"],[23,38,"ruin-pillar"],[49,38,"ruin-pillar"],[56,38,"ruin-wall"],[63,38,"ruin-pillar"],[20,18,"rock"],[52,18,"rock"],[20,31,"rock"],[52,31,"rock"],[30,17,"ruin-crystal"],[42,31,"ruin-crystal"],[34,8,"ruin-crystal"],[38,40,"ruin-crystal"]];
+    const ruinProps=[[9,10,"ruin-pillar"],[16,10,"ruin-wall"],[23,10,"ruin-pillar"],[49,10,"ruin-pillar"],[56,10,"ruin-wall"],[63,10,"ruin-pillar"],[9,38,"ruin-pillar"],[16,38,"ruin-wall"],[23,38,"ruin-pillar"],[49,38,"ruin-pillar"],[56,38,"ruin-wall"],[63,38,"ruin-pillar"],[20,18,"rock"],[52,18,"rock"],[20,31,"rock"],[52,31,"rock"],[30,17,"ruin-crystal"],[42,31,"ruin-crystal"],[34,8,"ruin-crystal"],[38,40,"ruin-crystal"],[36,10,"ruin-arch"],[36,37,"ruin-arch"]];
     const props=this.mapId==="bosque-antigo"?forestProps:this.mapId==="ruinas-elyndor"?ruinProps:villageProps;
-    props.forEach(([x,y,key])=>{const obj=this.add.image(x*TILE+16,y*TILE+16,key).setDepth(y*TILE+20);if(["house","rock","ruin-wall","ruin-pillar","ruin-crystal"].includes(key))this.obstacles.add(obj);if(key==="tree"){const trunk=this.add.rectangle(x*TILE+16,y*TILE+24,9,12,0x4c3828).setDepth(y*TILE+1);this.obstacles.add(trunk);obj.setDepth(y*TILE+40)}});
+    props.forEach(([x,y,key])=>{
+      const px=x*TILE+16,py=y*TILE+16;
+      this.add.ellipse(px+3,py+12,key==="tree"?35:27,key==="tree"?12:8,0x101b20,.22).setDepth(py-2);
+      const obj=this.add.image(px,py,key).setDepth(py+20);
+      if(key==="tree"){obj.setScale(1.28);const trunk=this.add.rectangle(px,py+24,9,12,0x4c3828).setDepth(py+1);this.obstacles.add(trunk);obj.setDepth(py+42);}
+      else if(["house","rock","ruin-wall","ruin-pillar","ruin-crystal"].includes(key))this.obstacles.add(obj);
+    });
+    // Pontos de vida: arbustos, flores, cogumelos e lanternas variam a silhueta do cenário.
+    let decorSeed=this.mapId==="bosque-antigo"?771:this.mapId==="ruinas-elyndor"?338:119;
+    const decorRand=()=>{decorSeed=(decorSeed*48271)%2147483647;return(decorSeed-1)/2147483646;};
+    for(let i=0;i<105;i++){
+      const tx=3+Math.floor(decorRand()*(MAP_W-6)),ty=4+Math.floor(decorRand()*(MAP_H-8));
+      if((ty>=22&&ty<=26)||(tx>=34&&tx<=38))continue;
+      const px=tx*TILE+8+decorRand()*16,py=ty*TILE+8+decorRand()*16;
+      const roll=decorRand();
+      const key=this.mapId==="ruinas-elyndor"?(roll<.58?"rock":roll<.83?"ruin-crystal":"mushroom"):(this.mapId==="bosque-antigo"?(roll<.45?"bush":roll<.78?"mushroom":"flower"):(roll<.48?"bush":roll<.83?"flower":"mushroom"));
+      const scale=key==="ruin-crystal"?.35:key==="rock"?.48:.55+decorRand()*.25;
+      const detail=this.add.image(px,py,key).setScale(scale).setAlpha(key==="flower"?.88:.95).setDepth(py+8);
+      if(key==="ruin-crystal")detail.setTint(0x8edbd1);
+    }
+    // Pequenos pontos de luz orientam o olhar e criam atmosfera.
+    const lanternSpots=this.mapId==="ruinas-elyndor"?[[18,19],[54,29],[36,8]]:this.mapId==="bosque-antigo"?[[14,25],[58,23]]:[[18,24],[54,24],[36,15],[36,33]];
+    lanternSpots.forEach(([tx,ty])=>{
+      const x=tx*TILE+16,y=ty*TILE+16;
+      const glow=this.add.circle(x,y,34,this.mapId==="ruinas-elyndor"?0x79d7ca:0xffc56e,.075).setDepth(y+2);
+      const lamp=this.add.image(x,y,"lantern").setScale(.8).setDepth(y+20);
+      this.tweens.add({targets:glow,alpha:{from:.045,to:.14},scale:{from:.85,to:1.18},duration:1800+Math.random()*700,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+      lamp.setTint(this.mapId==="ruinas-elyndor"?0x9de6d9:0xffd28a);
+    });
+    // Névoa baixa em faixas translúcidas, mais presente nas regiões antigas.
+    if(this.mapId!=="aetheria-village"){
+      for(let i=0;i<7;i++){
+        const x=(8+i*9)*TILE,y=(14+(i%3)*8)*TILE;
+        const mist=this.add.ellipse(x,y,210,54,this.mapId==="bosque-antigo"?0xc8d7b2:0x9fd8d0,.045).setDepth(y+3);
+        this.tweens.add({targets:mist,x:x+(i%2?95:-95),alpha:{from:.025,to:.065},duration:9000+i*800,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+      }
+    }
     this.obstacles.refresh();
     this.add.graphics().lineStyle(8,0x2d4b37,.9).strokeRect(2,2,WORLD_W-4,WORLD_H-4).setDepth(WORLD_H+10);
     if(this.mapId==="aetheria-village"){const arenaX=31*TILE,arenaY=35*TILE,arenaW=12*TILE,arenaH=9*TILE;const arena=this.add.graphics().setDepth(4);arena.fillStyle(0x294b68,.34).fillRect(arenaX,arenaY,arenaW,arenaH);arena.lineStyle(5,0xa7d5e8,.95).strokeRect(arenaX,arenaY,arenaW,arenaH);this.add.text(arenaX+arenaW/2,arenaY+18,"ARENA DE AETHERIA",{fontFamily:"Georgia,serif",fontSize:"16px",color:"#e2f4ff",stroke:"#17334a",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
@@ -263,28 +350,79 @@ class WorldScene extends Phaser.Scene {
     document.addEventListener("visibilitychange",onVisibilityChange);
   }
   createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(32,40).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;}
+ 
   createVillagers(){
-    this.villagers=this.physics.add.staticGroup();
+    this.villagers=this.physics.add.group({allowGravity:false});
     const characters=this.mapId==="ruinas-elyndor"?[
-      {x:32,y:20,name:"Selene",role:"Arqueóloga de Elyndor",questKey:"rune_research",dialogue:"Você chegou ao coração das Ruínas de Elyndor. Sou Selene, e estudo os símbolos que ainda brilham nestas pedras.\n\nPreciso que investigue três cristais rúnicos espalhados pela região. Aproxime-se deles e pressione E para registrar cada fragmento.\n\nTraga os registros para que eu possa decifrar a memória da cidade."},
-      {x:40,y:28,name:"Kael",role:"Explorador das Ruínas",questKey:"ruins_clearance",dialogue:"As Sentinelas de Pedra e as Fagulhas Rúnicas estão impedindo a exploração segura das ruínas.\n\nDerrote três criaturas desta região para reduzir a ameaça. O progresso será registrado quando o servidor confirmar cada vitória.\n\nO Guardião no centro da praça continua sendo o maior perigo."}
-    ]:this.mapId==="bosque-antigo"?[{x:39,y:22,name:"Eldrin",role:"Guardião do Bosque",dialogue:"Poucos viajantes encontram o caminho até aqui.\n\nO Bosque Antigo guarda trilhas esquecidas e criaturas mais resistentes. Explore com cuidado e volte à vila pelo portal ao oeste."}]:[
-      {x:33,y:22,name:"Mira",role:"Guia de Aetheria",questKey:"slime_hunt",dialogue:"Bem-vindo à Vila de Aetheria!\n\nOs Lodos da Floresta estão se aproximando das estradas. Você pode ajudar a vila derrotando três deles?\n\nAceite a missão para registrar seu progresso e receber uma recompensa."},
-      {x:40,y:26,name:"Ferreiro",role:"Mestre das ferramentas",questKey:"herb_gathering",dialogue:"Saudações, aventureiro! Estou precisando de ervas silvestres para preparar suprimentos.\n\nEncontre e recolha três ervas espalhadas pela vila. Elas ficam marcadas no chão.\n\nAceite a tarefa para começar."},
-      {x:31,y:27,name:"Guarda",role:"Sentinela da vila",dialogue:"Atenção, aventureiro! A vila é uma zona segura.\n\nOs duelos entre jogadores são permitidos somente dentro da Arena de Aetheria, ao sul. Fique atento aos seus arredores e mantenha sua vida em dia."}
+      {x:32,y:20,name:"Selene",role:"Arqueóloga de Elyndor",questKey:"rune_research",dialogue:"Você chegou ao coração das Ruínas de Elyndor. Sou Selene, e estudo os símbolos que ainda brilham nestas pedras.\n\nPreciso que investigue três cristais rúnicos espalhados pela região. Aproxime-se deles e pressione E para registrar cada fragmento.\n\nTraga os registros para que eu possa decifrar a memória da cidade.",look:{skin:"#e8b99e",hair:"#392d43",hairStyle:"long",outfit:"#527f91",pants:"#34465c",shoes:"#493c48",eyes:"#4a8a91",accessory:"headband"}},
+      {x:40,y:28,name:"Kael",role:"Explorador das Ruínas",questKey:"ruins_clearance",dialogue:"As Sentinelas de Pedra e as Fagulhas Rúnicas estão impedindo a exploração segura das ruínas.\n\nDerrote três criaturas desta região para reduzir a ameaça. O progresso será registrado quando o servidor confirmar cada vitória.\n\nO Guardião no centro da praça continua sendo o maior perigo.",look:{skin:"#c88e6c",hair:"#252b39",hairStyle:"short",outfit:"#a66a4d",pants:"#35445a",shoes:"#3c3540",eyes:"#3c5d6c",accessory:"none"}}
+    ]:this.mapId==="bosque-antigo"?[
+      {x:39,y:22,name:"Eldrin",role:"Guardião do Bosque",dialogue:"Poucos viajantes encontram o caminho até aqui.\n\nO Bosque Antigo guarda trilhas esquecidas e criaturas mais resistentes. Explore com cuidado e volte à vila pelo portal ao oeste.",look:{skin:"#9a684f",hair:"#d1c18d",hairStyle:"long",outfit:"#55734a",pants:"#4b5540",shoes:"#493b2d",eyes:"#668c75",accessory:"headband"}}
+    ]:[
+      {x:33,y:22,name:"Mira",role:"Guia de Aetheria",questKey:"slime_hunt",dialogue:"Bem-vindo à Vila de Aetheria!\n\nOs Lodos da Floresta estão se aproximando das estradas. Você pode ajudar a vila derrotando três deles?\n\nAceite a missão para registrar seu progresso e receber uma recompensa.",look:{skin:"#f0c5a2",hair:"#6b3d5a",hairStyle:"curly",outfit:"#547fc2",pants:"#354b70",shoes:"#59445a",eyes:"#557caa",accessory:"headband"}},
+      {x:40,y:26,name:"Ferreiro",role:"Mestre das ferramentas",questKey:"herb_gathering",dialogue:"Saudações, aventureiro! Estou precisando de ervas silvestres para preparar suprimentos.\n\nEncontre e recolha três ervas espalhadas pela vila. Elas ficam marcadas no chão.\n\nAceite a tarefa para começar.",look:{skin:"#bd8568",hair:"#4b3028",hairStyle:"short",outfit:"#b56b4d",pants:"#4c4652",shoes:"#44352d",eyes:"#604c3d",accessory:"glasses"}},
+      {x:31,y:27,name:"Guarda",role:"Sentinela da vila",dialogue:"Atenção, aventureiro! A vila é uma zona segura.\n\nOs duelos entre jogadores são permitidos somente dentro da Arena de Aetheria, ao sul. Fique atento aos seus arredores e mantenha sua vida em dia.",look:{skin:"#d9a47e",hair:"#342b2a",hairStyle:"short",outfit:"#54735f",pants:"#34443e",shoes:"#3b342e",eyes:"#405d53",accessory:"crown"}}
     ];
-    characters.forEach((data)=>{
-      const npc=this.villagers.create(data.x*TILE+16,data.y*TILE+16,"villager");
-      npc.setDepth(npc.y+20);npc.refreshBody();
-      npc.npcData=data;
-      npc.nameLabel=this.add.text(npc.x,npc.y-28,data.name,{
-        fontFamily:"Arial",fontSize:"10px",color:"#fff2c9",
-        stroke:"#26352b",strokeThickness:3
+    characters.forEach((data,index)=>{
+      const appearance=window.AetheriaAvatar?.sanitize?.(data.look)||window.AetheriaAvatar?.defaults;
+      const texture=this.getAvatarTexture(appearance);
+      const npc=this.villagers.create(data.x*TILE+16,data.y*TILE+16,texture,0);
+      npc.setDisplaySize(32,40).setDepth(npc.y+30).setCollideWorldBounds(true);
+      npc.body.setSize(17,17).setOffset(7,19);
+      npc.setPushable(false);
+      npc.npcData=data;npc.homeX=npc.x;npc.homeY=npc.y;
+      npc.wanderRadius=this.mapId==="bosque-antigo"?82:64;
+      npc.wanderSpeed=20+(index%3)*2;
+      npc.wanderTarget=null;npc.nextWanderAt=this.time.now+900+index*650;
+      npc.lastWanderCheck=this.time.now;npc.lastWanderX=npc.x;npc.lastWanderY=npc.y;
+      npc.appearanceKey=texture;
+      npc.play(texture+"-idle");
+      npc.nameLabel=this.add.text(npc.x,npc.y-29,data.name,{
+        fontFamily:"Georgia,serif",fontSize:"11px",fontStyle:"bold",color:"#fff0c7",
+        stroke:"#26352b",strokeThickness:4,shadow:{offsetX:0,offsetY:2,color:"#111b20",blur:4,fill:true}
       }).setOrigin(.5).setDepth(npc.y+50);
-      npc.interactionHint=this.add.text(npc.x,npc.y-43,"E · conversar",{
-        fontFamily:"Arial",fontSize:"9px",color:"#d7e9ad",
-        stroke:"#26352b",strokeThickness:3
+      npc.interactionHint=this.add.text(npc.x,npc.y-46,"E · conversar",{
+        fontFamily:"Arial",fontSize:"9px",fontStyle:"bold",color:"#d7f2b0",
+        stroke:"#26352b",strokeThickness:4
       }).setOrigin(.5).setDepth(npc.y+51).setVisible(false);
+      npc.marker=this.add.circle(npc.x,npc.y-28,2.2,0xffd77d,.9).setDepth(npc.y+49);
+    });
+  }
+  updateVillagers(time){
+    if(!this.villagers)return;
+    this.villagers.getChildren().forEach((npc)=>{
+      if(!npc.active)return;
+      if(this.dialogueOpen){npc.setVelocity(0,0);}
+      else{
+        const distanceFromHome=Phaser.Math.Distance.Between(npc.x,npc.y,npc.homeX,npc.homeY);
+        if(!npc.wanderTarget&&time>=npc.nextWanderAt){
+          const angle=Math.random()*Math.PI*2;
+          const radius=18+Math.random()*Math.max(18,npc.wanderRadius-18);
+          const tx=npc.homeX+Math.cos(angle)*radius,ty=npc.homeY+Math.sin(angle)*radius;
+          npc.wanderTarget={x:Phaser.Math.Clamp(tx,48,WORLD_W-48),y:Phaser.Math.Clamp(ty,48,WORLD_H-48)};
+        }
+        if(npc.wanderTarget){
+          const dx=npc.wanderTarget.x-npc.x,dy=npc.wanderTarget.y-npc.y,dist=Math.hypot(dx,dy);
+          if(dist<7||distanceFromHome>npc.wanderRadius+22){
+            npc.wanderTarget=null;npc.setVelocity(0,0);npc.nextWanderAt=time+1700+Math.random()*2600;
+          }else{
+            npc.setVelocity(dx/dist*npc.wanderSpeed,dy/dist*npc.wanderSpeed);
+            if(npc.body.blocked.none===false||time-npc.lastWanderCheck>1300){
+              const moved=Phaser.Math.Distance.Between(npc.x,npc.y,npc.lastWanderX,npc.lastWanderY);
+              if(time-npc.lastWanderCheck>1200&&moved<5)npc.wanderTarget=null;
+              npc.lastWanderCheck=time;npc.lastWanderX=npc.x;npc.lastWanderY=npc.y;
+            }
+          }
+        }else npc.setVelocity(0,0);
+      }
+      const moving=Math.hypot(npc.body.velocity.x,npc.body.velocity.y)>2;
+      const anim=moving?npc.appearanceKey+"-walk":npc.appearanceKey+"-idle";
+      if(npc.anims.currentAnim?.key!==anim)npc.play(anim,true);
+      if(Math.abs(npc.body.velocity.x)>1)npc.setFlipX(npc.body.velocity.x<0);
+      npc.setDepth(npc.y+30);
+      npc.nameLabel.setPosition(npc.x,npc.y-29).setDepth(npc.y+50);
+      npc.interactionHint.setPosition(npc.x,npc.y-46).setDepth(npc.y+51);
+      npc.marker.setPosition(npc.x,npc.y-28).setDepth(npc.y+49);
     });
   }
 
@@ -953,6 +1091,7 @@ class WorldScene extends Phaser.Scene {
     }
   }
   update(time, delta){
+    this.updateVillagers(time);
     // Suaviza a posição dos jogadores remotos sem alterar a movimentação local.
     const blend = 1 - Math.exp(-Math.min(delta || 16.67, 50) / 125);
     for (const remote of this.remotePlayers.values()) {
