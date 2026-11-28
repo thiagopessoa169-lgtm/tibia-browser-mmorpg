@@ -11,8 +11,16 @@ class WorldScene extends Phaser.Scene {
     let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
     const key="avatar-"+(hash>>>0).toString(16);
     if(!this.textures.exists(key)){
-      const canvas=document.createElement("canvas");canvas.width=32;canvas.height=40;
-      avatar.draw(canvas,safe);this.textures.addCanvas(key,canvas);
+      const frameWidth=64,frameHeight=80,canvas=document.createElement("canvas");
+      canvas.width=frameWidth*4;canvas.height=frameHeight;
+      const ctx=canvas.getContext("2d");
+      for(let frame=0;frame<4;frame++){
+        const frameCanvas=document.createElement("canvas");frameCanvas.width=frameWidth;frameCanvas.height=frameHeight;
+        avatar.draw(frameCanvas,safe,frame);ctx.drawImage(frameCanvas,frame*frameWidth,0);
+      }
+      this.textures.addSpriteSheet(key,canvas,{frameWidth,frameHeight,endFrame:3});
+      this.anims.create({key:key+"-walk",frames:this.anims.generateFrameNumbers(key,{start:1,end:3}),frameRate:9,repeat:-1});
+      this.anims.create({key:key+"-idle",frames:[{key,frame:0}],frameRate:1,repeat:0});
     }
     return key;
   }
@@ -104,7 +112,7 @@ class WorldScene extends Phaser.Scene {
     if(this.dialoguePanel)this.dialoguePanel.hidden=true;
     this.wasInArena = false;
     window.AetheriaWorld = {
-      setAppearance: (appearance) => { this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance; if(this.player?.active)this.player.setTexture(this.getAvatarTexture(this.playerAppearance)); },
+      setAppearance: (appearance) => { this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance; if(this.player?.active){const texture=this.getAvatarTexture(this.playerAppearance);this.playerVisualKey=texture;this.player.setTexture(texture,0).play(texture+"-idle");this.player.setDisplaySize(32,40);} },
       setZoom: (value) => this.setCameraZoom(value),
       setLocalPosition: (x, y) => {
         if (Number.isFinite(x) && Number.isFinite(y)) this.player.setPosition(
@@ -253,7 +261,7 @@ class WorldScene extends Phaser.Scene {
     const onVisibilityChange=()=>{if(document.hidden){resetStick();this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;}};
     document.addEventListener("visibilitychange",onVisibilityChange);
   }
-  createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture);this.player.setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145}
+  createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(32,40).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;}
   createVillagers(){
     this.villagers=this.physics.add.staticGroup();
     const characters=this.mapId==="ruinas-elyndor"?[
@@ -902,14 +910,14 @@ class WorldScene extends Phaser.Scene {
     if(!remote){
       const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
       const texture=appearance?this.getAvatarTexture(appearance):"player";
-      const sprite = this.add.image(x,y,texture).setDepth(y+30);
+      const sprite = this.add.sprite(x,y,texture,0).setDisplaySize(32,40).setDepth(y+30);sprite.play(texture+"-idle");
       if(!appearance)sprite.setTint(0x91c9e8);
       const label = this.add.text(x,y-28,String(data.name || "Aventureiro"),{
         fontFamily:"Arial",fontSize:"10px",color:"#d8efff",
         stroke:"#142b3b",strokeThickness:3
       }).setOrigin(.5).setDepth(y+50);
       remote = {
-        sprite,label,targetX:x,targetY:y,
+        sprite,label,targetX:x,targetY:y,lastVisualX:x,lastVisualY:y,
         characterId:data.character_id || null,
         appearanceKey:appearance?texture:null,
         lastUpdateAt:Number(data.sent_at)||0
@@ -953,6 +961,11 @@ class WorldScene extends Phaser.Scene {
       const nextX = Phaser.Math.Linear(currentX, remote.targetX, blend);
       const nextY = Phaser.Math.Linear(currentY, remote.targetY, blend);
       remote.sprite.setPosition(nextX, nextY).setDepth(nextY + 30);
+      const remoteMoving=Math.hypot(nextX-(remote.lastVisualX??nextX),nextY-(remote.lastVisualY??nextY))>0.18;
+      const remoteKey=remote.appearanceKey||"player";
+      if(remoteMoving){if(!remote.sprite.anims.isPlaying||remote.sprite.anims.currentAnim?.key!==remoteKey+"-walk")remote.sprite.play(remoteKey+"-walk",true);}
+      else if(remote.sprite.anims.currentAnim?.key!==remoteKey+"-idle")remote.sprite.play(remoteKey+"-idle",true);
+      remote.lastVisualX=nextX;remote.lastVisualY=nextY;
       remote.label.setPosition(nextX, nextY - 28).setDepth(nextY + 50);
     }
     // Mantém barras e nomes alinhados ao movimento físico dos monstros em todos os frames.
@@ -1009,6 +1022,10 @@ class WorldScene extends Phaser.Scene {
     let vx=(right?1:0)-(left?1:0),vy=(down?1:0)-(up?1:0),len=Math.hypot(vx,vy)||1;
     vx=vx/len*speed;vy=vy/len*speed;
     this.player.setVelocity(vx,vy).setDepth(this.player.y+30);
+    const moving=Math.hypot(vx,vy)>1;
+    if(moving){if(!this.player.anims.isPlaying||this.player.anims.currentAnim?.key!==this.playerVisualKey+"-walk")this.player.play(this.playerVisualKey+"-walk",true);}
+    else if(this.player.anims.currentAnim?.key!==this.playerVisualKey+"-idle")this.player.play(this.playerVisualKey+"-idle",true);
+    if(Math.abs(vx)>1)this.player.setFlipX(vx<0);
     if(time>=(this.nextPositionSyncAt||0)){
       this.nextPositionSyncAt=time+100;
       window.AetheriaBackend?.sendPosition({x:this.player.x,y:this.player.y,map_id:this.mapId});
