@@ -279,7 +279,7 @@ class WorldScene extends Phaser.Scene {
   drawWorld(){
     this.obstacles=this.physics.add.staticGroup();
     this.drawGround();
-    const villageProps=[[15,17,"house"],[20,17,"house"],[52,17,"house"],[57,17,"house"],[15,31,"house"],[20,31,"house"],[52,31,"house"],[57,31,"house"],[10,10,"tree"],[13,8,"tree"],[24,9,"tree"],[47,9,"tree"],[61,10,"tree"],[8,37,"tree"],[13,39,"tree"],[25,38,"tree"],[47,39,"tree"],[63,37,"tree"],[29,15,"rock"],[43,14,"rock"],[29,33,"rock"],[44,34,"rock"]];
+    const villageProps=[[10,10,"tree"],[13,8,"tree"],[24,9,"tree"],[47,9,"tree"],[61,10,"tree"],[8,37,"tree"],[13,39,"tree"],[25,38,"tree"],[47,39,"tree"],[63,37,"tree"],[29,15,"rock"],[43,14,"rock"],[29,33,"rock"],[44,34,"rock"]];
     const forestProps=[[8,8,"tree"],[13,12,"tree"],[20,7,"tree"],[27,11,"tree"],[45,8,"tree"],[53,12,"tree"],[63,8,"tree"],[9,37,"tree"],[18,40,"tree"],[27,36,"tree"],[45,39,"tree"],[56,36,"tree"],[65,39,"tree"],[18,20,"rock"],[27,29,"rock"],[48,19,"rock"],[57,29,"rock"]];
     const ruinProps=[[9,10,"ruin-pillar"],[16,10,"ruin-wall"],[23,10,"ruin-pillar"],[49,10,"ruin-pillar"],[56,10,"ruin-wall"],[63,10,"ruin-pillar"],[9,38,"ruin-pillar"],[16,38,"ruin-wall"],[23,38,"ruin-pillar"],[49,38,"ruin-pillar"],[56,38,"ruin-wall"],[63,38,"ruin-pillar"],[20,18,"rock"],[52,18,"rock"],[20,31,"rock"],[52,31,"rock"],[30,17,"ruin-crystal"],[42,31,"ruin-crystal"],[34,8,"ruin-crystal"],[38,40,"ruin-crystal"],[36,10,"ruin-arch"],[36,37,"ruin-arch"]];
     const props=this.mapId==="bosque-antigo"?forestProps:this.mapId==="ruinas-elyndor"?ruinProps:villageProps;
@@ -333,7 +333,7 @@ class WorldScene extends Phaser.Scene {
       this.textures.addCanvas(key,canvas);
     };
     const buildingSets=this.mapId==="aetheria-village"?[
-      [16,17,"aetheria-home","house"],[55,17,"aetheria-inn","inn"],[16,32,"aetheria-smith","smith"],[55,32,"aetheria-home2","house"]
+      [15,17,"aetheria-home","house"],[20,17,"aetheria-inn","inn"],[52,32,"aetheria-smith","smith"],[57,32,"aetheria-home2","house"]
     ]:this.mapId==="bosque-antigo"?[
       [35,10,"forest-hut","hut"],[57,31,"forest-shrine","shrine"]
     ]:[
