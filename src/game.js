@@ -909,9 +909,8 @@ class WorldScene extends Phaser.Scene {
     let remote = this.remotePlayers.get(data.user_id);
     if(!remote){
       const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
-      const texture=appearance?this.getAvatarTexture(appearance):"player";
+      const texture=this.getAvatarTexture(appearance||window.AetheriaAvatar?.defaults);
       const sprite = this.add.sprite(x,y,texture,0).setDisplaySize(32,40).setDepth(y+30);sprite.play(texture+"-idle");
-      if(!appearance)sprite.setTint(0x91c9e8);
       const label = this.add.text(x,y-28,String(data.name || "Aventureiro"),{
         fontFamily:"Arial",fontSize:"10px",color:"#d8efff",
         stroke:"#142b3b",strokeThickness:3
@@ -919,7 +918,7 @@ class WorldScene extends Phaser.Scene {
       remote = {
         sprite,label,targetX:x,targetY:y,lastVisualX:x,lastVisualY:y,
         characterId:data.character_id || null,
-        appearanceKey:appearance?texture:null,
+        appearanceKey:texture,
         lastUpdateAt:Number(data.sent_at)||0
       };
       this.remotePlayers.set(data.user_id,remote);
