@@ -291,22 +291,45 @@ class WorldScene extends Phaser.Scene {
       c.fillStyle="rgba(7,15,17,.28)";c.beginPath();c.ellipse(64,96,53,11,0,0,Math.PI*2);c.fill();
       const poly=(points,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.fill();};
       if(kind==="house"||kind==="inn"||kind==="smith"||kind==="hut"){
-        const wall=kind==="hut"?"#80694a":kind==="smith"?"#8a6347":"#b8895d";
-        const roof=kind==="inn"?"#704451":kind==="smith"?"#46535a":kind==="hut"?"#536247":"#8a493d";
-        poly([[18,44],[64,25],[111,44],[111,82],[64,101],[18,82]],"#463c35");
-        poly([[18,43],[64,60],[64,103],[18,82]],wall);
-        poly([[64,60],[111,43],[111,82],[64,103]],kind==="hut"?"#66553e":"#936d4b");
-        poly([[10,44],[64,9],[119,43],[64,68]],roof);
-        poly([[10,44],[64,68],[64,77],[10,52]],kind==="hut"?"#46543b":"#633b38");
-        poly([[64,68],[119,43],[119,52],[64,77]],kind==="inn"?"#583541":"#75423a");
-        poly([[17,43],[64,13],[112,43],[103,48],[64,25],[26,49]],kind==="inn"?"#b47c53":"#c08b5b");
-        c.fillStyle="#49352b";c.fillRect(51,70,17,31);
-        c.fillStyle="#d4a86b";c.fillRect(54,73,11,27);
-        c.fillStyle="#f3d28d";c.fillRect(57,77,2,2);
-        [[29,58],[84,59]].forEach(([x,y])=>{c.fillStyle="#443c39";c.fillRect(x,y,14,15);c.fillStyle=kind==="smith"?"#ffb65d":"#8fd0d0";c.fillRect(x+2,y+2,10,11);c.fillStyle="#d8c28d";c.fillRect(x+6,y,2,15);});
-        if(kind==="inn"){c.fillStyle="#d9b36c";c.fillRect(73,39,22,7);c.fillStyle="#513c32";c.font="bold 7px Georgia";c.fillText("INN",79,45);}
-        if(kind==="smith"){c.fillStyle="#d4a45c";c.fillRect(81,48,17,5);c.fillStyle="#3a4140";c.fillRect(86,53,6,12);c.fillStyle="#ff9e4f";c.fillRect(89,55,3,7);}
-        if(kind==="hut"){c.fillStyle="#9eae7a";c.beginPath();c.arc(64,27,7,Math.PI,0);c.fill();}
+        const hut=kind==="hut",smith=kind==="smith",inn=kind==="inn";
+        const wall=hut?"#76664b":smith?"#916b4d":"#b58b63";
+        const roof=inn?"#654451":smith?"#3f5054":hut?"#4c6048":"#85483d";
+        // Base de pedra e paredes com volumes separados para dar leitura de fachada.
+        poly([[12,75],[64,55],[117,75],[64,103]],"#342f2a");
+        poly([[17,48],[64,64],[64,101],[17,82]],wall);
+        poly([[64,64],[111,47],[111,82],[64,101]],hut?"#65563f":smith?"#79583f":"#98704e");
+        poly([[17,48],[64,30],[111,48],[64,66]],"#d0b184");
+        // Telhado em duas águas com beiral e faixa de acabamento.
+        poly([[7,48],[64,8],[122,46],[112,55],[64,25],[17,57]],roof);
+        poly([[7,48],[64,25],[64,33],[12,56]],hut?"#394d39":smith?"#34454a":"#633b37");
+        poly([[64,25],[122,46],[116,56],[64,33]],inn?"#533746":smith?"#2e3f45":hut?"#43543b":"#703d37");
+        poly([[12,46],[64,11],[116,45],[106,49],[64,22],[22,52]],inn?"#c49a69":"#d2a878");
+        // Tábuas, vigas e molduras da fachada.
+        c.strokeStyle=hut?"#4f4936":"#654a35";c.lineWidth=3;
+        c.beginPath();c.moveTo(19,53);c.lineTo(19,81);c.moveTo(63,67);c.lineTo(63,98);c.moveTo(108,51);c.lineTo(108,81);c.stroke();
+        c.strokeStyle="rgba(245,220,174,.42)";c.lineWidth=1;
+        c.beginPath();c.moveTo(22,58);c.lineTo(58,71);c.moveTo(69,71);c.lineTo(103,58);c.stroke();
+        // Porta recuada com moldura, degrau e maçaneta.
+        poly([[48,72],[64,66],[80,72],[80,100],[64,106],[48,100]],"#47362d");
+        poly([[52,74],[64,70],[76,74],[76,99],[64,103],[52,99]],"#704a34");
+        c.fillStyle="#d9b875";c.beginPath();c.arc(71,87,1.8,0,Math.PI*2);c.fill();
+        poly([[46,72],[64,65],[82,72],[79,76],[64,70],[49,76]],"#d7b985");
+        // Janelas com profundidade, vidro e travessas.
+        [[27,62],[86,61]].forEach(([x,y])=>{
+          c.fillStyle="#49372d";c.fillRect(x-2,y-2,17,18);
+          c.fillStyle=smith?"#ffb45d":inn?"#f2c982":"#9bd1ca";c.fillRect(x,y,13,14);
+          c.fillStyle="rgba(255,244,194,.45)";c.fillRect(x+2,y+2,3,9);
+          c.strokeStyle="#dfc18c";c.lineWidth=2;c.strokeRect(x-1,y-1,15,16);
+          c.beginPath();c.moveTo(x+6.5,y);c.lineTo(x+6.5,y+14);c.moveTo(x,y+7);c.lineTo(x+13,y+7);c.stroke();
+        });
+        // Chaminé, telhas e detalhes próprios de cada edifício.
+        poly([[83,19],[96,13],[96,35],[83,40]],"#665347");
+        c.fillStyle=roof;c.fillRect(80,16,20,5);
+        c.strokeStyle="rgba(255,220,180,.28)";c.lineWidth=1;
+        for(let row=0;row<3;row++){c.beginPath();c.moveTo(24+row*7,39+row*4);c.lineTo(63,16+row*4);c.lineTo(105-row*4,42+row*3);c.stroke();}
+        if(inn){c.fillStyle="#d9b56f";c.fillRect(78,43,28,10);c.fillStyle="#4b392e";c.font="bold 8px Georgia";c.textAlign="center";c.fillText("TAVERNA",92,51);}
+        if(smith){c.fillStyle="#d6a45d";c.fillRect(82,48,22,5);c.fillStyle="#ff9e4f";c.beginPath();c.arc(93,58,5,0,Math.PI*2);c.fill();}
+        if(hut){c.fillStyle="#b7c88a";c.beginPath();c.arc(64,28,5,Math.PI,0);c.fill();}
       }else if(kind==="shrine"){
         poly([[13,86],[64,66],[116,86],[64,106]],"#343e3a");
         poly([[23,54],[40,42],[40,91],[23,98]],"#596d5b");poly([[88,42],[105,54],[105,98],[88,91]],"#40564b");
@@ -334,13 +357,16 @@ class WorldScene extends Phaser.Scene {
     };
     const buildingSets=this.mapId==="aetheria-village"?[
       [15,17,"aetheria-home","house"],[20,17,"aetheria-inn","inn"],[52,32,"aetheria-smith","smith"],[57,32,"aetheria-home2","house"],
-      [10,31,"aetheria-cottage-west","house"],[24,31,"aetheria-cottage-north","house"],[49,16,"aetheria-market-house","inn"],[62,17,"aetheria-guard-post","smith"],[62,31,"aetheria-cottage-east","house"]
+      [10,31,"aetheria-cottage-west","house"],[24,31,"aetheria-cottage-north","house"],[49,16,"aetheria-market-house","inn"],[62,17,"aetheria-guard-post","smith"],[62,31,"aetheria-cottage-east","house"],
+      [8,17,"aetheria-west-home","house"],[28,17,"aetheria-north-home","house"],[43,17,"aetheria-east-home","house"],[8,38,"aetheria-farmhouse","house"],[27,38,"aetheria-south-inn","inn"],[44,38,"aetheria-south-home","house"],[65,38,"aetheria-east-cottage","house"]
     ]:this.mapId==="bosque-antigo"?[
       [35,10,"forest-hut","hut"],[57,31,"forest-shrine","shrine"],
-      [10,17,"forest-watch-hut","hut"],[63,14,"forest-herbalist-hut","hut"],[10,35,"forest-ranger-cabin","hut"],[31,38,"forest-old-shrine","shrine"],[64,39,"forest-woodcutter-hut","hut"]
+      [10,17,"forest-watch-hut","hut"],[63,14,"forest-herbalist-hut","hut"],[10,35,"forest-ranger-cabin","hut"],[31,38,"forest-old-shrine","shrine"],[64,39,"forest-woodcutter-hut","hut"],
+      [8,8,"forest-ruin-hut-west","hut"],[22,8,"forest-gatherer-hut","hut"],[49,8,"forest-hidden-cabin","hut"],[8,27,"forest-moss-cabin","hut"],[25,42,"forest-elder-hut","hut"],[48,42,"forest-watch-cabin","hut"],[66,25,"forest-hermit-hut","hut"]
     ]:[
       [15,20,"elyndor-hall","ruin"],[57,20,"elyndor-tower","tower"],[15,32,"elyndor-tower2","tower"],[57,32,"elyndor-hall2","ruin"],
-      [9,8,"elyndor-outer-sanctum","ruin"],[63,8,"elyndor-watchtower","tower"],[9,40,"elyndor-archive","ruin"],[63,40,"elyndor-broken-tower","tower"]
+      [9,8,"elyndor-outer-sanctum","ruin"],[63,8,"elyndor-watchtower","tower"],[9,40,"elyndor-archive","ruin"],[63,40,"elyndor-broken-tower","tower"],
+      [29,8,"elyndor-north-gate","ruin"],[44,8,"elyndor-north-spire","tower"],[8,27,"elyndor-west-crypt","ruin"],[29,40,"elyndor-south-crypt","ruin"],[44,40,"elyndor-south-spire","tower"],[66,27,"elyndor-east-gate","ruin"]
     ];
     buildingSets.forEach(([tx,ty,key,kind])=>buildingTexture(key,kind));
     buildingSets.forEach(([tx,ty,key,kind])=>{
