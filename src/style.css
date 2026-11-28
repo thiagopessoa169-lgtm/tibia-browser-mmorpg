@@ -293,3 +293,34 @@ footer{color:#c1d1f2}
   .game-shell:fullscreen .hint,
   .game-shell.is-fullscreen .hint{bottom:10px}
 }
+
+
+/* Criador de personagens: prévia real do mesmo sprite usado no mapa */
+.character-form{display:flex;flex-direction:column;align-items:stretch;gap:13px}
+.character-name-field{max-width:360px}
+.character-creator{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:stretch}
+.character-preview-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:245px;padding:13px;border:1px solid #b7c9f0;border-radius:14px;background:radial-gradient(circle at 50% 35%,#526d9c,#202f54 75%);text-align:center}
+.creator-kicker{font-size:9px;letter-spacing:1.6px;color:#ffe5a8;font-weight:800}
+#character-preview{width:128px;height:160px;image-rendering:pixelated;filter:drop-shadow(0 8px 10px #07112688)}
+#character-preview-name{font:600 14px Georgia,serif;color:#fff0c9}
+.character-preview-card small{font-size:9px;color:#c7d8f5;line-height:1.4}
+.character-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.character-options label{display:flex;flex-direction:column;gap:6px;min-width:0;color:#e0eaff;font-size:10px}
+.character-options select{height:36px;padding:0 9px;border:1px solid #718bb9;border-radius:8px;background:#101c38;color:#fff;font:inherit}
+.character-options input[type="color"]{width:100%;height:36px;padding:3px;border:1px solid #718bb9;border-radius:8px;background:#101c38}
+#create-character-submit{align-self:flex-start;min-width:190px}
+.camera-zoom-controls{position:absolute;z-index:13;right:17px;top:17px;display:flex;align-items:center;gap:6px;padding:6px;border:1px solid #d5d9ff88;border-radius:999px;background:#17284ddd;color:#fff2ca;box-shadow:0 5px 16px #0005;backdrop-filter:blur(8px)}
+.camera-zoom-controls button{width:34px;height:34px;border:1px solid #f7dfa5;border-radius:50%;background:linear-gradient(180deg,#ffe49a,#ffc66e);color:#382b4d;font-size:21px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}
+.camera-zoom-controls span{min-width:42px;text-align:center;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.camera-zoom-controls button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:700px){
+ .character-creator{grid-template-columns:1fr}
+ .character-preview-card{min-height:205px}
+ #character-preview{width:104px;height:130px}
+ .character-options{gap:8px}
+ .character-options label{font-size:9px}
+ .camera-zoom-controls{right:8px;top:52px;gap:4px;padding:4px}
+ .camera-zoom-controls button{width:38px;height:38px;font-size:23px}
+ .game-shell:fullscreen .camera-zoom-controls,.game-shell.is-fullscreen .camera-zoom-controls{top:10px;right:10px}
+}
+@media(max-width:420px){.character-options{grid-template-columns:1fr 1fr}.camera-zoom-controls span{min-width:34px;font-size:9px}}
