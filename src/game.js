@@ -97,7 +97,6 @@ class WorldScene extends Phaser.Scene {
     updateKeyboardFocus();
     this.physics.world.setBounds(0,0,WORLD_W,WORLD_H);
     this.physics.add.collider(this.player,this.obstacles);
-    this.physics.add.overlap(this.player,this.villagers);
     this.physics.add.collider(this.villagers,this.obstacles);
     this.physics.add.collider(this.villagers,this.villagers);
     // Monstros não bloqueiam fisicamente o jogador: evita prendê-lo quando cercado.
