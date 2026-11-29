@@ -544,7 +544,7 @@ class WorldScene extends Phaser.Scene {
   setEquippedWeapon(weaponKey){
     this.weaponKey=WEAPON_STATS[weaponKey]?weaponKey:"wooden_sword";
     const texture=WEAPON_STATS[this.weaponKey].texture;
-    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true);
+    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true).setScale(.72).setAngle(0);
   }
   playPlayerAttack(time,target){
     const weapon=WEAPON_STATS[this.weaponKey]||WEAPON_STATS.wooden_sword;
@@ -1397,7 +1397,7 @@ class WorldScene extends Phaser.Scene {
     // Mantém barras e nomes alinhados ao movimento físico dos monstros em todos os frames.
     if(this.monsters) this.monsters.getChildren().forEach(monster=>{
       this.drawMonsterBar(monster);
-      if(!monster.active)return;
+      if(!monster.active||monster.attackAnimating)return;
       const phase=time/(monster.enemyType==="rune-wisp"?360:520)+(monster.spawnIndex||0)*1.4;
       if(monster.enemyType==="rune-wisp"){
         const pulse=1+Math.sin(phase)*.025;
