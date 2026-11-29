@@ -142,7 +142,7 @@ class WorldScene extends Phaser.Scene {
       getLocalPosition: () => ({ x: this.player.x, y: this.player.y }),
       updateRemotePlayer: (data) => this.updateRemotePlayer(data),
       syncRemotePlayers: (players) => this.syncRemotePlayers(players),
-      applyServerHp: (hp) => this.applyServerHp(hp),
+      applyServerHp: (hp,maxHp) => this.applyServerHp(hp,maxHp),
       loadQuestData: (data) => this.loadQuestData(data),
       setWeaponShopOpen: (open) => {
         this.weaponShopOpen=Boolean(open);
@@ -573,7 +573,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   setEquippedWeapon(weaponKey){
     this.weaponKey=WEAPON_STATS[weaponKey]?weaponKey:"wooden_sword";
     const texture=WEAPON_STATS[this.weaponKey].texture;
-    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true).setScale(.54).setAngle(this.player?.flipX?24:-24);
+    if(this.weaponSprite?.active){const dir=this.player?.flipX?-1:1;this.weaponSprite.setTexture(texture).setVisible(true).setOrigin(.5,.84).setScale(.54).setAngle(52*dir).setPosition(this.player.x+dir*this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y); }
   }
   playPlayerAttack(time,target){
     const weapon=WEAPON_STATS[this.weaponKey]||WEAPON_STATS.wooden_sword;
@@ -584,9 +584,9 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     this.tweens.killTweensOf(this.player);
     this.tweens.add({targets:this.player,scaleX:.92,scaleY:1.08,angle:dir*7,duration:95,yoyo:true,ease:"Quad.easeOut"});
     if(this.weaponSprite?.active){
-      const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y;this.weaponSprite.setVisible(true).setPosition(handX,handY).setFlipX(dir<0).setOrigin(.5,1);
+      const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y;this.weaponSprite.setVisible(true).setPosition(handX,handY).setFlipX(false).setOrigin(.5,.84);
       this.tweens.killTweensOf(this.weaponSprite);
-      const startAngle=dir<0?24:-24;const swingByKey={wooden_sword:58,iron_sword:68,greatsword:112,oak_staff:42,twin_daggers:82,battle_axe:105,rune_staff:52};const swing=(swingByKey[this.weaponKey]||58)*dir;this.weaponSprite.setAngle(startAngle).setScale(.54);this.tweens.add({targets:this.weaponSprite,angle:swing,y:handY-(this.weaponKey==="greatsword"||this.weaponKey==="battle_axe"?7:3),scale:weapon.magic?.66:this.weaponKey==="greatsword"?.74:.68,duration:Math.min(weapon.cooldown*(this.weaponKey==="twin_daggers"?.32:.48),360),yoyo:true,ease:this.weaponKey==="greatsword"||this.weaponKey==="battle_axe"?"Back.easeOut":"Cubic.easeOut",onComplete:()=>{if(this.weaponSprite?.active)this.weaponSprite.setAngle(startAngle).setScale(.54);}});
+      const startAngle=52*dir;const swingByKey={wooden_sword:78,iron_sword:84,greatsword:108,oak_staff:28,twin_daggers:92,battle_axe:105,rune_staff:34};const swing=(swingByKey[this.weaponKey]||78)*dir;this.weaponSprite.setAngle(startAngle).setScale(.54);this.tweens.add({targets:this.weaponSprite,angle:swing,y:handY-(this.weaponKey==="greatsword"||this.weaponKey==="battle_axe"?7:3),scale:weapon.magic?.66:this.weaponKey==="greatsword"?.74:.68,duration:Math.min(weapon.cooldown*(this.weaponKey==="twin_daggers"?.32:.48),360),yoyo:true,ease:this.weaponKey==="greatsword"||this.weaponKey==="battle_axe"?"Back.easeOut":"Cubic.easeOut",onComplete:()=>{if(this.weaponSprite?.active)this.weaponSprite.setAngle(startAngle).setScale(.54);}});
     }
     if(weapon.magic){
       const orb=this.add.circle(this.player.x+dir*15,this.player.y-7,6,powerStrike?0xf1d5ff:weapon.color,.95).setStrokeStyle(2,0xffffff,.9).setDepth(this.player.y+55);
@@ -683,7 +683,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   }
   createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(32,40).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;
     this.weaponKey="wooden_sword";this.weaponCombo=0;this.playerAttackingUntil=0;
-    this.weaponHandOffset={x:7.5,y:7.5};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,1).setScale(.54).setAngle(-24).setDepth(this.player.y+38);}
+    this.weaponHandOffset={x:8.5,y:7};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,.84).setScale(.54).setAngle(52).setDepth(this.player.y+38);}
  
   createVillagers(){
     this.villagers=this.physics.add.group({allowGravity:false});
@@ -1276,54 +1276,61 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     this.updatePlayerHud();
   }
   damagePlayer(amount){
-    if(this.playerRespawning) return;
-    this.playerHp=Math.max(0,this.playerHp-amount);
+    if(this.playerRespawning||!Number.isFinite(Number(amount))||Number(amount)<=0)return;
+    this.playerHp=Math.max(0,this.playerHp-Number(amount));
     this.updatePlayerHud();
     this.cameras.main.shake(100,.002);
     if(this.playerHp<=0){
-      this.playerRespawning=true;this.player.setVelocity(0,0);this.player.setTint(0x89918b);
+      this.playerRespawning=true;
+      this.player.setVelocity(0,0).setTint(0x89918b);
       this.showCombatMessage("Você foi derrotado! Retornando à vila...");
-      this.time.delayedCall(2200,async()=>{
-        const safeX=36*TILE+16,safeY=24*TILE+16;
-        const backend=window.AetheriaBackend;
-        if(backend?.hasOnlineCharacter?.()){
-          const restored=await backend.respawnCharacter?.();
-          if(!restored?.ok||!restored.character){
-            this.playerRespawning=false;
-            this.showCombatMessage(restored?.message||"Não foi possível restaurar o personagem. Tente novamente.");
-            return;
-          }
-          const progress=restored.character;
-          if(this.mapId!=="aetheria-village"){
-            const moved=await backend.changeMap?.("aetheria-village",safeX,safeY);
-            if(moved?.ok){
-              this.scene.restart({mapId:"aetheria-village",x:safeX,y:safeY,progress});
-              return;
-            }
-            this.playerRespawning=false;
-            this.showCombatMessage(moved?.message||"Não foi possível retornar à vila. Tente o portal novamente.");
-            return;
-          }
-          this.player.setPosition(safeX,safeY).clearTint();
-          this.playerLevel=Number(progress.level)||this.playerLevel;
-          this.playerMaxHp=Number(progress.max_hp)||this.playerMaxHp;
-          this.playerHp=Number(progress.hp)||this.playerMaxHp;
-          this.playerXp=Number(progress.xp)||0;
-          this.playerRespawning=false;
-          this.updatePlayerHud();
-          await backend.saveCurrentPosition?.();
-          return;
-        }
-        const progress={level:this.playerLevel,hp:this.playerMaxHp,max_hp:this.playerMaxHp,xp:this.playerXp};
+      this.time.delayedCall(1500,()=>{this.completePlayerRespawn();});
+    }
+  }
+  async completePlayerRespawn(){
+    const safeX=36*TILE+16,safeY=24*TILE+16;
+    const backend=window.AetheriaBackend;
+    const online=Boolean(backend?.hasOnlineCharacter?.());
+    let progress={level:this.playerLevel,hp:this.playerMaxHp,max_hp:this.playerMaxHp,xp:this.playerXp};
+    try{
+      if(online){
+        const restored=await backend.respawnCharacter?.();
+        if(!restored?.ok||!restored.character)throw new Error(restored?.message||"O servidor não confirmou o renascimento.");
+        progress=restored.character;
         if(this.mapId!=="aetheria-village"){
-          this.scene.restart({mapId:"aetheria-village",x:safeX,y:safeY,progress});
+          const moved=await backend.changeMap?.("aetheria-village",safeX,safeY);
+          if(!moved?.ok)throw new Error(moved?.message||"Não foi possível salvar o retorno à vila.");
+          if(!this.scene.isActive())return;
+          this.scene.restart({mapId:"aetheria-village",x:safeX,y:safeY,progress,appearance:this.playerAppearance});
           return;
         }
-        this.player.setPosition(safeX,safeY).clearTint();
-        this.playerHp=this.playerMaxHp;
-        this.playerRespawning=false;
-        this.updatePlayerHud();
-      });
+      }else if(this.mapId!=="aetheria-village"){
+        if(this.scene.isActive())this.scene.restart({mapId:"aetheria-village",x:safeX,y:safeY,progress,appearance:this.playerAppearance});
+        return;
+      }
+      if(!this.scene.isActive())return;
+      this.player.setPosition(safeX,safeY).setVelocity(0,0).clearTint();
+      this.playerLevel=Math.max(1,Number(progress.level)||this.playerLevel);
+      this.playerMaxHp=Math.max(1,Number(progress.max_hp)||this.playerMaxHp);
+      this.playerHp=Phaser.Math.Clamp(Number(progress.hp)||this.playerMaxHp,1,this.playerMaxHp);
+      this.playerXp=Math.max(0,Number(progress.xp)||0);
+      this.playerRespawning=false;
+      this.updatePlayerHud();
+      if(online)Promise.resolve(backend.saveCurrentPosition?.()).catch(error=>console.warn("[Aetheria] Não foi possível salvar o ponto de renascimento:",error));
+      this.showCombatMessage("Você renasceu na Vila de Aetheria!");
+    }catch(error){
+      console.error("[Aetheria] Falha no renascimento:",error);
+      if(!this.scene.isActive())return;
+      // Se a restauração de HP foi confirmada mas a troca de mapa falhou, ainda recupera o controle local.
+      if(progress?.hp>0&&this.mapId!=="aetheria-village"){
+        this.scene.restart({mapId:"aetheria-village",x:safeX,y:safeY,progress,appearance:this.playerAppearance});
+        return;
+      }
+      this.player.clearTint().setVelocity(0,0);
+      this.playerRespawning=false;
+      this.playerHp=Math.max(1,Math.min(this.playerMaxHp,this.playerHp));
+      this.updatePlayerHud();
+      this.showCombatMessage(error?.message||"O renascimento falhou. Tente novamente.");
     }
   }
   updatePlayerHud(){
@@ -1494,8 +1501,8 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
        const moving=Math.hypot(this.player.body?.velocity?.x||0,this.player.body?.velocity?.y||0)>1;
        const bob=moving?Math.sin(time/75)*1.1:Math.sin(time/260)*.45;
        const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y+bob;
-       if(time>=this.playerAttackingUntil)this.weaponSprite.setPosition(handX,handY).setFlipX(dir<0).setAngle(dir<0?24:-24).setScale(.54);
-       else this.weaponSprite.setPosition(handX,handY).setFlipX(dir<0);
+       if(time>=this.playerAttackingUntil)this.weaponSprite.setPosition(handX,handY).setFlipX(false).setOrigin(.5,.84).setAngle(52*dir).setScale(.54);
+       else this.weaponSprite.setPosition(handX,handY).setFlipX(false);
        this.weaponSprite.setDepth(this.player.y+38);
      }
      if(this.regionalBoss&&!this.regionalBoss.defeated){
