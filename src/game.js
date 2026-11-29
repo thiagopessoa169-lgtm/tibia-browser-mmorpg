@@ -258,7 +258,41 @@ class WorldScene extends Phaser.Scene {
       c.fillStyle="#17434c";c.beginPath();c.ellipse(36,47,3,5,0,0,Math.PI*2);c.ellipse(52,47,3,5,0,0,Math.PI*2);c.fill();
       c.fillStyle="#b8fff0";[[14,24],[74,61],[20,76],[68,15]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,2.5,0,Math.PI*2);c.fill();});
     });
-    paintVisual("elyndor-guardian-visual",160,176,(c)=>{
+         paintVisual("rootling-visual",88,76,(c)=>{
+       c.fillStyle="rgba(8,20,12,.28)";c.beginPath();c.ellipse(44,68,30,5,0,0,Math.PI*2);c.fill();
+       c.fillStyle="#76583c";c.beginPath();c.moveTo(24,58);c.lineTo(29,30);c.lineTo(43,18);c.lineTo(59,28);c.lineTo(67,58);c.lineTo(56,67);c.lineTo(31,66);c.closePath();c.fill();
+       c.strokeStyle="#3c6841";c.lineWidth=5;c.beginPath();c.moveTo(30,40);c.lineTo(14,26);c.moveTo(58,39);c.lineTo(74,22);c.stroke();
+       c.fillStyle="#5e9c55";c.beginPath();c.arc(14,24,8,0,Math.PI*2);c.arc(74,20,9,0,Math.PI*2);c.fill();
+       c.fillStyle="#dff4b0";c.beginPath();c.arc(35,43,5,0,Math.PI*2);c.arc(53,43,5,0,Math.PI*2);c.fill();
+       c.fillStyle="#263c2b";c.beginPath();c.arc(36,44,2,0,Math.PI*2);c.arc(52,44,2,0,Math.PI*2);c.fill();
+       c.strokeStyle="#3b5130";c.lineWidth=3;c.beginPath();c.arc(44,53,6,.15,Math.PI-.15);c.stroke();
+     });
+     paintVisual("moss-brute-visual",104,112,(c)=>{
+       c.fillStyle="rgba(9,18,12,.35)";c.beginPath();c.ellipse(52,103,38,7,0,0,Math.PI*2);c.fill();
+       const grad=c.createLinearGradient(18,18,85,100);grad.addColorStop(0,"#b0b77a");grad.addColorStop(.55,"#647e4d");grad.addColorStop(1,"#344d38");
+       c.fillStyle=grad;c.beginPath();c.moveTo(26,25);c.lineTo(12,47);c.lineTo(20,91);c.lineTo(38,103);c.lineTo(68,103);c.lineTo(87,89);c.lineTo(92,45);c.lineTo(76,24);c.closePath();c.fill();c.strokeStyle="#344a34";c.lineWidth=4;c.stroke();
+       c.fillStyle="#4c6841";c.beginPath();c.moveTo(18,39);c.lineTo(2,63);c.lineTo(20,78);c.lineTo(36,58);c.closePath();c.fill();c.beginPath();c.moveTo(86,38);c.lineTo(102,63);c.lineTo(84,80);c.lineTo(68,58);c.closePath();c.fill();
+       c.fillStyle="#d9e5a0";c.beginPath();c.ellipse(38,47,7,9,0,0,Math.PI*2);c.ellipse(66,47,7,9,0,0,Math.PI*2);c.fill();
+       c.fillStyle="#293d2c";c.beginPath();c.arc(39,49,3,0,Math.PI*2);c.arc(65,49,3,0,Math.PI*2);c.fill();
+       c.fillStyle="#7c9a58";for(let i=0;i<7;i++){c.beginPath();c.arc(18+i*11,25+(i%2)*8,5,0,Math.PI*2);c.fill();}
+     });
+     paintVisual("spore-wisp-visual",88,100,(c)=>{
+       c.fillStyle="rgba(30,92,66,.2)";c.beginPath();c.ellipse(44,87,24,6,0,0,Math.PI*2);c.fill();
+       c.shadowColor="#b5f08d";c.shadowBlur=18;c.fillStyle="rgba(150,213,111,.2)";c.beginPath();c.arc(44,48,33,0,Math.PI*2);c.fill();c.shadowBlur=0;
+       c.fillStyle="#789d58";c.beginPath();c.moveTo(44,8);c.quadraticCurveTo(83,25,71,65);c.lineTo(44,88);c.lineTo(17,65);c.quadraticCurveTo(5,25,44,8);c.fill();c.strokeStyle="#d4ef9c";c.lineWidth=3;c.stroke();
+       c.fillStyle="#d7f3a1";c.beginPath();c.arc(44,47,17,0,Math.PI*2);c.fill();
+       c.fillStyle="#38553c";c.beginPath();c.arc(37,47,3,0,Math.PI*2);c.arc(51,47,3,0,Math.PI*2);c.fill();
+       c.fillStyle="#e9ffc0";[[12,30],[75,25],[19,71],[68,74],[44,4]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();});
+     });
+     paintVisual("thorn-beast-visual",104,88,(c)=>{
+       c.fillStyle="rgba(13,18,12,.32)";c.beginPath();c.ellipse(52,79,39,6,0,0,Math.PI*2);c.fill();
+       c.fillStyle="#6b6041";c.beginPath();c.moveTo(13,55);c.lineTo(21,29);c.lineTo(42,18);c.lineTo(77,22);c.lineTo(93,43);c.lineTo(87,66);c.lineTo(62,75);c.lineTo(26,70);c.closePath();c.fill();c.strokeStyle="#3e4832";c.lineWidth=4;c.stroke();
+       c.fillStyle="#b29b63";c.beginPath();c.moveTo(24,30);c.lineTo(10,5);c.lineTo(39,22);c.closePath();c.fill();c.beginPath();c.moveTo(76,24);c.lineTo(96,4);c.lineTo(89,36);c.closePath();c.fill();
+       c.fillStyle="#e8d58d";c.beginPath();c.arc(38,44,5,0,Math.PI*2);c.arc(68,44,5,0,Math.PI*2);c.fill();
+       c.fillStyle="#522f25";c.beginPath();c.arc(39,44,2,0,Math.PI*2);c.arc(67,44,2,0,Math.PI*2);c.fill();
+       c.strokeStyle="#a6a36c";c.lineWidth=4;c.beginPath();c.moveTo(23,56);c.lineTo(8,66);c.moveTo(80,56);c.lineTo(96,66);c.stroke();
+     });
+paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       c.fillStyle="rgba(3,13,17,.45)";c.beginPath();c.ellipse(80,164,53,8,0,0,Math.PI*2);c.fill();
       c.shadowColor="#63e2d1";c.shadowBlur=20;c.fillStyle="rgba(64,190,177,.16)";c.beginPath();c.arc(80,82,65,0,Math.PI*2);c.fill();c.shadowBlur=0;
       const armor=c.createLinearGradient(25,40,135,150);armor.addColorStop(0,"#c1d0bd");armor.addColorStop(.45,"#6d8982");armor.addColorStop(1,"#263f45");
@@ -903,7 +937,7 @@ class WorldScene extends Phaser.Scene {
       {x:25*TILE+16,y:32*TILE+16,name:"Sentinela de Pedra",zoneName:"Galeria Soterrada",texture:"stone-sentinel",hp:145,xp:55,damage:12,speed:43,aggro:190,tint:0xc3c9c3},
       {x:47*TILE+16,y:31*TILE+16,name:"Fagulha Rúnica",zoneName:"Altar das Runas",texture:"rune-wisp",hp:90,xp:50,damage:8,speed:86,aggro:255,tint:0xb5e8ef}
     ]:this.mapId==="bosque-antigo"?[
-      {x:22*TILE+16,y:13*TILE+16,name:"Lodo Ancestral",zoneName:"Clareira das Raízes",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:49*TILE+16,y:14*TILE+16,name:"Lodo Ancestral",zoneName:"Pântano das Brumas",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:17*TILE+16,y:33*TILE+16,name:"Lodo Ancestral",zoneName:"Trilha dos Cogumelos",hp:105,xp:40,damage:10,tint:0x9c83b7},{x:58*TILE+16,y:32*TILE+16,name:"Lodo Ancestral",zoneName:"Ruínas Cobertas",hp:105,xp:40,damage:10,tint:0x9c83b7}
+      {x:22*TILE+16,y:13*TILE+16,name:"Broto Guardião",zoneName:"Clareira das Raízes",texture:"rootling",hp:115,xp:42,damage:11,speed:58},{x:49*TILE+16,y:14*TILE+16,name:"Fungo Errante",zoneName:"Pântano das Brumas",texture:"spore-wisp",hp:92,xp:44,damage:9,speed:82},{x:17*TILE+16,y:33*TILE+16,name:"Brutamonte Musgoso",zoneName:"Trilha dos Cogumelos",texture:"moss-brute",hp:185,xp:62,damage:15,speed:39,aggro:185},{x:58*TILE+16,y:32*TILE+16,name:"Fera Espinhosa",zoneName:"Ruínas Cobertas",texture:"thorn-beast",hp:132,xp:50,damage:13,speed:72,aggro:230}
     ]:[
       {x:24*TILE+16,y:13*TILE+16,name:"Lodo da Floresta",zoneName:"Campos do Norte",hp:70,xp:25,damage:7,questTracked:true},{x:48*TILE+16,y:14*TILE+16,name:"Lodo da Floresta",zoneName:"Bosque Oriental",hp:70,xp:25,damage:7,questTracked:true},{x:13*TILE+16,y:29*TILE+16,name:"Lodo da Floresta",zoneName:"Campos do Oeste",hp:70,xp:25,damage:7,questTracked:true},{x:60*TILE+16,y:30*TILE+16,name:"Lodo da Floresta",zoneName:"Estrada do Leste",hp:70,xp:25,damage:7,questTracked:true}
     ];
@@ -931,7 +965,7 @@ class WorldScene extends Phaser.Scene {
     monster.setDepth(monster.y+25).setCollideWorldBounds(true);
     monster.body.setSize(24,18).setOffset(4,12);
     monster.hp=spawn.hp||70;monster.maxHp=monster.hp;monster.speed=spawn.speed||(this.mapId==="bosque-antigo"?68:58);monster.aggroRange=spawn.aggro||210;monster.xpReward=spawn.xp||25;monster.attackDamage=spawn.damage||7;monster.questTracked=Boolean(spawn.questTracked);monster.regionId=this.mapId;monster.enemyType=spawn.texture||"slime";if(spawn.tint)monster.setTint(spawn.tint);
-    monster.homeX=spawn.x; monster.homeY=spawn.y; monster.spawnIndex=index;monster.zoneName=spawn.zoneName||"Território";monster.homeRadius=spawn.texture==="rune-wisp"?48:38;
+    monster.homeX=spawn.x; monster.homeY=spawn.y; monster.spawnIndex=index;monster.zoneName=spawn.zoneName||"Território";monster.homeRadius=["rune-wisp","spore-wisp"].includes(spawn.texture)?48:38;
     monster.nextAttackAt=0; monster.patrolPhase=index*1.7;
     monster.name=spawn.name;
     monster.nameLabel=this.add.text(monster.x,monster.y-25,monster.name,{
