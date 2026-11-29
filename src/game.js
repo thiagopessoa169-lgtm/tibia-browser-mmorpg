@@ -587,7 +587,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     if(this.weaponSprite?.active){
       const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y;this.weaponSprite.setVisible(true).setPosition(handX,handY).setFlipX(dir<0).setOrigin(.5,1);
       this.tweens.killTweensOf(this.weaponSprite);
-      const startAngle=dir<0?204:-24,swingAngle=weapon.magic?(dir<0?145:-35):(dir<0?125:-55);this.weaponSprite.setAngle(startAngle).setScale(.54);this.tweens.add({targets:this.weaponSprite,angle:swingAngle,y:handY-3,scale:weapon.magic?.64:.68,duration:Math.min(weapon.cooldown*.48,300),yoyo:true,ease:"Cubic.easeOut",onComplete:()=>{if(this.weaponSprite?.active)this.weaponSprite.setAngle(startAngle).setScale(.54);}});
+      const startAngle=dir<0?24:-24,swingAngle=weapon.magic?(dir<0?35:-35):(dir<0?55:-55);this.weaponSprite.setAngle(startAngle).setScale(.54);this.tweens.add({targets:this.weaponSprite,angle:swingAngle,y:handY-3,scale:weapon.magic?.64:.68,duration:Math.min(weapon.cooldown*.48,300),yoyo:true,ease:"Cubic.easeOut",onComplete:()=>{if(this.weaponSprite?.active)this.weaponSprite.setAngle(startAngle).setScale(.54);}});
     }
     if(weapon.magic){
       const orb=this.add.circle(this.player.x+dir*15,this.player.y-7,6,powerStrike?0xf1d5ff:weapon.color,.95).setStrokeStyle(2,0xffffff,.9).setDepth(this.player.y+55);
@@ -633,12 +633,19 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   }
   animateBossAttack(boss,phase){
     if(!boss?.sprite?.active)return;
-    const sprite=boss.sprite;
+    const sprite=boss.sprite,baseX=sprite.x,baseY=sprite.y,baseScaleX=sprite.scaleX,baseScaleY=sprite.scaleY;
     this.tweens.killTweensOf(sprite);
-    const baseScaleX=sprite.scaleX,baseScaleY=sprite.scaleY;
-    this.tweens.add({targets:sprite,scaleX:baseScaleX*1.13,scaleY:baseScaleY*.92,angle:phase===2?-7:-4,duration:360,yoyo:true,hold:180,ease:"Cubic.easeInOut"});
-    const shock=this.add.circle(boss.x,boss.y,phase===2?34:22,phase===2?0x9c79ff:0xffbd75,.2).setStrokeStyle(4,phase===2?0xb9a2ff:0xffd89b,.95).setDepth(boss.y+12);
-    this.tweens.add({targets:shock,scale:phase===2?4:3,alpha:0,duration:760,onComplete:()=>shock.destroy()});
+    if(phase===2){
+      this.tweens.add({targets:sprite,y:baseY-18,scaleX:baseScaleX*.88,scaleY:baseScaleY*1.12,angle:-9,duration:430,ease:"Cubic.easeOut",yoyo:true,hold:160,onComplete:()=>{if(sprite.active)sprite.setPosition(baseX,baseY).setScale(baseScaleX,baseScaleY).setAngle(0);}});
+      const ring=this.add.circle(boss.x,boss.y,30,0x9278ff,.18).setStrokeStyle(5,0xc6b4ff,.95).setDepth(boss.y+15);
+      this.tweens.add({targets:ring,scale:5,alpha:0,duration:900,ease:"Cubic.easeOut",onComplete:()=>ring.destroy()});
+      const sparks=[];
+      for(let i=0;i<8;i++){const angle=i*Math.PI/4;const spark=this.add.circle(boss.x,boss.y,4,0xc3b3ff,.95).setDepth(boss.y+30);sparks.push(spark);this.tweens.add({targets:spark,x:boss.x+Math.cos(angle)*118,y:boss.y+Math.sin(angle)*118,alpha:0,scale:.3,duration:760,ease:"Cubic.easeOut",onComplete:()=>spark.destroy()});}
+    }else{
+      this.tweens.add({targets:sprite,y:baseY-22,scaleX:baseScaleX*1.12,scaleY:baseScaleY*.9,angle:6,duration:300,ease:"Back.easeOut",yoyo:true,hold:120,onComplete:()=>{if(sprite.active)sprite.setPosition(baseX,baseY).setScale(baseScaleX,baseScaleY).setAngle(0);}});
+      const shock=this.add.circle(boss.x,boss.y,20,0xffbd75,.2).setStrokeStyle(5,0xffd89b,.95).setDepth(boss.y+12);
+      this.tweens.add({targets:shock,scale:3.8,alpha:0,duration:720,ease:"Cubic.easeOut",onComplete:()=>shock.destroy()});
+    }
   }
   setupTouchControls(){
     this.touchAxisX=0;this.touchAxisY=0;this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;
@@ -1475,7 +1482,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
        const moving=Math.hypot(this.player.body?.velocity?.x||0,this.player.body?.velocity?.y||0)>1;
        const bob=moving?Math.sin(time/75)*1.1:Math.sin(time/260)*.45;
        const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y+bob;
-       if(time>=this.playerAttackingUntil)this.weaponSprite.setPosition(handX,handY).setFlipX(dir<0).setAngle(dir<0?204:-24).setScale(.54);
+       if(time>=this.playerAttackingUntil)this.weaponSprite.setPosition(handX,handY).setFlipX(dir<0).setAngle(dir<0?24:-24).setScale(.54);
        else this.weaponSprite.setPosition(handX,handY).setFlipX(dir<0);
        this.weaponSprite.setDepth(this.player.y+38);
      }
