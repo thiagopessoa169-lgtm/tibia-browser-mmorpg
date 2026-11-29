@@ -121,12 +121,8 @@ class WorldScene extends Phaser.Scene {
     if(this.questAcceptButton)this.questAcceptButton.addEventListener("click",()=>this.acceptCurrentQuest());
     this.weaponShopButton=document.getElementById("npc-weapon-shop");
     if(this.weaponShopButton)this.weaponShopButton.addEventListener("click",()=>window.AetheriaBackend?.openWeaponShop?.());
-    this.weaponShopButton=document.getElementById("npc-weapon-shop");
-    if(this.weaponShopButton)this.weaponShopButton.addEventListener("click",()=>window.AetheriaBackend?.openWeaponShop?.());
     const dialogueClose=document.getElementById("npc-dialogue-close");
     if(dialogueClose)dialogueClose.addEventListener("click",()=>this.closeNpcDialog());
-    this.weaponShopButton=document.getElementById("npc-weapon-shop");
-    if(this.weaponShopButton)this.weaponShopButton.addEventListener("click",()=>window.AetheriaBackend?.openWeaponShop?.());
     if(this.dialoguePanel)this.dialoguePanel.hidden=true;
     this.wasInArena = false;
     window.AetheriaWorld = {
