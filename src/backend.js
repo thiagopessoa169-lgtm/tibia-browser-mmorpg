@@ -684,6 +684,13 @@
 
   async function performInventoryAction(action, itemKey, slot) {
     if (!state.client || !state.character || !state.user) return;
+    if(action==="buy_weapon"){
+      const position=currentPosition();
+      if(!position||!(await persistPosition(position))){
+        window.AetheriaWorld?.showMessage?.("Atualize sua posição antes de comprar uma arma.");
+        return;
+      }
+    }
     const panel = $("inventory-panel");
     if (panel) panel.querySelectorAll("button").forEach((button) => { button.disabled = true; });
     const { data, error } = await state.client.functions.invoke("inventory-action", {
