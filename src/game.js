@@ -662,7 +662,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     const updateLayers=(sprite,layers,items,isRemote=false)=>{
       if(!sprite?.active)return;
       ["body","feet","amulet"].forEach(slot=>{
-        const key=items?.[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key":null;
+        const key=items?.[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key:null;
         if(!texture){layers[slot]?.destroy();delete layers[slot];return;}
         if(!layers[slot])layers[slot]=this.add.image(sprite.x,sprite.y,texture).setOrigin(.5,.5).setDisplaySize(36,46);
         layers[slot].setTexture(texture).setPosition(sprite.x,sprite.y).setDepth(sprite.y+(slot==="feet"?34:slot==="body"?32:39));
