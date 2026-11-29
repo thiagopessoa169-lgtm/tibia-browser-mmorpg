@@ -668,10 +668,10 @@
     EQUIPMENT_SLOTS.forEach((slot) => {
       const row = document.createElement("div");
       row.className = "equipment-slot";
+      const item = equipped.get(slot.key);
       const icon = document.createElement("span");icon.className="equipment-slot-icon";icon.textContent=INVENTORY_ICONS[item||""]||(slot.key==="weapon"?"⚔️":"✦");icon.setAttribute("aria-hidden","true");
       const label = document.createElement("strong");
       label.textContent = slot.label;
-      const item = equipped.get(slot.key);
       const value = document.createElement("span");
       value.textContent = item ? (INVENTORY_ITEMS[item]?.name || item) : "Vazio";
       row.append(icon, label, value);
@@ -734,6 +734,7 @@
       state.character = { ...state.character, ...data.character };
       window.AetheriaWorld?.loadProgress?.(data.character);
     }
+    window.AetheriaWorld?.setEquipment?.(equipmentSnapshot());
     renderInventoryPanel(data);
     const result = data.action_result || {};
     if (action === "use") {
