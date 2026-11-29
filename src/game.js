@@ -866,6 +866,7 @@ class WorldScene extends Phaser.Scene {
     const monster=this.monsters.create(spawn.x,spawn.y,spawn.texture||"slime");
     const visualKey=spawn.texture==="stone-sentinel"?"stone-sentinel-visual":spawn.texture==="rune-wisp"?"rune-wisp-visual":"slime-visual";
     monster.setTexture(visualKey).setDisplaySize(spawn.texture==="stone-sentinel"?66:spawn.texture==="rune-wisp"?58:58,spawn.texture==="stone-sentinel"?72:spawn.texture==="rune-wisp"?70:48);
+    monster.visualWidth=spawn.texture==="stone-sentinel"?66:58;monster.visualHeight=spawn.texture==="stone-sentinel"?72:spawn.texture==="rune-wisp"?70:48;
     monster.setDepth(monster.y+25).setCollideWorldBounds(true);
     monster.body.setSize(24,18).setOffset(4,12);
     monster.hp=spawn.hp||70;monster.maxHp=monster.hp;monster.speed=spawn.speed||(this.mapId==="bosque-antigo"?68:58);monster.aggroRange=spawn.aggro||210;monster.xpReward=spawn.xp||25;monster.attackDamage=spawn.damage||7;monster.questTracked=Boolean(spawn.questTracked);monster.regionId=this.mapId;monster.enemyType=spawn.texture||"slime";if(spawn.tint)monster.setTint(spawn.tint);
@@ -1332,9 +1333,9 @@ class WorldScene extends Phaser.Scene {
       if(monster.active){
         const moving=Math.hypot(monster.body?.velocity?.x||0,monster.body?.velocity?.y||0)>3;
         const phase=time/(monster.enemyType==="rune-wisp"?360:520)+(monster.spawnIndex||0)*1.4;
-        if(monster.enemyType==="rune-wisp"){monster.y+=Math.sin(phase)*.12;monster.setAngle(Math.sin(phase*.7)*4);}
-        else if(monster.enemyType==="stone-sentinel"){monster.setAngle(moving?Math.sin(phase*.45)*2:Math.sin(phase*.25)*.8);}
-        else {const squash=1+Math.sin(phase)*.035;monster.setScale(squash,1/squash);}
+        if(monster.enemyType==="rune-wisp"){monster.setDisplaySize(monster.visualWidth*(1+Math.sin(phase)*.025),monster.visualHeight*(1+Math.cos(phase)*.025));monster.setAngle(Math.sin(phase*.7)*4);}
+        else if(monster.enemyType==="stone-sentinel"){monster.setDisplaySize(monster.visualWidth,monster.visualHeight);monster.setAngle(moving?Math.sin(phase*.45)*2:Math.sin(phase*.25)*.8);}
+        else {const squash=1+Math.sin(phase)*.035;monster.setDisplaySize(monster.visualWidth*squash,monster.visualHeight/squash);}
         monster.nameLabel?.setPosition(monster.x,monster.y-(monster.displayHeight||48)*.58).setDepth(monster.y+50);
       }
     });
