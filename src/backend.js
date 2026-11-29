@@ -479,11 +479,13 @@
       rune_research: "Memórias de Elyndor",
       ruins_clearance: "Ameaça nas ruínas"
     };
-    const quests = Array.isArray(data?.quests) ? data.quests : [];
+    // Missões concluídas saem do diário; o NPC continua reconhecendo a conclusão.
+    const quests = (Array.isArray(data?.quests) ? data.quests : [])
+      .filter((quest) => quest.status !== "completed");
     if (!quests.length) {
       const empty = document.createElement("p");
       empty.className = "quest-empty";
-      empty.textContent = "Converse com os habitantes das regiões para receber missões.";
+      empty.textContent = Array.isArray(data?.quests) && data.quests.length ? "Todas as missões foram concluídas. Os habitantes agradecem sua ajuda!" : "Converse com os habitantes das regiões para receber missões.";
       list.append(empty);
     } else {
       quests.forEach((quest) => {
