@@ -30,7 +30,13 @@
     ctx.fillStyle=a.outfit;ctx.beginPath();ctx.roundRect(15,29,34,27,10);ctx.fill();
     ctx.fillStyle="rgba(255,255,255,.2)";ctx.beginPath();ctx.roundRect(19,33,5,18,2);ctx.fill();
     ctx.fillStyle="rgba(8,20,35,.23)";ctx.fillRect(40,34,5,17);
+    ctx.fillStyle="rgba(12,24,30,.2)";ctx.beginPath();ctx.moveTo(17,35);ctx.lineTo(10,48);ctx.lineTo(14,59);ctx.lineTo(23,54);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.16)";ctx.beginPath();ctx.moveTo(18,31);ctx.lineTo(32,35);ctx.lineTo(46,31);ctx.lineTo(43,39);ctx.lineTo(32,43);ctx.lineTo(21,39);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(238,218,164,.7)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(20,43);ctx.lineTo(32,47);ctx.lineTo(44,43);ctx.stroke();
     ctx.fillStyle="#d8c58f";ctx.fillRect(22,52,20,3);ctx.fillStyle="#f0d99c";ctx.fillRect(30,51,4,5);
+    ctx.fillStyle="rgba(24,34,39,.34)";ctx.beginPath();ctx.roundRect(39,43,8,10,2);ctx.fill();
+    ctx.fillStyle="#c5a66c";ctx.fillRect(40,44,6,7);ctx.fillStyle="rgba(255,255,255,.28)";ctx.fillRect(41,45,2,2);
+    ctx.fillStyle="rgba(255,255,255,.2)";ctx.fillRect(17,31,8,3);ctx.fillRect(39,31,8,3);
     // Braços balançam em oposição às pernas, com cotovelos arredondados.
     function arm(x,swing){
       ctx.save();ctx.translate(x,35);ctx.rotate(swing);
@@ -45,6 +51,8 @@
     ctx.save();ctx.translate(0,Math.sin(phase)*.35);
     ctx.fillStyle=a.skin;ctx.beginPath();ctx.roundRect(27,24,10,10,4);ctx.fill();
     ctx.fillStyle=a.skin;ctx.beginPath();ctx.ellipse(32,17,13,15,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="rgba(91,48,42,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(32,17,13,15,0,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.16)";ctx.beginPath();ctx.ellipse(27,12,4,6,-.35,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="rgba(179,92,83,.2)";ctx.beginPath();ctx.ellipse(22,22,3,2,0,0,Math.PI*2);ctx.ellipse(42,22,3,2,0,0,Math.PI*2);ctx.fill();
     // Cabelo: laterais longas ficam atrás do contorno do rosto; franja curta não invade os olhos.
     if(a.hairStyle==="long"){
