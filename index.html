@@ -87,6 +87,7 @@
     </div>
     <p id="npc-dialogue-text"></p>
     <button id="npc-quest-accept" type="button" class="npc-quest-accept" hidden>Aceitar missão</button>
+    <button id="npc-weapon-shop" type="button" class="npc-quest-accept" hidden>Visitar loja de armas</button>
     <small>Pressione E ou Esc para fechar</small>
   </section>
   <section id="inventory-panel" class="inventory-panel" role="dialog" aria-modal="true" aria-labelledby="inventory-title" hidden>
@@ -100,6 +101,10 @@
     </div>
     <button id="inventory-return" class="inventory-return" type="button">Voltar ao jogo</button>
     <p class="inventory-help">Pressione I ou Esc para fechar. Os itens e equipamentos são salvos na sua conta.</p>
+  </section>
+  <section id="weapon-shop-panel" class="weapon-shop-panel" role="dialog" aria-modal="true" aria-labelledby="weapon-shop-title" hidden>
+    <div class="inventory-heading"><div><span class="inventory-kicker">FERREIRO DE AETHERIA</span><h2 id="weapon-shop-title">Arsenal da Vila</h2><small id="weapon-shop-gold">Carregando ouro...</small></div><button id="weapon-shop-close" type="button" aria-label="Fechar loja">×</button></div>
+    <div id="weapon-shop-list" class="weapon-shop-list"><p>Carregando armas...</p></div>
   </section>
   <aside id="quest-panel" class="quest-panel" aria-label="Diário de missões">
     <h2>Diário de missões</h2>
