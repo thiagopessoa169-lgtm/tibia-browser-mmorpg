@@ -12,11 +12,12 @@ const WEAPON_STATS={
 };
 class WorldScene extends Phaser.Scene {
   constructor(){super("WorldScene")}
-  getAvatarTexture(appearance){
+  getAvatarTexture(appearance,equipment={}){
     const avatar=window.AetheriaAvatar;
     if(!avatar)return "player";
     const safe=avatar.sanitize(appearance||avatar.defaults);
-    const raw=JSON.stringify(safe);
+    const gear=equipment&&typeof equipment==="object"?equipment:{};
+    const raw=JSON.stringify({appearance:safe,equipment:gear});
     let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
     const key="avatar-"+(hash>>>0).toString(16);
     if(!this.textures.exists(key)){
@@ -25,7 +26,7 @@ class WorldScene extends Phaser.Scene {
       const ctx=canvas.getContext("2d");
       for(let frame=0;frame<frameCount;frame++){
         const frameCanvas=document.createElement("canvas");frameCanvas.width=frameWidth;frameCanvas.height=frameHeight;
-        avatar.draw(frameCanvas,safe,frame);ctx.drawImage(frameCanvas,frame*frameWidth,0);
+        avatar.draw(frameCanvas,safe,frame,gear);ctx.drawImage(frameCanvas,frame*frameWidth,0);
       }
       this.textures.addSpriteSheet(key,canvas,{frameWidth,frameHeight,endFrame:frameCount-1});
       this.anims.create({key:key+"-idle",frames:this.anims.generateFrameNumbers(key,{start:0,end:3}),frameRate:4,repeat:-1});
@@ -128,7 +129,7 @@ class WorldScene extends Phaser.Scene {
     window.AetheriaWorld = {
       setWeapon: (weaponKey) => this.setEquippedWeapon(weaponKey),
       setEquipment: (equipment) => this.setEquippedEquipment(equipment),
-      setAppearance: (appearance) => { this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance; if(this.player?.active){const texture=this.getAvatarTexture(this.playerAppearance);this.playerVisualKey=texture;this.player.setTexture(texture,0).play(texture+"-idle");this.player.setDisplaySize(32,40);} },
+      setAppearance: (appearance) => { this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance; if(this.player?.active){const texture=this.getAvatarTexture(this.playerAppearance,this.equippedItems);this.playerVisualKey=texture;this.player.setTexture(texture,0).play(texture+"-idle");this.player.setDisplaySize(36,46);} },
       setZoom: (value) => this.setCameraZoom(value),
       setLocalPosition: (x, y) => {
         if (Number.isFinite(x) && Number.isFinite(y)) this.player.setPosition(
@@ -174,6 +175,7 @@ class WorldScene extends Phaser.Scene {
     };
     this.physics.world.setFPS(60);
     if(data.progress)window.AetheriaWorld?.loadProgress?.(data.progress);
+    const loading=document.getElementById("game-loading");if(loading){loading.classList.add("is-hidden");window.setTimeout(()=>loading.remove(),420);}
   }
   createTextures(){
     const g=this.make.graphics({x:0,y:0,add:false});
@@ -659,17 +661,11 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   setEquippedEquipment(equipment){
     const slots=equipment&&typeof equipment==="object"&&!Array.isArray(equipment)?equipment:{};
     this.equippedItems={...slots};
-    const updateLayers=(sprite,layers,items,isRemote=false)=>{
-      if(!sprite?.active)return;
-      ["body","feet","amulet"].forEach(slot=>{
-        const key=items?.[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key:null;
-        if(!texture){layers[slot]?.destroy();delete layers[slot];return;}
-        if(!layers[slot])layers[slot]=this.add.image(sprite.x,sprite.y,texture).setOrigin(.5,.5).setDisplaySize(36,46);
-        layers[slot].setTexture(texture).setPosition(sprite.x,sprite.y).setDepth(sprite.y+(slot==="feet"?34:slot==="body"?32:39));
-      });
-    };
-    this.equipmentLayers=this.equipmentLayers||{};
-    updateLayers(this.player,this.equipmentLayers,this.equippedItems);
+    if(this.player?.active){
+      const texture=this.getAvatarTexture(this.playerAppearance,this.equippedItems);
+      this.playerVisualKey=texture;this.player.setTexture(texture,0).play(texture+"-idle").setDisplaySize(36,46);
+    }
+    for(const remote of this.remotePlayers?.values?.()||[])this.setRemoteEquipment(remote,remote.equipment||{});
   }
   setEquippedWeapon(weaponKey){
     this.weaponKey=WEAPON_STATS[weaponKey]?weaponKey:"wooden_sword";
@@ -1557,7 +1553,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     let remote = this.remotePlayers.get(data.user_id);
     if(!remote){
       const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
-      const texture=this.getAvatarTexture(appearance||window.AetheriaAvatar?.defaults);
+      const texture=this.getAvatarTexture(appearance||window.AetheriaAvatar?.defaults,data.equipment||{});
       const sprite = this.add.sprite(x,y,texture,0).setDisplaySize(36,46).setDepth(y+30);sprite.play(texture+"-idle");
       const label = this.add.text(x,y-28,String(data.name || "Aventureiro"),{
         fontFamily:"Arial",fontSize:"10px",color:"#d8efff",
@@ -1568,7 +1564,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       remote = {
         sprite,label,weaponSprite,equipmentLayers:{},targetX:x,targetY:y,lastVisualX:x,lastVisualY:y,
         characterId:data.character_id || null,
-        appearanceKey:texture,weaponKey:remoteWeaponKey,
+        appearanceKey:texture,weaponKey:remoteWeaponKey,equipment:{...(data.equipment||{})},appearance,
         lastUpdateAt:Number(data.sent_at)||0
       };
       this.setRemoteEquipment(remote,data.equipment||{});
@@ -1592,21 +1588,19 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       this.setRemoteEquipment(remote,data.equipment||{});
       remote.characterId = data.character_id || remote.characterId;
       const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
-      if(appearance){const texture=this.getAvatarTexture(appearance);if(remote.appearanceKey!==texture){remote.sprite.setTexture(texture).clearTint();remote.appearanceKey=texture;}}
+      if(appearance)remote.appearance=appearance;
+      if(data.equipment)remote.equipment={...data.equipment};
+      this.setRemoteEquipment(remote,remote.equipment||{});
       if (incomingAt) remote.lastUpdateAt = incomingAt;
       remote.label.setText(String(data.name || "Aventureiro"));
     }
     remote.label.setDepth(y+50);
   }
   setRemoteEquipment(remote,equipment){
-    if(!remote)return;
-    const slots=equipment&&typeof equipment==="object"?equipment:{};
-    ["body","feet","amulet"].forEach(slot=>{
-      const key=slots[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key:null;
-      if(!texture){remote.equipmentLayers[slot]?.destroy();delete remote.equipmentLayers[slot];return;}
-      if(!remote.equipmentLayers[slot])remote.equipmentLayers[slot]=this.add.image(remote.sprite.x,remote.sprite.y,texture).setOrigin(.5,.5).setDisplaySize(36,46);
-      remote.equipmentLayers[slot].setTexture(texture).setPosition(remote.sprite.x,remote.sprite.y).setDepth(remote.sprite.y+(slot==="feet"?34:slot==="body"?32:39));
-    });
+    if(!remote?.sprite?.active)return;
+    remote.equipment={...(equipment||{})};
+    const texture=this.getAvatarTexture(remote.appearance||window.AetheriaAvatar?.defaults,remote.equipment);
+    if(remote.appearanceKey!==texture){remote.appearanceKey=texture;remote.sprite.setTexture(texture,0).clearTint().setDisplaySize(36,46).play(texture+"-idle");}
   }
   syncRemotePlayers(players){
     const active = new Set();
@@ -1620,7 +1614,6 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         remote.sprite.destroy();
         remote.label.destroy();
         remote.weaponSprite?.destroy();
-        Object.values(remote.equipmentLayers||{}).forEach(layer=>layer.destroy());
         this.remotePlayers.delete(id);
       }
     }
@@ -1647,7 +1640,6 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       remote.lastVisualX=nextX;remote.lastVisualY=nextY;
       remote.label.setPosition(nextX, nextY - 28).setDepth(nextY + 50);
       if(remote.weaponSprite?.active){const dir=remote.sprite.flipX?-1:1;remote.weaponSprite.setPosition(nextX+dir*8.5,nextY+7+(remoteMoving?Math.sin(time/75)*1.1:0)).setAngle(52*dir).setDepth(nextY+38);}
-      Object.entries(remote.equipmentLayers||{}).forEach(([slot,layer])=>{if(layer?.active)layer.setPosition(nextX,nextY).setDepth(nextY+(slot==="feet"?34:slot==="body"?32:39));});
     }
     // Mantém barras e nomes alinhados ao movimento físico dos monstros em todos os frames.
     if(this.monsters) this.monsters.getChildren().forEach(monster=>{
@@ -1675,7 +1667,6 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         monster.setDisplaySize(monster.visualWidth*squash,monster.visualHeight/squash);
       }
     });
-    if(this.equipmentLayers&&this.player?.active)Object.entries(this.equipmentLayers).forEach(([slot,layer])=>{if(layer?.active)layer.setPosition(this.player.x,this.player.y).setDepth(this.player.y+(slot==="feet"?34:slot==="body"?32:39));});
     if(this.weaponSprite?.active&&this.player?.active){
        const dir=this.player.flipX?-1:1;
        const moving=Math.hypot(this.player.body?.velocity?.x||0,this.player.body?.velocity?.y||0)>1;
