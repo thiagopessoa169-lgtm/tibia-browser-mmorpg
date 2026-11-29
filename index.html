@@ -6,7 +6,7 @@
 <meta name="description" content="Aetheria Online — aventura cooperativa para apresentação escolar.">
 <title>Aetheria Online</title>
 <link rel="stylesheet" href="./src/style.css">
-<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js'"></script>
 </head>
 <body>
 <main id="app">
@@ -67,6 +67,11 @@
     <button id="zoom-in" type="button" aria-label="Aproximar câmera">+</button>
   </div>
   <div id="game"></div>
+  <div id="game-loading" class="game-loading" role="status" aria-live="polite">
+    <div class="loading-emblem">✦</div><div class="loading-title">AETHERIA</div>
+    <p>Preparando o mundo...</p><div class="loading-track"><i></i></div>
+    <small>Carregando cenário e aventureiros</small>
+  </div>
   <div id="touch-controls" class="touch-controls" aria-label="Controles de toque">
     <div class="touch-movement">
       <div id="virtual-joystick" class="virtual-joystick" role="application" aria-label="Joystick virtual para movimentar">
@@ -96,7 +101,7 @@
       <button id="inventory-close" type="button" aria-label="Fechar inventário">×</button>
     </div>
     <div class="inventory-columns">
-      <section class="inventory-bag"><h3>Bolsa</h3><div id="inventory-list"><p class="inventory-empty">Carregando itens...</p></div></section>
+      <section class="inventory-bag"><h3>🎒 Mochila de aventura</h3><div id="inventory-list"><p class="inventory-empty">Carregando itens...</p></div></section>
       <section class="inventory-gear"><h3>Equipamentos</h3><div id="equipment-list"></div></section>
     </div>
     <button id="inventory-return" class="inventory-return" type="button">Voltar ao jogo</button>
