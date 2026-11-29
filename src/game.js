@@ -357,7 +357,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       // Manchas orgânicas, pedrinhas, folhas e trilhas secundárias quebram a repetição em grade.
       let seed=this.mapId==="bosque-antigo"?9137:this.mapId==="ruinas-elyndor"?4821:2719;
       const rand=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
-      for(let i=0;i<950;i++){
+      for(let i=0;i<(this.mapId==="bosque-antigo"?620:950);i++){
         const x=rand()*WORLD_W,y=rand()*WORLD_H;
         const inMainPath=(y>23*TILE&&y<26*TILE)||(x>35*TILE&&x<38*TILE);
         if(inMainPath)continue;
@@ -372,7 +372,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         ctx.beginPath();ctx.ellipse(x,y,radius*1.7,radius,rand()*Math.PI,0,Math.PI*2);ctx.fill();
       }
       // Textura granulada discreta para dar escala e quebrar a aparência chapada.
-      for(let i=0;i<(this.mapId==="bosque-antigo"?2600:4200);i++){
+      for(let i=0;i<(this.mapId==="bosque-antigo"?850:4200);i++){
         const x=rand()*WORLD_W,y=rand()*WORLD_H;
         ctx.fillStyle=this.mapId==="ruinas-elyndor"?"rgba(225,220,190,.10)":"rgba(232,237,190,.12)";
         ctx.fillRect(x,y,1+rand()*2,1+rand()*2);
@@ -574,7 +574,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   setEquippedWeapon(weaponKey){
     this.weaponKey=WEAPON_STATS[weaponKey]?weaponKey:"wooden_sword";
     const texture=WEAPON_STATS[this.weaponKey].texture;
-    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true).setScale(.72).setAngle(0);
+    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true).setScale(.54).setAngle(this.player?.flipX?204:-24);
   }
   playPlayerAttack(time,target){
     const weapon=WEAPON_STATS[this.weaponKey]||WEAPON_STATS.wooden_sword;
@@ -706,7 +706,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   }
   updateVillagers(time){
     if(!this.villagers||time<(this.nextVillagerUpdateAt||0))return;
-    this.nextVillagerUpdateAt=time+80;
+    this.nextVillagerUpdateAt=time+140;
     this.villagers.getChildren().forEach((npc)=>{
       if(!npc.active)return;
       if(this.dialogueOpen){npc.setVelocity(0,0);}
@@ -1344,7 +1344,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     if(!this.player || this.playerRespawning)return;
     // A IA roda em intervalos curtos; o acompanhamento visual das barras ocorre no update de cada frame.
     if(time < (this.nextMonsterAiAt || 0)) return;
-    this.nextMonsterAiAt = time + 100;
+    this.nextMonsterAiAt = time + 160;
     this.monsters.getChildren().forEach(monster=>{
       if(!monster.active)return;
       const dx=this.player.x-monster.x,dy=this.player.y-monster.y;
