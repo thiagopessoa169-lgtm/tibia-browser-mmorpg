@@ -1093,7 +1093,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;
     }
     const bob=Math.sin(time/175)*4,breath=1+Math.sin(time/260)*.025;
-    boss.sprite.setPosition(boss.x,boss.y+bob).setDisplaySize(174*breath,190/breath).setAngle(Math.sin(time/390)*2.2);
+    if(!boss.attackPending)boss.sprite.setPosition(boss.x,boss.y+bob).setDisplaySize(174*breath,190/breath).setAngle(Math.sin(time/390)*2.2);
     boss.shadow?.setPosition(boss.x,boss.y+48).setScale(1+Math.sin(time/240)*.045,1);
     boss.aura.setPosition(boss.x,boss.y).setScale(1+Math.sin(time/310)*.11).setAlpha(.07+Math.sin(time/240)*.035);
     boss.nameLabel.setPosition(boss.x,boss.y-84);
