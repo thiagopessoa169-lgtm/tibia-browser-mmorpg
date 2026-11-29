@@ -398,7 +398,46 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   drawWorld(){
     this.obstacles=this.physics.add.staticGroup();
     this.drawGround();
-    if(this.inBossCave){const cx=36*TILE+16,cy=34*TILE+16;this.add.ellipse(cx,cy,760,590,0x243a39,.48).setDepth(-900);this.add.ellipse(cx,cy,680,520,0x35514a,.16).setDepth(-890);const walls=this.add.graphics().setDepth(-10);walls.lineStyle(42,0x101b20,1).strokeRoundedRect(cx-330,cy-258,660,516,112);walls.lineStyle(10,0x71877a,.9).strokeRoundedRect(cx-309,cy-237,618,474,96);walls.lineStyle(3,0x9cc3a8,.28).strokeRoundedRect(cx-296,cy-224,592,448,88);const addBlock=(x,y,w,h,color=0x263b3a)=>{const block=this.add.rectangle(x,y,w,h,color,1).setStrokeStyle(5,0x617b70,.95);this.obstacles.add(block);block.body.setSize(w,h);return block;};addBlock(cx,cy-268,660,42);addBlock(cx-202,cy+268,250,42);addBlock(cx+202,cy+268,250,42);addBlock(cx-338,cy,42,530);addBlock(cx+338,cy,42,530);this.bossBlockers=[];const addPillar=(x,y,scale=1)=>{const base=this.add.ellipse(x,y+13,58*scale,25*scale,0x101a1b,.58).setDepth(y+4);const pillar=this.add.image(x,y,"ruin-pillar").setScale(1.15*scale).setTint(0x70857a).setDepth(y+18);this.obstacles.add(this.add.rectangle(x,y+7,34*scale,30*scale,0x334842,.01).setStrokeStyle(3,0x7b9b89,.55));this.bossBlockers.push({x,y:y+6,radius:27*scale});const rune=this.add.image(x,y-22,"ruin-crystal").setScale(.52*scale).setTint(0x75d9c5).setAlpha(.76).setDepth(y+25);this.tweens.add({targets:rune,alpha:.35,angle:360,duration:6500,repeat:-1});return {base,pillar,rune};};[[cx-238,cy-166,1.05],[cx+238,cy-166,1.05],[cx-250,cy+164,1.1],[cx+250,cy+164,1.1],[cx-130,cy-8,.82],[cx+130,cy+8,.82]].forEach(p=>addPillar(...p));[[cx-286,cy-92],[cx+286,cy-92],[cx-286,cy+92],[cx+286,cy+92]].forEach(([x,y],i)=>{const glow=this.add.circle(x,y,68,0x54c8b5,.1).setDepth(y+3);this.add.image(x,y,"lantern").setScale(1.35).setTint(0x9af0dc).setDepth(y+20);this.tweens.add({targets:glow,alpha:.23,scale:1.3,duration:1450+i*110,yoyo:true,repeat:-1});});this.add.circle(cx,cy,220,0x56b8a9,.045).setStrokeStyle(4,0x73d9c7,.38).setDepth(cy-4);this.add.circle(cx,cy,146,0x6ac9b8,.025).setStrokeStyle(2,0xa1ead6,.28).setDepth(cy-3);for(let i=0;i<18;i++){const a=i*Math.PI*2/18,rr=292;const crystal=this.add.image(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.72,"ruin-crystal").setScale(.42+(i%3)*.09).setTint(i%2?0x73cbb9:0x8c9e88).setAlpha(.65).setDepth(cy+Math.sin(a)*rr*.72+20);this.tweens.add({targets:crystal,angle:crystal.angle+(i%2?12:-12),alpha:.35,duration:1700+i*45,yoyo:true,repeat:-1});}this.add.text(cx,cy-300,"CÂMARA DO GUARDIÃO",{fontFamily:"Georgia,serif",fontSize:"19px",color:"#d5f4e5",stroke:"#102023",strokeThickness:5,letterSpacing:3}).setOrigin(.5).setDepth(cy+320);this.obstacles.refresh();return;}
+    if(this.inBossCave){const cx=36*TILE+16,cy=34*TILE+16;this.add.ellipse(cx,cy,760,590,0x243a39,.48).setDepth(-900);this.add.ellipse(cx,cy,680,520,0x35514a,.16).setDepth(-890);const walls=this.add.graphics().setDepth(-10);walls.lineStyle(42,0x101b20,1).strokeRoundedRect(cx-330,cy-258,660,516,112);walls.lineStyle(10,0x71877a,.9).strokeRoundedRect(cx-309,cy-237,618,474,96);walls.lineStyle(3,0x9cc3a8,.28).strokeRoundedRect(cx-296,cy-224,592,448,88);const addBlock=(x,y,w,h,color=0x263b3a)=>{const block=this.add.rectangle(x,y,w,h,color,1).setStrokeStyle(5,0x617b70,.95);this.obstacles.add(block);block.body.setSize(w,h);return block;};addBlock(cx,cy-268,660,42);addBlock(cx-202,cy+268,250,42);addBlock(cx+202,cy+268,250,42);addBlock(cx-338,cy,42,530);addBlock(cx+338,cy,42,530);this.bossBlockers=[];const addPillar=(x,y,scale=1)=>{const base=this.add.ellipse(x,y+13,58*scale,25*scale,0x101a1b,.58).setDepth(y+4);const pillar=this.add.image(x,y,"ruin-pillar").setScale(1.15*scale).setTint(0x70857a).setDepth(y+18);this.obstacles.add(this.add.rectangle(x,y+7,34*scale,30*scale,0x334842,.01).setStrokeStyle(3,0x7b9b89,.55));this.bossBlockers.push({x,y:y+6,radius:27*scale});const rune=this.add.image(x,y-22,"ruin-crystal").setScale(.52*scale).setTint(0x75d9c5).setAlpha(.76).setDepth(y+25);this.tweens.add({targets:rune,alpha:.35,angle:360,duration:6500,repeat:-1});return {base,pillar,rune};};[[cx-238,cy-166,1.05],[cx+238,cy-166,1.05],[cx-250,cy+164,1.1],[cx+250,cy+164,1.1],[cx-130,cy-8,.82],[cx+130,cy+8,.82]].forEach(p=>addPillar(...p));[[cx-286,cy-92],[cx+286,cy-92],[cx-286,cy+92],[cx+286,cy+92]].forEach(([x,y],i)=>{const glow=this.add.circle(x,y,68,0x54c8b5,.1).setDepth(y+3);this.add.image(x,y,"lantern").setScale(1.35).setTint(0x9af0dc).setDepth(y+20);this.tweens.add({targets:glow,alpha:.23,scale:1.3,duration:1450+i*110,yoyo:true,repeat:-1});});this.add.circle(cx,cy,220,0x56b8a9,.045).setStrokeStyle(4,0x73d9c7,.38).setDepth(cy-4);this.add.circle(cx,cy,146,0x6ac9b8,.025).setStrokeStyle(2,0xa1ead6,.28).setDepth(cy-3);for(let i=0;i<18;i++){const a=i*Math.PI*2/18,rr=292;const crystal=this.add.image(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.72,"ruin-crystal").setScale(.42+(i%3)*.09).setTint(i%2?0x73cbb9:0x8c9e88).setAlpha(.65).setDepth(cy+Math.sin(a)*rr*.72+20);this.tweens.add({targets:crystal,angle:crystal.angle+(i%2?12:-12),alpha:.35,duration:1700+i*45,yoyo:true,repeat:-1});}this.add.text(cx,cy-300,"CÂMARA DO GUARDIÃO",{fontFamily:"Georgia,serif",fontSize:"19px",color:"#d5f4e5",stroke:"#102023",strokeThickness:5,letterSpacing:3}).setOrigin(.5).setDepth(cy+320);
+// Estalactites, rochas e poças luminosas dão profundidade à câmara sem bloquear o caminho.
+     const caveDecor=this.add.graphics().setDepth(-5);
+     for(let i=0;i<34;i++){
+       const side=i%2===0?-1:1,px=cx+side*(285+(i%5)*7),py=cy-226+Math.floor(i/2)*27;
+       caveDecor.fillStyle(i%3===0?0x425552:0x263a3b,.9);
+       caveDecor.fillPoints([{x:px-9,y:py-13},{x:px+10,y:py-10},{x:px+2,y:py+18+(i%4)*5}],true);
+       caveDecor.lineStyle(2,0x81978a,.28).lineBetween(px-4,py-8,px+1,py+8);
+     }
+     for(let i=0;i<22;i++){
+       const px=cx-292+(i*137)%584,py=cy-205+(i*83)%410;
+       if(Math.abs(px-cx)<92&&Math.abs(py-cy)<80)continue;
+       const pool=this.add.ellipse(px,py,28+(i%4)*10,11+(i%3)*5,i%2?0x3b9c91:0x547e83,.12).setDepth(-4);
+       pool.setStrokeStyle(2,i%2?0x72d9c5:0x91b9b1,.2);
+       if(i%3===0){const mote=this.add.circle(px,py,3,0xa6f5df,.55).setDepth(1);this.tweens.add({targets:mote,y:py-12,alpha:.08,duration:1400+i*35,yoyo:true,repeat:-1});}
+     }
+     // Fendas antigas no piso, desenhadas em traços irregulares.
+     for(let i=0;i<18;i++){
+       const px=cx-270+(i*97)%540,py=cy-190+(i*113)%380;
+       if(Math.abs(px-cx)<115&&Math.abs(py-cy)<90)continue;
+       const crack=this.add.graphics().setDepth(-2);
+       crack.lineStyle(2,0x0c191c,.45).beginPath().moveTo(px,py);
+       crack.lineTo(px+7+(i%4)*4,py+9);crack.lineTo(px+2+(i%3)*7,py+19+(i%5)*3);crack.strokePath();
+       crack.lineStyle(1,0x9bb3a0,.18).lineBetween(px+2,py+2,px+7,py+9);
+     }
+     // Arcos rúnicos concêntricos sob o Guardião.
+     const altar=this.add.graphics().setDepth(cy-2);
+     altar.lineStyle(5,0x6ec8b4,.22).strokeCircle(cx,cy,112);
+     altar.lineStyle(2,0xb2e8d1,.3).strokeCircle(cx,cy,96);
+     altar.lineStyle(2,0x70c9b7,.2).strokeCircle(cx,cy,78);
+     for(let i=0;i<12;i++){const a=i*Math.PI/6,rx=cx+Math.cos(a)*104,ry=cy+Math.sin(a)*104;altar.lineStyle(3,0x9ce8d2,.38).lineBetween(rx-Math.cos(a)*8,ry-Math.sin(a)*8,rx+Math.cos(a)*8,ry+Math.sin(a)*8);}
+     const altarGlow=this.add.circle(cx,cy,122,0x52c9b0,.035).setDepth(cy-1);
+     this.tweens.add({targets:altarGlow,alpha:.11,scale:1.12,duration:1800,yoyo:true,repeat:-1});
+     // Cristais maiores nas paredes laterais e iluminação quente nas entradas.
+     [[cx-300,cy-176],[cx+300,cy-176],[cx-300,cy+176],[cx+300,cy+176]].forEach(([px,py],i)=>{
+       const shard=this.add.image(px,py,"ruin-crystal").setScale(.78).setTint(i%2?0x7dd8c8:0x9ab7a2).setAlpha(.82).setDepth(py+12);
+       const halo=this.add.circle(px,py,34,0x65cdbb,.09).setDepth(py+5);
+       this.tweens.add({targets:[shard,halo],alpha:.35,scale:1.16,duration:1650+i*140,yoyo:true,repeat:-1});
+     });
+     this.obstacles.refresh();return;}
     const villageProps=[[10,10,"tree"],[13,8,"tree"],[24,9,"tree"],[47,9,"tree"],[61,10,"tree"],[8,37,"tree"],[13,39,"tree"],[25,38,"tree"],[47,39,"tree"],[63,37,"tree"],[29,15,"rock"],[43,14,"rock"],[29,33,"rock"],[44,34,"rock"]];
     const forestProps=[[8,8,"tree"],[13,12,"tree"],[20,7,"tree"],[27,11,"tree"],[45,8,"tree"],[53,12,"tree"],[63,8,"tree"],[9,37,"tree"],[18,40,"tree"],[27,36,"tree"],[45,39,"tree"],[56,36,"tree"],[65,39,"tree"],[18,20,"rock"],[27,29,"rock"],[48,19,"rock"],[57,29,"rock"]];
     const ruinProps=[[9,10,"ruin-pillar"],[16,10,"ruin-wall"],[23,10,"ruin-pillar"],[49,10,"ruin-pillar"],[56,10,"ruin-wall"],[63,10,"ruin-pillar"],[9,38,"ruin-pillar"],[16,38,"ruin-wall"],[23,38,"ruin-pillar"],[49,38,"ruin-pillar"],[56,38,"ruin-wall"],[63,38,"ruin-pillar"],[20,18,"rock"],[52,18,"rock"],[20,31,"rock"],[52,31,"rock"],[30,17,"ruin-crystal"],[42,31,"ruin-crystal"],[34,8,"ruin-crystal"],[38,40,"ruin-crystal"],[36,10,"ruin-arch"],[36,37,"ruin-arch"]];
@@ -980,7 +1019,17 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       this.refreshNpcQuestButton();
     }
     if(this.dialogueTitle)this.dialogueTitle.textContent=data.name+" · "+data.role;
-    if(this.dialogueText)this.dialogueText.textContent=data.dialogue;
+    if(this.dialogueText){
+       const quest=data.questKey?window.AetheriaBackend?.getQuestState?.(data.questKey):null;
+       const completed=quest?.status==="completed";
+       const completedLines={
+         slime_hunt:"Você já concluiu a missão de afastar os Lodos da Floresta. A vila agradece sua ajuda!",
+         herb_gathering:"As ervas já foram entregues e a tarefa está concluída. Obrigado por ajudar minha oficina!",
+         rune_research:"Você já registrou os três cristais rúnicos. Sua pesquisa está completa, e a memória de Elyndor foi revelada!",
+         ruins_clearance:"Você já derrotou as criaturas que ameaçavam as ruínas. A região está mais segura graças a você!"
+       };
+       this.dialogueText.textContent=completed?(completedLines[data.questKey]||"Você já completou esta missão. Muito obrigado pela ajuda!"):data.dialogue;
+     }
     if(this.weaponShopButton)this.weaponShopButton.hidden=!data.shop;
     if(this.dialoguePanel)this.dialoguePanel.hidden=false;
     this.player.setVelocity(0,0);
