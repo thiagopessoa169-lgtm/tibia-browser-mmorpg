@@ -478,26 +478,28 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       this.textures.addCanvas(key,canvas);
     };
     const buildingSets=this.mapId==="aetheria-village"?[
-      [15,17,"aetheria-home","house"],[20,17,"aetheria-inn","inn"],[52,32,"aetheria-smith","smith"],[57,32,"aetheria-home2","house"],
-      [10,31,"aetheria-cottage-west","apothecary"],[24,31,"aetheria-cottage-north","bakery"],[49,16,"aetheria-market-house","shop"],[62,17,"aetheria-guard-post","smith"],[62,31,"aetheria-cottage-east","house"],
-      [8,17,"aetheria-west-home","house"],[28,17,"aetheria-north-home","house"],[43,17,"aetheria-east-home","tailor"],[8,38,"aetheria-farmhouse","house"],[27,38,"aetheria-south-inn","inn"],[44,38,"aetheria-south-home","house"],[65,38,"aetheria-east-cottage","house"],
-      [15,10,"aetheria-north-row-home","house"],[25,10,"aetheria-north-row-cottage","house"],[48,10,"aetheria-east-row-home","house"],[58,10,"aetheria-east-row-cottage","house"],[15,31,"aetheria-west-row-home","house"],[39,31,"aetheria-central-home","house"],[57,38,"aetheria-south-east-home","house"]
+      [11,10,"aetheria-northwest-home","house"],[22,10,"aetheria-north-inn","inn"],[49,10,"aetheria-northeast-shop","shop"],[61,10,"aetheria-east-home","house"],
+      [9,18,"aetheria-west-apothecary","apothecary"],[20,18,"aetheria-west-home","house"],[52,18,"aetheria-east-tailor","tailor"],[63,18,"aetheria-east-guard","smith"],
+      [10,32,"aetheria-southwest-home","house"],[22,32,"aetheria-south-bakery","bakery"],[50,32,"aetheria-south-smith","smith"],[62,32,"aetheria-southeast-home","house"],
+      [15,40,"aetheria-farmhouse","house"],[29,40,"aetheria-south-inn","inn"],[45,40,"aetheria-south-home","house"],[58,40,"aetheria-east-cottage","house"]
     ]:this.mapId==="bosque-antigo"?[
-      [35,10,"forest-hut","hut"],[57,31,"forest-shrine","shrine"],
-      [10,17,"forest-watch-hut","hut"],[63,14,"forest-herbalist-hut","hut"],[10,35,"forest-ranger-cabin","hut"],[31,38,"forest-old-shrine","shrine"],[64,39,"forest-woodcutter-hut","hut"],
-      [8,8,"forest-ruin-hut-west","hut"],[22,8,"forest-gatherer-hut","hut"],[49,8,"forest-hidden-cabin","hut"],[8,27,"forest-moss-cabin","hut"],[25,42,"forest-elder-hut","hut"],[48,42,"forest-watch-cabin","hut"],[66,25,"forest-hermit-hut","hut"]
+      [10,10,"forest-west-hut","hut"],[23,10,"forest-gatherer-hut","hut"],[48,10,"forest-hidden-cabin","hut"],[62,10,"forest-east-hut","hut"],
+      [9,18,"forest-watch-hut","hut"],[63,18,"forest-herbalist-hut","hut"],
+      [10,32,"forest-ranger-cabin","hut"],[31,39,"forest-old-shrine","shrine"],[49,39,"forest-watch-cabin","hut"],[63,32,"forest-woodcutter-hut","hut"],
+      [35,10,"forest-ancient-hut","hut"],[57,31,"forest-shrine","shrine"]
     ]:[
-      [15,20,"elyndor-hall","ruin"],[57,20,"elyndor-tower","tower"],[15,32,"elyndor-tower2","tower"],[57,32,"elyndor-hall2","ruin"],
-      [9,8,"elyndor-outer-sanctum","ruin"],[63,8,"elyndor-watchtower","tower"],[9,40,"elyndor-archive","ruin"],[63,40,"elyndor-broken-tower","tower"],
-      [29,8,"elyndor-north-gate","ruin"],[44,8,"elyndor-north-spire","tower"],[8,27,"elyndor-west-crypt","ruin"],[29,40,"elyndor-south-crypt","ruin"],[44,40,"elyndor-south-spire","tower"],[66,27,"elyndor-east-gate","ruin"]
+      [10,10,"elyndor-northwest-sanctum","ruin"],[22,10,"elyndor-north-archive","ruin"],[50,10,"elyndor-north-tower","tower"],[62,10,"elyndor-northeast-tower","tower"],
+      [10,19,"elyndor-west-crypt","ruin"],[62,19,"elyndor-east-gate","ruin"],
+      [10,32,"elyndor-west-tower","tower"],[62,32,"elyndor-east-sanctum","ruin"],
+      [10,40,"elyndor-southwest-archive","ruin"],[22,40,"elyndor-south-crypt","ruin"],[50,40,"elyndor-south-spire","tower"],[62,40,"elyndor-southeast-tower","tower"]
     ];
     buildingSets.forEach(([tx,ty,key,kind])=>buildingTexture(key,kind));
     buildingSets.forEach(([tx,ty,key,kind])=>{
       const x=tx*TILE+16,y=ty*TILE+16;
       const building=this.add.image(x,y,key).setOrigin(.5,.72).setDepth(y+34);
-      building.setScale(kind==="tower"?.98:kind==="ruin"?1.12:1.02);
+      building.setScale(kind==="tower"?1.12:kind==="ruin"?1.2:1.1);
       building.setData("structure",kind);
-      this.obstacles.add(building);if(building.body)building.body.setSize(66,24).setOffset(31,78);
+      this.obstacles.add(building);if(building.body)building.body.setSize(74,28).setOffset(27,76);
       const base=this.add.ellipse(x,y+19,kind==="tower"?94:108,19,0x10191b,.23).setDepth(y-2);
       building.setData("shadow",base);
     });
@@ -538,6 +540,28 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         this.tweens.add({targets:mist,x:x+(i%2?95:-95),alpha:{from:.025,to:.065},duration:9000+i*800,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
       }
     }
+    // Cinturão florestal: árvores visíveis e troncos sólidos substituem a antiga borda invisível.
+    if(!this.textures.exists("boundary-tree-visual")){
+      const canvas=document.createElement("canvas");canvas.width=112;canvas.height=136;const c=canvas.getContext("2d");
+      c.fillStyle="rgba(5,14,12,.34)";c.beginPath();c.ellipse(56,126,38,8,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#60452f";c.fillRect(47,82,18,43);c.fillStyle="#8b6842";c.fillRect(51,84,5,36);
+      const blobs=[[56,43,35,"#244d35"],[34,59,25,"#2f633d"],[78,59,26,"#28583a"],[44,28,25,"#3c7545"],[70,26,27,"#356b40"],[56,12,20,"#477f4c"],[20,43,16,"#315f3a"],[91,43,16,"#2e603b"]];
+      blobs.forEach(([x,y,r,color])=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();});
+      c.fillStyle="rgba(185,216,135,.28)";[[39,26,7],[61,15,8],[78,40,7],[29,52,6],[63,55,8]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();});
+      c.strokeStyle="rgba(12,39,25,.65)";c.lineWidth=3;c.beginPath();c.arc(56,43,34,Math.PI*1.05,Math.PI*1.9);c.stroke();
+      this.textures.addCanvas("boundary-tree-visual",canvas);
+    }
+    const placeBoundaryTree=(tx,ty,variant=0)=>{
+      const x=tx*TILE+16,y=ty*TILE+16,tree=this.add.image(x,y,"boundary-tree-visual").setDisplaySize(78+(variant%3)*7,96+(variant%2)*8).setDepth(y+70);
+      tree.setTint(variant%2?0xc0d0b0:0xffffff);
+      const trunk=this.add.rectangle(x,y+42,19,19,0x443729,.01).setDepth(y+5);
+      this.obstacles.add(trunk);trunk.body.setSize(18,18);
+      this.add.ellipse(x+3,y+45,42,12,0x091510,.22).setDepth(y+3);
+    };
+    let edgeVariant=0;
+    for(let tx=2;tx<MAP_W-2;tx+=2){placeBoundaryTree(tx,1,edgeVariant++);placeBoundaryTree(tx+(tx%4===0?1:0),MAP_H-2,edgeVariant++);}
+    for(let ty=4;ty<MAP_H-4;ty+=2){placeBoundaryTree(1,ty,edgeVariant++);placeBoundaryTree(MAP_W-2,ty+(ty%4===0?1:0),edgeVariant++);}
+    [[1,1],[MAP_W-2,1],[1,MAP_H-2],[MAP_W-2,MAP_H-2]].forEach(([x,y])=>placeBoundaryTree(x,y,edgeVariant++));
     this.obstacles.refresh();
     this.add.graphics().lineStyle(8,0x2d4b37,.9).strokeRect(2,2,WORLD_W-4,WORLD_H-4).setDepth(WORLD_H+10);
     if(this.mapId==="aetheria-village"){const arenaX=31*TILE,arenaY=35*TILE,arenaW=12*TILE,arenaH=9*TILE;const arena=this.add.graphics().setDepth(4);arena.fillStyle(0x294b68,.34).fillRect(arenaX,arenaY,arenaW,arenaH);arena.lineStyle(5,0xa7d5e8,.95).strokeRect(arenaX,arenaY,arenaW,arenaH);this.add.text(arenaX+arenaW/2,arenaY+18,"ARENA DE AETHERIA",{fontFamily:"Georgia,serif",fontSize:"16px",color:"#e2f4ff",stroke:"#17334a",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
@@ -681,7 +705,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     const onVisibilityChange=()=>{if(document.hidden){resetStick();this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;}};
     document.addEventListener("visibilitychange",onVisibilityChange);
   }
-  createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(32,40).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;
+  createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(36,46).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;
     this.weaponKey="wooden_sword";this.weaponCombo=0;this.playerAttackingUntil=0;
     this.weaponHandOffset={x:8.5,y:7};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,.84).setScale(.54).setAngle(52).setDepth(this.player.y+38);}
  
@@ -701,7 +725,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       const appearance=window.AetheriaAvatar?.sanitize?.(data.look)||window.AetheriaAvatar?.defaults;
       const texture=this.getAvatarTexture(appearance);
       const npc=this.villagers.create(data.x*TILE+16,data.y*TILE+16,texture,0);
-      npc.setDisplaySize(32,40).setDepth(npc.y+30).setCollideWorldBounds(true);
+      npc.setDisplaySize(36,46).setDepth(npc.y+30).setCollideWorldBounds(true);
       npc.body.setSize(17,17).setOffset(7,19);
       npc.setPushable(false);
       npc.npcData=data;npc.homeX=npc.x;npc.homeY=npc.y;
@@ -998,8 +1022,8 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   spawnMonster(spawn,index){
     const monster=this.monsters.create(spawn.x,spawn.y,spawn.texture||"slime");
     const visualKey=spawn.texture==="stone-sentinel"?"stone-sentinel-visual":spawn.texture==="rune-wisp"?"rune-wisp-visual":"slime-visual";
-    monster.setTexture(visualKey).setDisplaySize(spawn.texture==="stone-sentinel"?72:spawn.texture==="rune-wisp"?62:62,spawn.texture==="stone-sentinel"?84:spawn.texture==="rune-wisp"?76:50);
-    monster.visualWidth=spawn.texture==="stone-sentinel"?72:62;monster.visualHeight=spawn.texture==="stone-sentinel"?84:spawn.texture==="rune-wisp"?76:50;
+    monster.setTexture(visualKey).setDisplaySize(spawn.texture==="stone-sentinel"?82:spawn.texture==="rune-wisp"?72:70,spawn.texture==="stone-sentinel"?96:spawn.texture==="rune-wisp"?86:58);
+    monster.visualWidth=spawn.texture==="stone-sentinel"?82:spawn.texture==="rune-wisp"?72:70;monster.visualHeight=spawn.texture==="stone-sentinel"?96:spawn.texture==="rune-wisp"?86:58;
     monster.setDepth(monster.y+25).setCollideWorldBounds(true);
     monster.body.setSize(24,18).setOffset(4,12);
     monster.hp=spawn.hp||70;monster.maxHp=monster.hp;monster.speed=spawn.speed||(this.mapId==="bosque-antigo"?68:58);monster.aggroRange=spawn.aggro||210;monster.xpReward=spawn.xp||25;monster.attackDamage=spawn.damage||7;monster.questTracked=Boolean(spawn.questTracked);monster.regionId=this.mapId;monster.enemyType=spawn.texture||"slime";if(spawn.tint)monster.setTint(spawn.tint);
@@ -1010,6 +1034,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       fontFamily:"Arial",fontSize:"9px",color:"#e5efc9",stroke:"#263523",strokeThickness:3
     }).setOrigin(.5).setDepth(monster.y+50);
     monster.hpBar=this.add.graphics().setDepth(monster.y+49);
+    this.tweens.add({targets:monster,scaleY:monster.scaleY*1.045,duration:820+index*65,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
     this.drawMonsterBar(monster);
     return monster;
   }
@@ -1017,7 +1042,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     const x=36*TILE+16,y=34*TILE+16;
     this.regionalBoss={x,y,hp:3200,maxHp:3200,phase:1,defeated:false,nextAttackAt:0,attackPending:false,syncAt:0,syncInFlight:false,nextMoveAt:0,targetX:x,targetY:y,nextSummonAt:0,summonCount:0,attackIndex:0,visualPhase:0};
     const shadow=this.add.ellipse(x,y+44,118,30,0x071012,.5).setDepth(y+2);
-    const boss=this.add.image(x,y,"elyndor-guardian-visual").setDisplaySize(174,190).setDepth(y+35);
+    const boss=this.add.image(x,y,"elyndor-guardian-visual").setDisplaySize(198,216).setDepth(y+35);
     this.regionalBoss.sprite=boss;this.regionalBoss.shadow=shadow;
     this.regionalBoss.aura=this.add.circle(x,y,62,0x4aa69e,.09).setStrokeStyle(4,0x8be1d1,.78).setDepth(y+1);
     this.regionalBoss.nameLabel=this.add.text(x,y-82,"GUARDIÃO DE ELYNDOR",{fontFamily:"Georgia,serif",fontSize:"14px",color:"#e4f2df",stroke:"#18292b",strokeThickness:4,letterSpacing:1}).setOrigin(.5).setDepth(y+70);
@@ -1093,7 +1118,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;
     }
     const bob=Math.sin(time/175)*4,breath=1+Math.sin(time/260)*.025;
-    if(!boss.attackPending)boss.sprite.setPosition(boss.x,boss.y+bob).setDisplaySize(174*breath,190/breath).setAngle(Math.sin(time/390)*2.2);
+    if(!boss.attackPending)boss.sprite.setPosition(boss.x,boss.y+bob).setDisplaySize(198*breath,216/breath).setAngle(Math.sin(time/390)*2.2);
     boss.shadow?.setPosition(boss.x,boss.y+48).setScale(1+Math.sin(time/240)*.045,1);
     boss.aura.setPosition(boss.x,boss.y).setScale(1+Math.sin(time/310)*.11).setAlpha(.07+Math.sin(time/240)*.035);
     boss.nameLabel.setPosition(boss.x,boss.y-84);
