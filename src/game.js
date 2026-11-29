@@ -46,7 +46,7 @@ class WorldScene extends Phaser.Scene {
     this.mapId=["bosque-antigo","ruinas-elyndor"].includes(data.mapId)?data.mapId:"aetheria-village";
     this.inBossCave=Boolean(data.inBossCave)&&this.mapId==="ruinas-elyndor";
     this.mapTransitioning=false;
-    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createAmbientAtmosphere(); this.createAmbientCreatures(); this.createNatureEffects(); this.createPlayer(data.appearance,data.equipment||{}); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
+    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createAmbientAtmosphere(); this.createAmbientCreatures(); this.createNatureEffects(); this.createStreetDetails(); this.createPlayer(data.appearance,data.equipment||{}); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
     this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
     const audioToggle=document.getElementById("ambient-audio-toggle");
@@ -388,9 +388,9 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         const nx=Phaser.Math.Clamp(creature.x+(rand()-.5)*(kind==="aetheria-bird"?250:170),7*TILE,65*TILE);
         const ny=Phaser.Math.Clamp(creature.y+(rand()-.5)*(kind==="aetheria-bird"?180:120),8*TILE,41*TILE);
         creature.setFlipX(nx<creature.x);
-        const hop=kind==="aetheria-rabbit"?{y:creature.y-9}:kind==="aetheria-bird"?{y:ny-18}:{angle:(rand()-.5)*4};
-        this.tweens.add({targets:creature,x:nx,y:ny,...hop,duration:(kind==="aetheria-bird"?1800:2800)+rand()*2200,ease:"Sine.easeInOut",yoyo:kind==="aetheria-rabbit",onComplete:()=>{
-          if(!creature.active)return;creature.setAngle(0);
+        const hopY=kind==="aetheria-rabbit"?creature.y-9:ny;
+        this.tweens.add({targets:creature,x:nx,y:hopY,angle:kind==="aetheria-bird"?(rand()-.5)*7:(rand()-.5)*4,duration:(kind==="aetheria-bird"?1800:2800)+rand()*2200,ease:"Sine.easeInOut",yoyo:kind==="aetheria-rabbit",onComplete:()=>{
+          if(!creature.active)return;creature.setY(ny).setAngle(0);
           this.time.delayedCall(900+rand()*2200,wander);
         }});
       };
@@ -425,6 +425,51 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         this.tweens.add({targets:leaf,x:leaf.x+85+Math.random()*100,y:leaf.y+22+(Math.random()*34),angle:leaf.angle+220,alpha:.05,duration:5200+Math.random()*2600,ease:"Sine.easeInOut",onComplete:drift});
       };
       this.time.delayedCall(i*430,drift);
+    }
+  }
+  createStreetDetails(){
+    if(this.inBossCave)return;
+    const drawTexture=(key,paint)=>{
+      if(this.textures.exists(key))return;
+      const canvas=document.createElement("canvas");canvas.width=48;canvas.height=48;
+      const c=canvas.getContext("2d");paint(c);this.textures.addCanvas(key,canvas);
+    };
+    drawTexture("aetheria-crate",(c)=>{
+      c.fillStyle="rgba(7,15,12,.25)";c.beginPath();c.ellipse(24,43,18,4,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#70492f";c.fillRect(7,14,34,27);c.fillStyle="#a8794d";c.fillRect(10,17,28,21);
+      c.strokeStyle="#543723";c.lineWidth=3;c.strokeRect(9,16,30,23);c.beginPath();c.moveTo(11,18);c.lineTo(37,37);c.moveTo(37,18);c.lineTo(11,37);c.stroke();
+      c.strokeStyle="#d1a46a";c.lineWidth=2;c.beginPath();c.moveTo(9,23);c.lineTo(39,23);c.moveTo(9,32);c.lineTo(39,32);c.stroke();
+    });
+    drawTexture("aetheria-barrel",(c)=>{
+      c.fillStyle="rgba(7,15,12,.25)";c.beginPath();c.ellipse(24,43,16,4,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#825638";c.beginPath();c.moveTo(12,10);c.quadraticCurveTo(5,25,12,40);c.lineTo(36,40);c.quadraticCurveTo(43,25,36,10);c.closePath();c.fill();
+      c.fillStyle="#b17b4e";c.fillRect(13,12,22,26);c.fillStyle="#67452f";c.fillRect(10,14,28,4);c.fillRect(10,33,28,4);
+      c.strokeStyle="#d2a36a";c.lineWidth=2;c.beginPath();c.moveTo(17,13);c.lineTo(17,36);c.moveTo(31,13);c.lineTo(31,36);c.stroke();
+    });
+    const placements=this.mapId==="aetheria-village"?[
+      [17,25,"aetheria-crate"],[48,25,"aetheria-barrel"],[26,35,"aetheria-barrel"],[55,30,"aetheria-crate"]
+    ]:this.mapId==="bosque-antigo"?[
+      [16,18,"aetheria-crate"],[57,29,"aetheria-barrel"],[30,34,"aetheria-crate"]
+    ]:[
+      [15,25,"aetheria-crate"],[56,25,"aetheria-crate"],[36,41,"aetheria-barrel"]
+    ];
+    placements.forEach(([tx,ty,key],i)=>{
+      const x=tx*TILE+16,y=ty*TILE+16;
+      this.add.ellipse(x,y+9,31,9,0x101a18,.2).setDepth(y+1);
+      this.add.image(x,y,key).setDisplaySize(31,31).setDepth(y+12);
+      if(i%2===0&&this.mapId!=="ruinas-elyndor"){
+        const flower=this.add.image(x+19,y+5,"flower").setScale(.55).setDepth(y+14);
+        this.tweens.add({targets:flower,angle:4,duration:2100+i*150,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+      }
+    });
+    if(this.mapId==="aetheria-village"){
+      [[14,28],[58,27],[28,15],[46,35]].forEach(([tx,ty],i)=>{
+        const x=tx*TILE+16,y=ty*TILE+16;
+        const post=this.add.rectangle(x,y-7,4,18,0x68482f).setDepth(y+8);
+        this.add.rectangle(x,y-15,25,12,i%2?0x8b5940:0x9a7849).setStrokeStyle(2,0xe2c58c).setDepth(y+9);
+        this.add.text(x,y-15,["VILA","FEIRA","LAR","PRAÇA"][i],{fontFamily:"Georgia,serif",fontSize:"5px",fontStyle:"bold",color:"#fff0c8"}).setOrigin(.5).setDepth(y+10);
+        post.setDepth(y+8);
+      });
     }
   }
   initAmbientAudio(){
@@ -972,8 +1017,8 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       npc.setPushable(false);
       npc.npcData=data;npc.homeX=npc.x;npc.homeY=npc.y;
       npc.behavior=this.mapId==="aetheria-village"?["social","work","guard"][index%3]:this.mapId==="bosque-antigo"?["scout","watch"][index%2]:["research","patrol"][index%2];
-      npc.wanderRadius=this.mapId==="bosque-antigo"?48:this.mapId==="ruinas-elyndor"?52:64;
-      npc.wanderSpeed=npc.behavior==="guard"?13:npc.behavior==="scout"?25:18+(index%3)*4;
+      npc.wanderRadius=npc.behavior==="guard"?14:npc.behavior==="work"?28:npc.behavior==="scout"?76:this.mapId==="bosque-antigo"?48:this.mapId==="ruinas-elyndor"?52:64;
+      npc.wanderSpeed=npc.behavior==="guard"?12:npc.behavior==="work"?15:npc.behavior==="scout"?25:18+(index%3)*4;
       npc.wanderTarget=null;npc.nextWanderAt=this.time.now+900+index*650;
       npc.lastWanderCheck=this.time.now;npc.lastWanderX=npc.x;npc.lastWanderY=npc.y;
       npc.appearanceKey=texture;
@@ -1823,11 +1868,8 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     if(this.ambientCreatures?.length){
       this.ambientCreatures.forEach((creature,i)=>{
         if(!creature.active)return;
-        const bob=creature.critterKind==="aetheria-bird"?Math.sin(time/210+i)*1.8:Math.sin(time/390+i*1.7)*.7;
-        if(!creature.tween?.isPlaying?.())creature.y+=0;
         creature.setDepth(creature.y+12);
-        if(creature.critterKind==="aetheria-bird")creature.setAngle(Math.sin(time/330+i)*3);
-        else if(!this.tweens.isTweening(creature))creature.setY(creature.y+bob*.025);
+        if(creature.critterKind==="aetheria-bird"&&!this.tweens.isTweening(creature))creature.setAngle(Math.sin(time/330+i)*3);
       });
     }
   }
