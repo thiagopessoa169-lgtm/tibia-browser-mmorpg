@@ -428,3 +428,74 @@ footer{color:#c1d1f2}
 .equipment-slot-icon{width:30px;height:30px;display:grid;place-items:center;border:1px solid #a9a07877;border-radius:7px;background:#0d1914;font-size:18px}
 .equipment-slot span:not(.equipment-slot-icon){font-size:9px}
 @media(max-width:600px){.inventory-columns{grid-template-columns:1fr}.inventory-bag{padding:9px}#inventory-list{grid-template-columns:repeat(3,minmax(0,1fr));padding:6px}.inventory-item{min-height:94px;padding:6px}.inventory-item-icon{font-size:24px;height:30px}.inventory-item strong{font-size:9px}.inventory-item .inventory-action{font-size:8px}.game-loading .loading-title{font-size:17px}}
+
+
+/* Polimento visual geral — identidade Aetheria: fantasia acolhedora, luz e profundidade */
+:root{
+  --aether-ink:#101b1b;--aether-panel:#182b29;--aether-line:#9ba982;
+  --aether-gold:#e8cc8b;--aether-leaf:#b7d49b;--aether-muted:#c0cbbd;
+}
+html,body{background-color:#0d1717}
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(75,116,91,.28),transparent 36%),
+    radial-gradient(ellipse at 88% 0%,rgba(74,91,130,.2),transparent 34%),
+    linear-gradient(145deg,#172a27 0%,#101d1c 48%,#0b1416 100%);
+  background-attachment:fixed;
+}
+.topbar{border-bottom-color:#d9c78b44}
+.topbar:after{background:linear-gradient(90deg,transparent,#9dc6a0,#e8cc8b,#9dc6a0,transparent)}
+.brand-mark{
+  border-color:#d9c78b;background:linear-gradient(145deg,#71895c,#2c5147);
+  color:#fff0bd;box-shadow:0 0 0 5px #d9c78b12,0 10px 28px #0007,inset 0 1px #fff6;
+}
+.brand strong{color:#fff0cb;text-shadow:0 2px 15px #0009}
+.brand small{color:#c2d5b4}
+.world-status{border-color:#9eb88a88;background:linear-gradient(135deg,#29483c,#172b2b);color:#e9f1d9}
+.account-panel,.account-bar{
+  border-color:#a9b68a;background:linear-gradient(135deg,#294538f5,#172d2af7 58%,#1c2d39f5);
+  box-shadow:0 16px 38px #0006,inset 0 1px #ffffff1b;
+}
+.panel-title{color:#f2dfad;text-shadow:0 2px 12px #0008}
+.account-panel button,.account-bar button,.npc-quest-accept,.inventory-return{
+  background:linear-gradient(180deg,#e7d49b,#a9bd83);border-color:#f2e4b6;color:#26382b;
+  box-shadow:0 3px 0 #596d4c,0 7px 16px #0004;
+}
+.account-panel button.secondary,.account-bar button.secondary{
+  background:linear-gradient(180deg,#3c6255,#203d39);border-color:#91aa8c;color:#eff3dc;
+  box-shadow:0 3px 0 #10221e,0 7px 16px #0004;
+}
+.game-shell{
+  border:2px solid #b9b88b;border-radius:20px;
+  background:linear-gradient(145deg,#243b34,#111e20);
+  box-shadow:0 0 0 5px #d9c78b17,0 30px 90px #000c,0 0 48px #9cc58b1c;
+}
+#game{background:radial-gradient(ellipse at 50% 42%,#587b58,#273f3a 76%)}
+#game canvas{filter:saturate(1.12) contrast(1.045) brightness(1.045)}
+.player-card,.location-card,.quest-panel{
+  border-color:#b8b88d;background:linear-gradient(145deg,#203b32f2,#101e20f2);
+  box-shadow:0 10px 28px #0008,inset 0 1px #ffffff18;
+}
+.player-info strong,.location-card strong{color:#fff0ca}
+.health-track i{background:linear-gradient(90deg,#4cba78,#c4e68e);box-shadow:0 0 12px #8bd78c99}
+.xp-track i{background:linear-gradient(90deg,#64b6cf,#c5e5dc);box-shadow:0 0 10px #82d3d1aa}
+.quest-panel h2,.inventory-heading h2,.npc-dialogue h2{color:#f3dfad}
+.npc-dialogue,.inventory-panel{
+  border-color:#d1c48e;background:linear-gradient(145deg,#29483cf8,#142629fa);
+  box-shadow:0 24px 75px #000d,inset 0 1px #ffffff20;
+}
+.inventory-item,.equipment-slot{
+  border-color:#9b9f79;background:linear-gradient(145deg,#31513f,#192f2c);
+}
+.hint{border-color:#c8bd8b;background:linear-gradient(90deg,#142c27f5,#345342f5,#142c27f5);color:#fff3d1}
+.camera-zoom-controls{border-color:#c5c58f;background:linear-gradient(135deg,#1b3836ee,#172633ee)}
+.camera-zoom-controls button{background:linear-gradient(180deg,#f5dfa1,#d0a85e);border-color:#fff0c1}
+.touch-action{border-color:#f4e5b8;background:linear-gradient(145deg,#41675ddd,#203e4ddd)}
+.touch-attack{background:linear-gradient(145deg,#e99c73,#a94e61)}
+.touch-interact{background:linear-gradient(145deg,#9bd9b8,#3c8e86);color:#102e2c}
+.touch-bag{background:linear-gradient(145deg,#f0d58e,#b88c4d);color:#382c23}
+.game-loading{background:radial-gradient(ellipse at 50% 42%,#5b7954 0%,#294b3d 42%,#101e20 100%)}
+@media(max-width:600px){
+  .game-shell{border-radius:13px}
+  #game canvas{filter:saturate(1.08) contrast(1.025) brightness(1.035)}
+}
