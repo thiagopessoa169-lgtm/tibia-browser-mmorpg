@@ -384,6 +384,14 @@
     return result;
   }
 
+  async function receiveMinionStrike() {
+    const position=currentPosition();
+    if(!position || !(await persistPosition(position))) return {ok:false,message:"Não foi possível validar sua posição."};
+    const result=await invokeProgressAction("minion_strike");
+    if(result?.ok && result.character) window.AetheriaWorld?.applyServerHp?.(result.character.hp,result.character.max_hp);
+    return result;
+  }
+
   function currentPosition() {
     return window.AetheriaWorld?.getLocalPosition?.() ||
       (state.lastX !== null && state.lastY !== null
@@ -867,6 +875,7 @@
     getRegionalBossState,
     hitRegionalBoss,
     receiveRegionalBossStrike,
+    receiveMinionStrike,
     hasOnlineCharacter: () => Boolean(state.client && state.user && state.character),
     attackPlayer,
     loadQuests,
