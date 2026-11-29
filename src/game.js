@@ -390,7 +390,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   drawWorld(){
     this.obstacles=this.physics.add.staticGroup();
     this.drawGround();
-    if(this.inBossCave){const cx=36*TILE+16,cy=34*TILE+16;this.add.ellipse(cx,cy,590,430,0x243a39,.42).setDepth(-900);const walls=this.add.graphics().setDepth(-10);walls.lineStyle(34,0x111b20,1).strokeRoundedRect(cx-252,cy-210,504,420,86);walls.lineStyle(8,0x60756b,.9).strokeRoundedRect(cx-236,cy-194,472,388,78);const addBlock=(x,y,w,h)=>{const block=this.add.rectangle(x,y,w,h,0x263b3a,1).setStrokeStyle(4,0x536c64,.9);this.obstacles.add(block);block.body.setSize(w,h);};addBlock(cx,cy-218,500,36);addBlock(cx-150,cy+218,200,36);addBlock(cx+150,cy+218,200,36);addBlock(cx-258,cy,36,430);addBlock(cx+258,cy,36,430);[[cx-178,cy-132],[cx+184,cy-145],[cx-190,cy+128],[cx+188,cy+132],[cx-4,cy-176],[cx+20,cy+174]].forEach(([x,y],i)=>{const rock=this.add.image(x,y,"rock").setScale(1.5+i%2*.25).setTint(0x63756b).setDepth(y+15);this.obstacles.add(rock);});for(const [x,y] of [[cx-205,cy-90],[cx+205,cy-90],[cx-205,cy+90],[cx+205,cy+90]]){const glow=this.add.circle(x,y,58,0x54c8b5,.09).setDepth(y+3);this.add.image(x,y,"lantern").setScale(1.15).setTint(0x83e7d5).setDepth(y+20);this.tweens.add({targets:glow,alpha:.18,scale:1.25,duration:1300,yoyo:true,repeat:-1});}this.add.circle(cx,cy,170,0x56b8a9,.045).setStrokeStyle(3,0x73d9c7,.34).setDepth(cy-4);this.add.text(cx,cy-250,"CÂMARA DO GUARDIÃO",{fontFamily:"Georgia,serif",fontSize:"17px",color:"#c9eee1",stroke:"#102023",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(cy+260);this.obstacles.refresh();return;}
+    if(this.inBossCave){const cx=36*TILE+16,cy=34*TILE+16;this.add.ellipse(cx,cy,760,590,0x243a39,.48).setDepth(-900);this.add.ellipse(cx,cy,680,520,0x35514a,.16).setDepth(-890);const walls=this.add.graphics().setDepth(-10);walls.lineStyle(42,0x101b20,1).strokeRoundedRect(cx-330,cy-258,660,516,112);walls.lineStyle(10,0x71877a,.9).strokeRoundedRect(cx-309,cy-237,618,474,96);walls.lineStyle(3,0x9cc3a8,.28).strokeRoundedRect(cx-296,cy-224,592,448,88);const addBlock=(x,y,w,h,color=0x263b3a)=>{const block=this.add.rectangle(x,y,w,h,color,1).setStrokeStyle(5,0x617b70,.95);this.obstacles.add(block);block.body.setSize(w,h);return block;};addBlock(cx,cy-268,660,42);addBlock(cx-202,cy+268,250,42);addBlock(cx+202,cy+268,250,42);addBlock(cx-338,cy,42,530);addBlock(cx+338,cy,42,530);this.bossBlockers=[];const addPillar=(x,y,scale=1)=>{const base=this.add.ellipse(x,y+13,58*scale,25*scale,0x101a1b,.58).setDepth(y+4);const pillar=this.add.image(x,y,"ruin-pillar").setScale(1.15*scale).setTint(0x70857a).setDepth(y+18);this.obstacles.add(this.add.rectangle(x,y+7,34*scale,30*scale,0x334842,.01).setStrokeStyle(3,0x7b9b89,.55));this.bossBlockers.push({x,y:y+6,radius:27*scale});const rune=this.add.image(x,y-22,"ruin-crystal").setScale(.52*scale).setTint(0x75d9c5).setAlpha(.76).setDepth(y+25);this.tweens.add({targets:rune,alpha:.35,angle:360,duration:6500,repeat:-1});return {base,pillar,rune};};[[cx-238,cy-166,1.05],[cx+238,cy-166,1.05],[cx-250,cy+164,1.1],[cx+250,cy+164,1.1],[cx-130,cy-8,.82],[cx+130,cy+8,.82]].forEach(p=>addPillar(...p));[[cx-286,cy-92],[cx+286,cy-92],[cx-286,cy+92],[cx+286,cy+92]].forEach(([x,y],i)=>{const glow=this.add.circle(x,y,68,0x54c8b5,.1).setDepth(y+3);this.add.image(x,y,"lantern").setScale(1.35).setTint(0x9af0dc).setDepth(y+20);this.tweens.add({targets:glow,alpha:.23,scale:1.3,duration:1450+i*110,yoyo:true,repeat:-1});});this.add.circle(cx,cy,220,0x56b8a9,.045).setStrokeStyle(4,0x73d9c7,.38).setDepth(cy-4);this.add.circle(cx,cy,146,0x6ac9b8,.025).setStrokeStyle(2,0xa1ead6,.28).setDepth(cy-3);for(let i=0;i<18;i++){const a=i*Math.PI*2/18,rr=292;const crystal=this.add.image(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.72,"ruin-crystal").setScale(.42+(i%3)*.09).setTint(i%2?0x73cbb9:0x8c9e88).setAlpha(.65).setDepth(cy+Math.sin(a)*rr*.72+20);this.tweens.add({targets:crystal,angle:crystal.angle+(i%2?12:-12),alpha:.35,duration:1700+i*45,yoyo:true,repeat:-1});}this.add.text(cx,cy-300,"CÂMARA DO GUARDIÃO",{fontFamily:"Georgia,serif",fontSize:"19px",color:"#d5f4e5",stroke:"#102023",strokeThickness:5,letterSpacing:3}).setOrigin(.5).setDepth(cy+320);this.obstacles.refresh();return;}
     const villageProps=[[10,10,"tree"],[13,8,"tree"],[24,9,"tree"],[47,9,"tree"],[61,10,"tree"],[8,37,"tree"],[13,39,"tree"],[25,38,"tree"],[47,39,"tree"],[63,37,"tree"],[29,15,"rock"],[43,14,"rock"],[29,33,"rock"],[44,34,"rock"]];
     const forestProps=[[8,8,"tree"],[13,12,"tree"],[20,7,"tree"],[27,11,"tree"],[45,8,"tree"],[53,12,"tree"],[63,8,"tree"],[9,37,"tree"],[18,40,"tree"],[27,36,"tree"],[45,39,"tree"],[56,36,"tree"],[65,39,"tree"],[18,20,"rock"],[27,29,"rock"],[48,19,"rock"],[57,29,"rock"]];
     const ruinProps=[[9,10,"ruin-pillar"],[16,10,"ruin-wall"],[23,10,"ruin-pillar"],[49,10,"ruin-pillar"],[56,10,"ruin-wall"],[63,10,"ruin-pillar"],[9,38,"ruin-pillar"],[16,38,"ruin-wall"],[23,38,"ruin-pillar"],[49,38,"ruin-pillar"],[56,38,"ruin-wall"],[63,38,"ruin-pillar"],[20,18,"rock"],[52,18,"rock"],[20,31,"rock"],[52,31,"rock"],[30,17,"ruin-crystal"],[42,31,"ruin-crystal"],[34,8,"ruin-crystal"],[38,40,"ruin-crystal"],[36,10,"ruin-arch"],[36,37,"ruin-arch"]];
@@ -646,21 +646,17 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       this.tweens.add({targets:slash,alpha:0,duration:190,onComplete:()=>slash.destroy()});
     }
   }
-  animateBossAttack(boss,phase){
+  animateBossAttack(boss,attackType){
     if(!boss?.sprite?.active)return;
-    const sprite=boss.sprite,baseX=sprite.x,baseY=sprite.y,baseScaleX=sprite.scaleX,baseScaleY=sprite.scaleY;
+    const sprite=boss.sprite,baseScaleX=1.0875,baseScaleY=1.1585;
     this.tweens.killTweensOf(sprite);
-    if(phase===2){
-      this.tweens.add({targets:sprite,y:baseY-18,scaleX:baseScaleX*.88,scaleY:baseScaleY*1.12,angle:-9,duration:430,ease:"Cubic.easeOut",yoyo:true,hold:160,onComplete:()=>{if(sprite.active)sprite.setPosition(baseX,baseY).setScale(baseScaleX,baseScaleY).setAngle(0);}});
-      const ring=this.add.circle(boss.x,boss.y,30,0x9278ff,.18).setStrokeStyle(5,0xc6b4ff,.95).setDepth(boss.y+15);
-      this.tweens.add({targets:ring,scale:5,alpha:0,duration:900,ease:"Cubic.easeOut",onComplete:()=>ring.destroy()});
-      const sparks=[];
-      for(let i=0;i<8;i++){const angle=i*Math.PI/4;const spark=this.add.circle(boss.x,boss.y,4,0xc3b3ff,.95).setDepth(boss.y+30);sparks.push(spark);this.tweens.add({targets:spark,x:boss.x+Math.cos(angle)*118,y:boss.y+Math.sin(angle)*118,alpha:0,scale:.3,duration:760,ease:"Cubic.easeOut",onComplete:()=>spark.destroy()});}
-    }else{
-      this.tweens.add({targets:sprite,y:baseY-22,scaleX:baseScaleX*1.12,scaleY:baseScaleY*.9,angle:6,duration:300,ease:"Back.easeOut",yoyo:true,hold:120,onComplete:()=>{if(sprite.active)sprite.setPosition(baseX,baseY).setScale(baseScaleX,baseScaleY).setAngle(0);}});
-      const shock=this.add.circle(boss.x,boss.y,20,0xffbd75,.2).setStrokeStyle(5,0xffd89b,.95).setDepth(boss.y+12);
-      this.tweens.add({targets:shock,scale:3.8,alpha:0,duration:720,ease:"Cubic.easeOut",onComplete:()=>shock.destroy()});
-    }
+    const lunge=attackType==="rune_beam"?-28:attackType==="ground_burst"?-14:-22;
+    this.tweens.add({targets:sprite,y:boss.y+lunge,scaleX:baseScaleX*(attackType==="rune_beam"?.82:1.12),scaleY:baseScaleY*(attackType==="rune_beam"?1.18:.9),angle:attackType==="rune_beam"?-12:7,duration:360,ease:"Cubic.easeOut",yoyo:true,hold:180,onComplete:()=>{if(sprite.active)sprite.setPosition(boss.x,boss.y).setDisplaySize(174,190).setAngle(0);}});
+    const color=attackType==="rune_beam"?0x8ceaff:attackType==="ground_burst"?0xb58cff:0xffd18a;
+    const ring=this.add.circle(boss.x,boss.y,38,color,.16).setStrokeStyle(6,color,.95).setDepth(boss.y+15);
+    this.tweens.add({targets:ring,scale:attackType==="rune_beam"?3.4:5.4,alpha:0,duration:820,ease:"Cubic.easeOut",onComplete:()=>ring.destroy()});
+    for(let i=0;i<10;i++){const angle=i*Math.PI/5,spark=this.add.circle(boss.x,boss.y,4,i%2?color:0xd5fff0,.95).setDepth(boss.y+30);this.tweens.add({targets:spark,x:boss.x+Math.cos(angle)*(105+i%3*24),y:boss.y+Math.sin(angle)*(105+i%3*24),alpha:0,scale:.25,duration:650+i%3*90,ease:"Cubic.easeOut",onComplete:()=>spark.destroy()});}
+    if(attackType==="rune_beam"){const beam=this.add.rectangle(boss.x,boss.y,8,8,color,.9).setDepth(Math.max(boss.y,this.player.y)+8);this.tweens.add({targets:beam,scaleX:32,scaleY:2.4,alpha:0,duration:720,onComplete:()=>beam.destroy()});}
   }
   setupTouchControls(){
     this.touchAxisX=0;this.touchAxisY=0;this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;
@@ -1019,16 +1015,16 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   }
   createRegionalBoss(){
     const x=36*TILE+16,y=34*TILE+16;
-    this.regionalBoss={x,y,hp:3200,maxHp:3200,phase:1,defeated:false,nextAttackAt:0,attackPending:false,syncAt:0,syncInFlight:false,nextMoveAt:0,targetX:x,targetY:y,nextSummonAt:0,summonCount:0};
-    const boss=this.add.image(x,y,"elyndor-guardian-visual").setDisplaySize(148,164).setDepth(y+35);
-    this.regionalBoss.sprite=boss;
-    this.regionalBoss.aura=this.add.circle(x,y,48,0x4aa69e,.08).setStrokeStyle(3,0x8be1d1,.7).setDepth(y+1);
-    this.regionalBoss.nameLabel=this.add.text(x,y-62,"GUARDIÃO DE ELYNDOR",{fontFamily:"Georgia,serif",fontSize:"13px",color:"#e4f2df",stroke:"#18292b",strokeThickness:4,letterSpacing:1}).setOrigin(.5).setDepth(y+70);
+    this.regionalBoss={x,y,hp:3200,maxHp:3200,phase:1,defeated:false,nextAttackAt:0,attackPending:false,syncAt:0,syncInFlight:false,nextMoveAt:0,targetX:x,targetY:y,nextSummonAt:0,summonCount:0,attackIndex:0,visualPhase:0};
+    const shadow=this.add.ellipse(x,y+44,118,30,0x071012,.5).setDepth(y+2);
+    const boss=this.add.image(x,y,"elyndor-guardian-visual").setDisplaySize(174,190).setDepth(y+35);
+    this.regionalBoss.sprite=boss;this.regionalBoss.shadow=shadow;
+    this.regionalBoss.aura=this.add.circle(x,y,62,0x4aa69e,.09).setStrokeStyle(4,0x8be1d1,.78).setDepth(y+1);
+    this.regionalBoss.nameLabel=this.add.text(x,y-82,"GUARDIÃO DE ELYNDOR",{fontFamily:"Georgia,serif",fontSize:"14px",color:"#e4f2df",stroke:"#18292b",strokeThickness:4,letterSpacing:1}).setOrigin(.5).setDepth(y+70);
     this.regionalBoss.bar=this.add.graphics().setScrollFactor(0).setDepth(1100);
-    this.regionalBoss.barLabel=this.add.text(480,78,"GUARDIÃO DE ELYNDOR · 2.400 / 2.400",{fontFamily:"Arial",fontSize:"12px",color:"#f2ead0",stroke:"#17251d",strokeThickness:4}).setOrigin(.5).setScrollFactor(0).setDepth(1101);
+    this.regionalBoss.barLabel=this.add.text(480,78,"GUARDIÃO DE ELYNDOR · 3.200 / 3.200",{fontFamily:"Arial",fontSize:"12px",color:"#f2ead0",stroke:"#17251d",strokeThickness:4}).setOrigin(.5).setScrollFactor(0).setDepth(1101);
     this.regionalBoss.telegraph=this.add.circle(x,y,132,0xe56a4f,.12).setStrokeStyle(4,0xff9a70,.9).setDepth(y+2).setVisible(false);
-    this.drawRegionalBossBar();
-    this.syncRegionalBoss();
+    this.drawRegionalBossBar();this.syncRegionalBoss();
     this.time.addEvent({delay:1000,loop:true,callback:()=>this.syncRegionalBoss()});
   }
   drawRegionalBossBar(){
@@ -1084,35 +1080,67 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     }).catch(()=>this.showCombatMessage("Falha ao conectar com o Guardião."));
     return true;
   }
+  bossHasCover(x1,y1,x2,y2){
+    const blockers=this.bossBlockers||[],dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy||1;
+    return blockers.some(b=>{const t=Phaser.Math.Clamp(((b.x-x1)*dx+(b.y-y1)*dy)/len2,0,1);return Math.hypot(x1+t*dx-b.x,y1+t*dy-b.y)<b.radius;});
+  }
   updateRegionalBoss(time,delta=16.67){
     const boss=this.regionalBoss;if(!boss||boss.defeated||this.playerRespawning)return;
-    if(!boss.attackPending){if(time>=boss.nextMoveAt||Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)<7){const angle=Math.random()*Math.PI*2,radius=35+Math.random()*95;boss.targetX=36*TILE+16+Math.cos(angle)*radius;boss.targetY=34*TILE+16+Math.sin(angle)*radius*.58;boss.nextMoveAt=time+1500+Math.random()*1200;}const moveDist=Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)||1;const step=Math.min(moveDist,(boss.phase===2?54:38)*Math.min(delta||16.67,50)/1000);boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;boss.sprite.setPosition(boss.x,boss.y);}boss.aura.setPosition(boss.sprite.x,boss.sprite.y);boss.nameLabel.setPosition(boss.sprite.x,boss.sprite.y-70);boss.telegraph.setPosition(boss.sprite.x,boss.sprite.y);
-    if(time>=boss.nextSummonAt){const maxMinions=boss.phase===2?4:2;if(this.monsters.countActive(true)<maxMinions)this.spawnBossMinions(boss.phase===2?2:1);boss.nextSummonAt=time+(boss.phase===2?7200:11500);}
+    const dt=Math.min(delta||16.67,50),phase2=boss.phase===2;
+    if(!boss.attackPending){
+      if(time>=boss.nextMoveAt||Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)<8){const angle=Math.random()*Math.PI*2,radius=65+Math.random()*185;boss.targetX=36*TILE+16+Math.cos(angle)*radius;boss.targetY=34*TILE+16+Math.sin(angle)*radius*.68;boss.nextMoveAt=time+1050+Math.random()*950;}
+      const moveDist=Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)||1,step=Math.min(moveDist,(phase2?72:52)*dt/1000);
+      boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;
+    }
+    const bob=Math.sin(time/175)*4,breath=1+Math.sin(time/260)*.025;
+    boss.sprite.setPosition(boss.x,boss.y+bob).setDisplaySize(174*breath,190/breath).setAngle(Math.sin(time/390)*2.2);
+    boss.shadow?.setPosition(boss.x,boss.y+48).setScale(1+Math.sin(time/240)*.045,1);
+    boss.aura.setPosition(boss.x,boss.y).setScale(1+Math.sin(time/310)*.11).setAlpha(.07+Math.sin(time/240)*.035);
+    boss.nameLabel.setPosition(boss.x,boss.y-84);
+    boss.telegraph.setPosition(boss.x,boss.y);
+    if(time>=boss.nextSummonAt){const maxMinions=phase2?4:2;if(this.monsters.countActive(true)<maxMinions)this.spawnBossMinions(phase2?2:1);boss.nextSummonAt=time+(phase2?6500:10500);}
     const distance=Phaser.Math.Distance.Between(this.player.x,this.player.y,boss.x,boss.y);
-    if(!boss.attackPending&&time>=boss.nextAttackAt&&distance<190){
+    if(!boss.attackPending&&time>=boss.nextAttackAt&&distance<360){
       boss.attackPending=true;
-      const phase=boss.phase;
-      this.animateBossAttack(boss,phase);
-      boss.telegraph.setPosition(boss.x,boss.y).setRadius(phase===2?178:145).setVisible(true).setAlpha(.22);
-      boss.telegraph.setStrokeStyle(4,phase===2?0xff7258:0xffc078,.95);
-      this.showCombatMessage(phase===2?"O Guardião prepara uma onda rúnica! Afaste-se!":"O Guardião prepara um impacto! Afaste-se!");
-      this.tweens.add({targets:boss.telegraph,alpha:.65,duration:520,yoyo:true,repeat:0});
-      this.time.delayedCall(1050,()=>{
+      const patterns=phase2?["shockwave","rune_beam","ground_burst"]:["shockwave","rune_beam"];
+      const attackType=patterns[boss.attackIndex++%patterns.length];
+      const targetX=this.player.x,targetY=this.player.y,dx=targetX-boss.x,dy=targetY-boss.y,len=Math.hypot(dx,dy)||1;
+      const radius=phase2?192:158,windup=attackType==="ground_burst"?1250:attackType==="rune_beam"?1150:1000;
+      boss.telegraph.setVisible(true).setPosition(attackType==="ground_burst"?targetX:boss.x,attackType==="ground_burst"?targetY:boss.y).setRadius(attackType==="ground_burst"?72:attackType==="rune_beam"?Math.max(90,Math.min(230,distance)):radius).setAlpha(.22);
+      boss.telegraph.setStrokeStyle(5,attackType==="rune_beam"?0x8ceaff:attackType==="ground_burst"?0xb58cff:0xffa16c,.98);
+      this.animateBossAttack(boss,attackType);
+      const messages={shockwave:"O Guardião concentra energia! Prepare-se para a onda de impacto!",rune_beam:"O Guardião está mirando um raio rúnico! Use as colunas como cobertura!",ground_burst:"O chão está brilhando! Saia das marcas rúnicas!"};
+      this.showCombatMessage(messages[attackType]);
+      this.tweens.add({targets:boss.telegraph,alpha:.68,duration:360,yoyo:true,repeat:Math.max(1,Math.floor(windup/720))});
+      this.time.delayedCall(windup,()=>{
         if(!this.scene.isActive()||boss.defeated)return;
-        boss.telegraph.setVisible(false);
-        boss.attackPending=false;boss.nextAttackAt=this.time.now+(boss.phase===2?1650:2150);
+        boss.telegraph.setVisible(false);boss.attackPending=false;boss.nextAttackAt=this.time.now+(boss.phase===2?1350:1850);
         const backend=window.AetheriaBackend;
-        if(Phaser.Math.Distance.Between(this.player.x,this.player.y,boss.x,boss.y)<=(boss.phase===2?178:145)){
+        let hit=false,blocked=false,damage=phase2?23:16;
+        if(attackType==="rune_beam"){
+          const px=this.player.x-(boss.x),py=this.player.y-(boss.y),along=(px*dx+py*dy)/(len*len),cross=Math.abs(px*dy-py*dx)/len;
+          hit=along>=0&&along<=1.12&&cross<(phase2?62:48);
+          blocked=this.bossHasCover(boss.x,boss.y,targetX,targetY);
+          damage=phase2?27:19;
+        }else if(attackType==="ground_burst"){
+          const blastRadius=phase2?92:72;
+          hit=Phaser.Math.Distance.Between(this.player.x,this.player.y,targetX,targetY)<blastRadius;
+          blocked=this.bossHasCover(boss.x,boss.y,targetX,targetY);
+          damage=phase2?21:15;
+        }else{
+          hit=Phaser.Math.Distance.Between(this.player.x,this.player.y,boss.x,boss.y)<radius;
+          blocked=this.bossHasCover(boss.x,boss.y,this.player.x,this.player.y);
+        }
+        if(hit&&blocked){this.showCombatMessage("Uma coluna antiga bloqueou o ataque do Guardião!");return;}
+        if(hit){
           if(backend?.hasOnlineCharacter?.()){
-            Promise.resolve(backend.receiveRegionalBossStrike?.()).then(result=>{
-              if(result?.ok)this.showCombatMessage("O Guardião atingiu você! -"+result.damage+" HP.");
-            }).catch(()=>{});
-          }else this.damagePlayer(boss.phase===2?23:16);
-        }else this.showCombatMessage("Você escapou do impacto rúnico!");
+            Promise.resolve(backend.receiveRegionalBossStrike?.()).then(result=>{if(result?.ok)this.showCombatMessage("O Guardião atingiu você! -"+result.damage+" HP.");}).catch(()=>{});
+          }else this.damagePlayer(damage);
+        }else this.showCombatMessage("Você escapou do ataque rúnico!");
       });
     }
   }
-  spawnBossMinions(amount=1){if(!this.inBossCave||!this.monsters)return;for(let i=0;i<amount&&this.monsters.countActive(true)<4;i++){const angle=Math.random()*Math.PI*2,dist=90+Math.random()*65,x=Phaser.Math.Clamp(this.player.x+Math.cos(angle)*dist,36*TILE-205,36*TILE+205),y=Phaser.Math.Clamp(this.player.y+Math.sin(angle)*dist,34*TILE-170,34*TILE+170);const minion=this.monsters.create(x,y,"boss-minion-visual").setDisplaySize(36,38).setDepth(y+26).setTint(i%2?0x8ce3c8:0xb6e8cf);minion.body.setSize(19,18).setOffset(6,12);minion.hp=32;minion.maxHp=32;minion.speed=78;minion.attackDamage=4;minion.enemyType="boss-minion";minion.bossSummon=true;minion.spawnIndex=-1;minion.nextAttackAt=0;minion.name="Serviçal Rúnico";minion.nameLabel=this.add.text(x,y-24,minion.name,{fontFamily:"Arial",fontSize:"9px",color:"#d9fff0",stroke:"#152a29",strokeThickness:3}).setOrigin(.5).setDepth(y+50);minion.hpBar=this.add.graphics().setDepth(y+49);this.drawMonsterBar(minion);this.tweens.add({targets:minion,scaleX:1.14,scaleY:.88,duration:340,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});}this.showCombatMessage("O Guardião invocou Serviçais Rúnicos!");}
+  spawnBossMinions(amount=1){if(!this.inBossCave||!this.monsters)return;for(let i=0;i<amount&&this.monsters.countActive(true)<4;i++){const angle=Math.random()*Math.PI*2,dist=90+Math.random()*65,x=Phaser.Math.Clamp(this.player.x+Math.cos(angle)*dist,36*TILE-270,36*TILE+270),y=Phaser.Math.Clamp(this.player.y+Math.sin(angle)*dist,34*TILE-215,34*TILE+215);const minion=this.monsters.create(x,y,"boss-minion-visual").setDisplaySize(36,38).setDepth(y+26).setTint(i%2?0x8ce3c8:0xb6e8cf);minion.body.setSize(19,18).setOffset(6,12);minion.hp=32;minion.maxHp=32;minion.speed=78;minion.attackDamage=4;minion.enemyType="boss-minion";minion.bossSummon=true;minion.spawnIndex=-1;minion.nextAttackAt=0;minion.name="Serviçal Rúnico";minion.nameLabel=this.add.text(x,y-24,minion.name,{fontFamily:"Arial",fontSize:"9px",color:"#d9fff0",stroke:"#152a29",strokeThickness:3}).setOrigin(.5).setDepth(y+50);minion.hpBar=this.add.graphics().setDepth(y+49);this.drawMonsterBar(minion);this.tweens.add({targets:minion,scaleX:1.14,scaleY:.88,duration:340,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});}this.showCombatMessage("O Guardião invocou Serviçais Rúnicos!");}
   drawMonsterBar(monster){
     if(!monster.active || !monster.hpBar) return;
     const width=30;
