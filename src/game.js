@@ -305,6 +305,14 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       c.fillStyle="#203c43";c.fillRect(58,34,44,20);c.shadowColor="#ffb66b";c.shadowBlur=14;c.fillStyle="#ffcc83";c.fillRect(65,40,9,4);c.fillRect(86,40,9,4);c.shadowBlur=0;
       c.fillStyle="#67d8ca";c.beginPath();c.moveTo(80,61);c.lineTo(91,83);c.lineTo(80,103);c.lineTo(69,83);c.closePath();c.fill();
       c.fillStyle="#263c42";c.fillRect(48,126,24,35);c.fillRect(88,126,24,35);c.fillStyle="#aab9a8";c.fillRect(42,151,32,11);c.fillRect(86,151,32,11);
+      // Entalhes, rebites e placas sobrepostas dão leitura de armadura antiga.
+      c.strokeStyle="rgba(220,235,211,.72)";c.lineWidth=2;c.beginPath();c.moveTo(32,75);c.lineTo(43,88);c.lineTo(36,112);c.moveTo(128,75);c.lineTo(117,88);c.lineTo(124,112);c.stroke();
+      c.strokeStyle="#b2c6a8";c.lineWidth=2.5;c.beginPath();c.moveTo(57,78);c.lineTo(80,88);c.lineTo(103,78);c.moveTo(59,112);c.lineTo(80,125);c.lineTo(101,112);c.stroke();
+      c.fillStyle="#d5e6c5";[[34,79],[126,79],[43,132],[117,132],[80,114]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fill();});
+      c.fillStyle="#344f50";c.beginPath();c.moveTo(31,64);c.lineTo(18,79);c.lineTo(32,88);c.lineTo(43,72);c.closePath();c.fill();
+      c.beginPath();c.moveTo(129,64);c.lineTo(142,79);c.lineTo(128,88);c.lineTo(117,72);c.closePath();c.fill();
+      c.strokeStyle="#75e5d4";c.lineWidth=3;c.beginPath();c.moveTo(80,65);c.lineTo(80,98);c.moveTo(70,83);c.lineTo(80,91);c.lineTo(90,83);c.stroke();
+      c.shadowColor="#77e8d7";c.shadowBlur=18;c.fillStyle="rgba(117,232,215,.5)";c.beginPath();c.arc(80,82,5,0,Math.PI*2);c.fill();c.shadowBlur=0;
     });
     g.destroy();
   }
