@@ -45,7 +45,7 @@ class WorldScene extends Phaser.Scene {
     this.mapId=["bosque-antigo","ruinas-elyndor"].includes(data.mapId)?data.mapId:"aetheria-village";
     this.inBossCave=Boolean(data.inBossCave)&&this.mapId==="ruinas-elyndor";
     this.mapTransitioning=false;
-    this.createTextures(); this.createWeaponTextures(); this.drawWorld(); this.createPlayer(data.appearance); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
+    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createPlayer(data.appearance); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
     this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
     const zoomIn=document.getElementById("zoom-in"),zoomOut=document.getElementById("zoom-out");
@@ -127,6 +127,7 @@ class WorldScene extends Phaser.Scene {
     this.wasInArena = false;
     window.AetheriaWorld = {
       setWeapon: (weaponKey) => this.setEquippedWeapon(weaponKey),
+      setEquipment: (equipment) => this.setEquippedEquipment(equipment),
       setAppearance: (appearance) => { this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance; if(this.player?.active){const texture=this.getAvatarTexture(this.playerAppearance);this.playerVisualKey=texture;this.player.setTexture(texture,0).play(texture+"-idle");this.player.setDisplaySize(32,40);} },
       setZoom: (value) => this.setCameraZoom(value),
       setLocalPosition: (x, y) => {
@@ -646,6 +647,30 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       g.generateTexture(key,32,52);g.destroy();
     });
   }
+  createEquipmentTextures(){
+    const make=(key,paint)=>{if(this.textures.exists(key))return;const c=document.createElement("canvas");c.width=64;c.height=80;const ctx=c.getContext("2d");paint(ctx);this.textures.addCanvas(key,c);};
+    make("gear-body-traveler_tunic",c=>{c.fillStyle="#8a6847";c.beginPath();c.moveTo(17,28);c.lineTo(47,28);c.lineTo(53,57);c.lineTo(43,62);c.lineTo(21,62);c.lineTo(11,57);c.closePath();c.fill();c.strokeStyle="#d7b77a";c.lineWidth=2;c.stroke();c.fillStyle="#d9c28c";c.fillRect(29,31,6,27);});
+    make("gear-body-runic_mantle",c=>{c.fillStyle="#354b79";c.beginPath();c.moveTo(18,27);c.lineTo(46,27);c.lineTo(58,69);c.lineTo(43,63);c.lineTo(32,70);c.lineTo(21,63);c.lineTo(6,69);c.closePath();c.fill();c.strokeStyle="#a9a1f2";c.lineWidth=2;c.stroke();c.fillStyle="#d8c8ff";c.beginPath();c.arc(32,43,4,0,Math.PI*2);c.fill();});
+    make("gear-feet-trail_boots",c=>{c.fillStyle="#6f4930";c.fillRect(19,59,10,13);c.fillRect(36,59,10,13);c.fillStyle="#c69a61";c.fillRect(18,68,12,4);c.fillRect(35,68,12,4);});
+    make("gear-feet-stoneguard_boots",c=>{c.fillStyle="#66777b";c.fillRect(18,57,12,16);c.fillRect(34,57,12,16);c.fillStyle="#b8c9c4";c.fillRect(18,65,12,4);c.fillRect(34,65,12,4);c.strokeStyle="#d8e9df";c.strokeRect(18,57,12,16);c.strokeRect(34,57,12,16);});
+    make("gear-amulet-copper_charm",c=>{c.strokeStyle="#bd8a45";c.lineWidth=2;c.beginPath();c.moveTo(32,27);c.lineTo(32,42);c.stroke();c.fillStyle="#d89b50";c.beginPath();c.arc(32,45,5,0,Math.PI*2);c.fill();});
+    make("gear-amulet-elyndor_sigil",c=>{c.strokeStyle="#9ce9df";c.lineWidth=2;c.beginPath();c.moveTo(32,26);c.lineTo(32,39);c.stroke();c.fillStyle="#72d9d0";c.beginPath();c.moveTo(32,38);c.lineTo(39,45);c.lineTo(32,53);c.lineTo(25,45);c.closePath();c.fill();c.strokeStyle="#e0fff5";c.stroke();});
+  }
+  setEquippedEquipment(equipment){
+    const slots=equipment&&typeof equipment==="object"&&!Array.isArray(equipment)?equipment:{};
+    this.equippedItems={...slots};
+    const updateLayers=(sprite,layers,items,isRemote=false)=>{
+      if(!sprite?.active)return;
+      ["body","feet","amulet"].forEach(slot=>{
+        const key=items?.[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key":null;
+        if(!texture){layers[slot]?.destroy();delete layers[slot];return;}
+        if(!layers[slot])layers[slot]=this.add.image(sprite.x,sprite.y,texture).setOrigin(.5,.5);
+        layers[slot].setTexture(texture).setPosition(sprite.x,sprite.y).setDepth(sprite.y+(slot==="feet"?34:slot==="body"?32:39));
+      });
+    };
+    this.equipmentLayers=this.equipmentLayers||{};
+    updateLayers(this.player,this.equipmentLayers,this.equippedItems);
+  }
   setEquippedWeapon(weaponKey){
     this.weaponKey=WEAPON_STATS[weaponKey]?weaponKey:"wooden_sword";
     const texture=WEAPON_STATS[this.weaponKey].texture;
@@ -755,7 +780,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   }
   createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(36,46).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;
     this.weaponKey="wooden_sword";this.weaponCombo=0;this.playerAttackingUntil=0;
-    this.weaponHandOffset={x:8.5,y:7};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,.84).setScale(.54).setAngle(52).setDepth(this.player.y+38);}
+    this.weaponHandOffset={x:8.5,y:7};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,.84).setScale(.54).setAngle(52).setDepth(this.player.y+38);this.equipmentLayers={};this.equippedItems={};}
  
   createVillagers(){
     this.villagers=this.physics.add.group({allowGravity:false});
@@ -1538,12 +1563,16 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         fontFamily:"Arial",fontSize:"10px",color:"#d8efff",
         stroke:"#142b3b",strokeThickness:3
       }).setOrigin(.5).setDepth(y+50);
+      const remoteWeaponKey=WEAPON_STATS[data.weapon_key]?data.weapon_key:"";
+      const weaponSprite=this.add.image(x+8,y+7,remoteWeaponKey?WEAPON_STATS[remoteWeaponKey].texture:WEAPON_STATS.wooden_sword.texture).setOrigin(.5,.84).setScale(.43).setAngle(52).setVisible(Boolean(remoteWeaponKey)).setDepth(y+38);
       remote = {
-        sprite,label,targetX:x,targetY:y,lastVisualX:x,lastVisualY:y,
+        sprite,label,weaponSprite,equipmentLayers:{},targetX:x,targetY:y,lastVisualX:x,lastVisualY:y,
         characterId:data.character_id || null,
-        appearanceKey:texture,
+        appearanceKey:texture,weaponKey:remoteWeaponKey,
         lastUpdateAt:Number(data.sent_at)||0
       };
+      this.setRemoteEquipment(remote,data.equipment||{});
+
       this.remotePlayers.set(data.user_id,remote);
     } else {
       const incomingAt = Number(data.sent_at) || 0;
@@ -1551,6 +1580,16 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       if (incomingAt && remote.lastUpdateAt && incomingAt < remote.lastUpdateAt) return;
       remote.targetX = x;
       remote.targetY = y;
+      const receivedAt=Number(data.sent_at)||Date.now();
+      if(remote.lastPacketAt&&receivedAt>remote.lastPacketAt){
+        const elapsed=Math.max(16,receivedAt-remote.lastPacketAt);
+        remote.velocityX=Phaser.Math.Clamp((x-remote.packetX)/elapsed,-.45,.45)*1000;
+        remote.velocityY=Phaser.Math.Clamp((y-remote.packetY)/elapsed,-.45,.45)*1000;
+      }
+      remote.packetX=x;remote.packetY=y;remote.lastPacketAt=receivedAt;
+      const nextWeapon=WEAPON_STATS[data.weapon_key]?data.weapon_key:"";
+      if(nextWeapon!==remote.weaponKey){remote.weaponKey=nextWeapon;remote.weaponSprite.setVisible(Boolean(nextWeapon));if(nextWeapon)remote.weaponSprite.setTexture(WEAPON_STATS[nextWeapon].texture);}
+      this.setRemoteEquipment(remote,data.equipment||{});
       remote.characterId = data.character_id || remote.characterId;
       const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
       if(appearance){const texture=this.getAvatarTexture(appearance);if(remote.appearanceKey!==texture){remote.sprite.setTexture(texture).clearTint();remote.appearanceKey=texture;}}
@@ -1558,6 +1597,16 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       remote.label.setText(String(data.name || "Aventureiro"));
     }
     remote.label.setDepth(y+50);
+  }
+  setRemoteEquipment(remote,equipment){
+    if(!remote)return;
+    const slots=equipment&&typeof equipment==="object"?equipment:{};
+    ["body","feet","amulet"].forEach(slot=>{
+      const key=slots[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key":null;
+      if(!texture){remote.equipmentLayers[slot]?.destroy();delete remote.equipmentLayers[slot];return;}
+      if(!remote.equipmentLayers[slot])remote.equipmentLayers[slot]=this.add.image(remote.sprite.x,remote.sprite.y,texture).setOrigin(.5,.5);
+      remote.equipmentLayers[slot].setTexture(texture).setPosition(remote.sprite.x,remote.sprite.y).setDepth(remote.sprite.y+(slot==="feet"?34:slot==="body"?32:39));
+    });
   }
   syncRemotePlayers(players){
     const active = new Set();
@@ -1570,19 +1619,25 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       if(!active.has(id)){
         remote.sprite.destroy();
         remote.label.destroy();
+        remote.weaponSprite?.destroy();
+        Object.values(remote.equipmentLayers||{}).forEach(layer=>layer.destroy());
         this.remotePlayers.delete(id);
       }
     }
   }
   update(time, delta){
     this.updateVillagers(time);
-    // Suaviza a posição dos jogadores remotos sem alterar a movimentação local.
-    const blend = 1 - Math.exp(-Math.min(delta || 16.67, 50) / 125);
+    // Interpolação curta com pequena previsão de velocidade reduz a sensação de atraso no multiplayer.
+    const frameDelta=Math.min(delta||16.67,40);
+    const blend=1-Math.exp(-frameDelta/62);
     for (const remote of this.remotePlayers.values()) {
       const currentX = remote.sprite.x;
       const currentY = remote.sprite.y;
-      const nextX = Phaser.Math.Linear(currentX, remote.targetX, blend);
-      const nextY = Phaser.Math.Linear(currentY, remote.targetY, blend);
+      const lead=Math.min(48,Math.max(0,Date.now()-(remote.lastPacketAt||Date.now()))+28)/1000;
+      const predictedX=remote.targetX+(remote.velocityX||0)*lead;
+      const predictedY=remote.targetY+(remote.velocityY||0)*lead;
+      const nextX = Phaser.Math.Linear(currentX, predictedX, blend);
+      const nextY = Phaser.Math.Linear(currentY, predictedY, blend);
       remote.sprite.setPosition(nextX, nextY).setDepth(nextY + 30);
       const remoteMoving=Math.hypot(nextX-(remote.lastVisualX??nextX),nextY-(remote.lastVisualY??nextY))>0.18;
       const remoteKey=remote.appearanceKey||"player";
@@ -1591,6 +1646,8 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       if(Math.abs(remote.targetX-nextX)>0.15)remote.sprite.setFlipX(remote.targetX<nextX);
       remote.lastVisualX=nextX;remote.lastVisualY=nextY;
       remote.label.setPosition(nextX, nextY - 28).setDepth(nextY + 50);
+      if(remote.weaponSprite?.active){const dir=remote.sprite.flipX?-1:1;remote.weaponSprite.setPosition(nextX+dir*8.5,nextY+7+(remoteMoving?Math.sin(time/75)*1.1:0)).setAngle(52*dir).setDepth(nextY+38);}
+      Object.entries(remote.equipmentLayers||{}).forEach(([slot,layer])=>{if(layer?.active)layer.setPosition(nextX,nextY).setDepth(nextY+(slot==="feet"?34:slot==="body"?32:39));});
     }
     // Mantém barras e nomes alinhados ao movimento físico dos monstros em todos os frames.
     if(this.monsters) this.monsters.getChildren().forEach(monster=>{
@@ -1618,6 +1675,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         monster.setDisplaySize(monster.visualWidth*squash,monster.visualHeight/squash);
       }
     });
+    if(this.equipmentLayers&&this.player?.active)Object.entries(this.equipmentLayers).forEach(([slot,layer])=>{if(layer?.active)layer.setPosition(this.player.x,this.player.y).setDepth(this.player.y+(slot==="feet"?34:slot==="body"?32:39));});
     if(this.weaponSprite?.active&&this.player?.active){
        const dir=this.player.flipX?-1:1;
        const moving=Math.hypot(this.player.body?.velocity?.x||0,this.player.body?.velocity?.y||0)>1;
@@ -1685,7 +1743,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     if(this.player.anims.currentAnim?.key!==desiredAnimation)this.player.play(desiredAnimation,true);
     if(Math.abs(vx)>1)this.player.setFlipX(vx<0);
     if(time>=(this.nextPositionSyncAt||0)){
-      this.nextPositionSyncAt=time+100;
+      this.nextPositionSyncAt=time+50;
       window.AetheriaBackend?.sendPosition({x:this.player.x,y:this.player.y,map_id:this.mapId});
     }
     if(time>=this.playerAttackingUntil)this.player.setAngle(vx<0?-4:vx>0?4:0);
