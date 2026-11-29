@@ -620,6 +620,8 @@
     { key: "weapon", label: "Arma equipada" }
   ];
 
+  const INVENTORY_ICONS = {"medicinal_herb":"🌿","slime_essence":"🟢","traveler_tunic":"🧥","trail_boots":"🥾","copper_charm":"📿","rune_crystal":"💎","guardian_core":"🔮","runic_mantle":"🧙","stoneguard_boots":"🛡️","elyndor_sigil":"🔷","wooden_sword":"🗡️","iron_sword":"⚔️","greatsword":"🗡️","oak_staff":"🪄","twin_daggers":"🔪","battle_axe":"🪓","rune_staff":"✨"};
+
   function renderInventoryPanel(data) {
     const list = $("inventory-list");
     const equipmentList = $("equipment-list");
@@ -641,7 +643,8 @@
       if (!definition) return;
       const card = document.createElement("article");
       card.className = "inventory-item";
-      const details = document.createElement("div");
+      const icon = document.createElement("span");icon.className="inventory-item-icon";icon.setAttribute("aria-hidden","true");icon.textContent=INVENTORY_ICONS[entry.item_key]||"📦";
+      const details = document.createElement("div");details.className="inventory-item-details";
       const name = document.createElement("strong");
       name.textContent = definition.name + " ×" + entry.quantity;
       const type = document.createElement("small");
@@ -649,7 +652,7 @@
       const description = document.createElement("p");
       description.textContent = definition.description;
       details.append(name, type, description);
-      card.append(details);
+      card.append(icon, details);
       if (definition.action) {
         const action = document.createElement("button");
         action.type = "button";
@@ -665,12 +668,13 @@
     EQUIPMENT_SLOTS.forEach((slot) => {
       const row = document.createElement("div");
       row.className = "equipment-slot";
+      const icon = document.createElement("span");icon.className="equipment-slot-icon";icon.textContent=INVENTORY_ICONS[item||""]||(slot.key==="weapon"?"⚔️":"✦");icon.setAttribute("aria-hidden","true");
       const label = document.createElement("strong");
       label.textContent = slot.label;
       const item = equipped.get(slot.key);
       const value = document.createElement("span");
       value.textContent = item ? (INVENTORY_ITEMS[item]?.name || item) : "Vazio";
-      row.append(label, value);
+      row.append(icon, label, value);
       if (item && slot.key !== "weapon") {
         const remove = document.createElement("button");
         remove.type = "button";
