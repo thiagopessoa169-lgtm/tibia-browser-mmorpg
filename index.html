@@ -126,6 +126,24 @@
 </section>
 <footer>Uma aventura cooperativa criada para a apresentação do curso de Desenvolvimento de Sistemas.</footer>
 </main>
+<script>
+window.addEventListener("error",function(event){
+  const screen=document.getElementById("game-loading");
+  if(!screen)return;
+  const status=screen.querySelector("p");
+  const detail=screen.querySelector("small");
+  if(status)status.textContent="Não foi possível iniciar o mundo.";
+  if(detail)detail.textContent="Atualize a página. Se o problema continuar, avise o organizador.";
+});
+window.addEventListener("unhandledrejection",function(){
+  const screen=document.getElementById("game-loading");
+  if(!screen)return;
+  const status=screen.querySelector("p");
+  const detail=screen.querySelector("small");
+  if(status)status.textContent="Conexão instável ao preparar o mundo.";
+  if(detail)detail.textContent="Verifique a conexão e atualize a página.";
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script src="./src/supabase-config.js"></script>
 <script src="./src/avatar.js"></script>
