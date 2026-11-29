@@ -650,7 +650,7 @@
       const value = document.createElement("span");
       value.textContent = item ? (INVENTORY_ITEMS[item]?.name || item) : "Vazio";
       row.append(label, value);
-      if (item) {
+      if (item && slot.key !== "weapon") {
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "inventory-action secondary";
