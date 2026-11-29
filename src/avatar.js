@@ -5,7 +5,7 @@
   const ids={skin:"avatar-skin",hair:"avatar-hair",hairStyle:"avatar-hair-style",outfit:"avatar-outfit",pants:"avatar-pants",shoes:"avatar-shoes",eyes:"avatar-eyes",accessory:"avatar-accessory"};
   const validColor=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(String(value||""))?value:fallback;
   function sanitize(value={}){const result={};for(const key of ["skin","hair","outfit","pants","shoes","eyes"])result[key]=validColor(value[key],defaults[key]);result.hairStyle=allowed.hairStyle.includes(value.hairStyle)?value.hairStyle:defaults.hairStyle;result.accessory=allowed.accessory.includes(value.accessory)?value.accessory:defaults.accessory;return result;}
-  function draw(canvas,value,frame=0){
+  function draw(canvas,value,frame=0,equipment={}){
     if(!canvas)return;const a=sanitize(value),ctx=canvas.getContext("2d");if(!ctx)return;
     const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.save();ctx.scale(w/64,h/80);
     const idle=frame<4,phase=idle?0:((frame-4)/8)*Math.PI*2;
@@ -82,6 +82,22 @@
     if(a.accessory==="headband"){ctx.fillStyle="#e6bd58";ctx.fillRect(19,11,26,3);ctx.fillStyle="#fff0b2";ctx.fillRect(30,11,4,3);}
     if(a.accessory==="crown"){ctx.fillStyle="#f0c34f";ctx.beginPath();ctx.moveTo(21,10);ctx.lineTo(23,2);ctx.lineTo(29,8);ctx.lineTo(32,0);ctx.lineTo(36,8);ctx.lineTo(42,2);ctx.lineTo(44,11);ctx.closePath();ctx.fill();ctx.fillStyle="#e98791";ctx.fillRect(30,5,4,3);}
     if(a.accessory==="glasses"){ctx.strokeStyle="#344d69";ctx.lineWidth=1.6;ctx.strokeRect(22,16,9,7);ctx.strokeRect(33,16,9,7);ctx.beginPath();ctx.moveTo(31,19);ctx.lineTo(33,19);ctx.stroke();}
+    const gear=equipment&&typeof equipment==="object"?equipment:{};
+    if(gear.body==="traveler_tunic"){
+      ctx.fillStyle="#76513a";ctx.beginPath();ctx.moveTo(17,31);ctx.lineTo(47,31);ctx.lineTo(49,54);ctx.quadraticCurveTo(32,61,15,54);ctx.closePath();ctx.fill();ctx.strokeStyle="#d9b879";ctx.lineWidth=1.7;ctx.stroke();
+      ctx.fillStyle="#c9a66d";ctx.fillRect(30,34,4,19);ctx.fillStyle="#e4d2a3";ctx.fillRect(19,36,4,3);ctx.fillRect(41,36,4,3);
+    }else if(gear.body==="runic_mantle"){
+      ctx.fillStyle="#35456f";ctx.beginPath();ctx.moveTo(17,30);ctx.lineTo(47,30);ctx.lineTo(53,64);ctx.lineTo(42,59);ctx.lineTo(32,66);ctx.lineTo(22,59);ctx.lineTo(11,64);ctx.closePath();ctx.fill();ctx.strokeStyle="#a9a1f2";ctx.lineWidth=1.8;ctx.stroke();
+      ctx.strokeStyle="#d9d2ff";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(32,35);ctx.lineTo(32,57);ctx.moveTo(22,43);ctx.lineTo(32,49);ctx.lineTo(42,43);ctx.stroke();ctx.fillStyle="#d9d2ff";ctx.beginPath();ctx.arc(32,43,2.5,0,Math.PI*2);ctx.fill();
+    }
+    if(gear.feet==="trail_boots"||gear.feet==="stoneguard_boots"){
+      const stone=gear.feet==="stoneguard_boots";ctx.fillStyle=stone?"#687d80":"#69452f";ctx.beginPath();ctx.roundRect(20,62,11,10,3);ctx.roundRect(34,62,11,10,3);ctx.fill();
+      ctx.fillStyle=stone?"#c1d4cb":"#c69a61";ctx.fillRect(20,68,11,3);ctx.fillRect(34,68,11,3);if(stone){ctx.strokeStyle="#e0eee4";ctx.lineWidth=1;ctx.strokeRect(20,62,11,10);ctx.strokeRect(34,62,11,10);}
+    }
+    if(gear.amulet==="copper_charm"||gear.amulet==="elyndor_sigil"){
+      const rune=gear.amulet==="elyndor_sigil";ctx.strokeStyle=rune?"#a5fff0":"#d6a15a";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(32,31);ctx.lineTo(32,40);ctx.stroke();
+      ctx.fillStyle=rune?"#65d7d0":"#c8873f";ctx.beginPath();if(rune){ctx.moveTo(32,39);ctx.lineTo(37,44);ctx.lineTo(32,50);ctx.lineTo(27,44);}else{ctx.arc(32,44,4,0,Math.PI*2);}ctx.closePath();ctx.fill();ctx.strokeStyle=rune?"#e4fff8":"#f0c77f";ctx.lineWidth=1;ctx.stroke();
+    }
     ctx.restore();ctx.restore();ctx.restore();
   }
   function getAppearance(){const value={...defaults};Object.entries(ids).forEach(([key,id])=>{const element=document.getElementById(id);if(element)value[key]=element.value;});return sanitize(value);}
