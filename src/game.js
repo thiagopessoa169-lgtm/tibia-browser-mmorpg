@@ -50,7 +50,7 @@ class WorldScene extends Phaser.Scene {
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
     this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
     const audioToggle=document.getElementById("ambient-audio-toggle");
-    if(audioToggle)audioToggle.onclick=()=>this.toggleAmbientAudio();
+    if(audioToggle){audioToggle.textContent="♫ Som desligado";audioToggle.setAttribute("aria-pressed","false");audioToggle.onclick=()=>this.toggleAmbientAudio();}
     this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{if(this.ambientMusicEvent){this.ambientMusicEvent.remove(false);this.ambientMusicEvent=null;}if(this.audioContext){this.audioMaster?.gain?.setTargetAtTime(.0001,this.audioContext.currentTime,.08);this.audioContext.close?.().catch?.(()=>{});this.audioContext=null;}});
     const zoomIn=document.getElementById("zoom-in"),zoomOut=document.getElementById("zoom-out");
     if(zoomIn)zoomIn.onclick=()=>this.adjustCameraZoom(.12);
