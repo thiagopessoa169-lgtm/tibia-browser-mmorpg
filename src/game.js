@@ -664,7 +664,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       ["body","feet","amulet"].forEach(slot=>{
         const key=items?.[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key":null;
         if(!texture){layers[slot]?.destroy();delete layers[slot];return;}
-        if(!layers[slot])layers[slot]=this.add.image(sprite.x,sprite.y,texture).setOrigin(.5,.5);
+        if(!layers[slot])layers[slot]=this.add.image(sprite.x,sprite.y,texture).setOrigin(.5,.5).setDisplaySize(36,46);
         layers[slot].setTexture(texture).setPosition(sprite.x,sprite.y).setDepth(sprite.y+(slot==="feet"?34:slot==="body"?32:39));
       });
     };
@@ -1558,7 +1558,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     if(!remote){
       const appearance=window.AetheriaAvatar?.sanitize?.(data.appearance);
       const texture=this.getAvatarTexture(appearance||window.AetheriaAvatar?.defaults);
-      const sprite = this.add.sprite(x,y,texture,0).setDisplaySize(32,40).setDepth(y+30);sprite.play(texture+"-idle");
+      const sprite = this.add.sprite(x,y,texture,0).setDisplaySize(36,46).setDepth(y+30);sprite.play(texture+"-idle");
       const label = this.add.text(x,y-28,String(data.name || "Aventureiro"),{
         fontFamily:"Arial",fontSize:"10px",color:"#d8efff",
         stroke:"#142b3b",strokeThickness:3
@@ -1604,7 +1604,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     ["body","feet","amulet"].forEach(slot=>{
       const key=slots[slot],texture=key&&this.textures.exists("gear-"+slot+"-"+key)?"gear-"+slot+"-"+key":null;
       if(!texture){remote.equipmentLayers[slot]?.destroy();delete remote.equipmentLayers[slot];return;}
-      if(!remote.equipmentLayers[slot])remote.equipmentLayers[slot]=this.add.image(remote.sprite.x,remote.sprite.y,texture).setOrigin(.5,.5);
+      if(!remote.equipmentLayers[slot])remote.equipmentLayers[slot]=this.add.image(remote.sprite.x,remote.sprite.y,texture).setOrigin(.5,.5).setDisplaySize(36,46);
       remote.equipmentLayers[slot].setTexture(texture).setPosition(remote.sprite.x,remote.sprite.y).setDepth(remote.sprite.y+(slot==="feet"?34:slot==="body"?32:39));
     });
   }
