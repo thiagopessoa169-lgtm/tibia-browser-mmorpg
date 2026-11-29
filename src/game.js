@@ -125,6 +125,8 @@ class WorldScene extends Phaser.Scene {
     if(this.weaponShopButton)this.weaponShopButton.addEventListener("click",()=>window.AetheriaBackend?.openWeaponShop?.());
     const dialogueClose=document.getElementById("npc-dialogue-close");
     if(dialogueClose)dialogueClose.addEventListener("click",()=>this.closeNpcDialog());
+    this.weaponShopButton=document.getElementById("npc-weapon-shop");
+    if(this.weaponShopButton)this.weaponShopButton.addEventListener("click",()=>window.AetheriaBackend?.openWeaponShop?.());
     if(this.dialoguePanel)this.dialoguePanel.hidden=true;
     this.wasInArena = false;
     window.AetheriaWorld = {
@@ -147,6 +149,12 @@ class WorldScene extends Phaser.Scene {
       syncRemotePlayers: (players) => this.syncRemotePlayers(players),
       applyServerHp: (hp) => this.applyServerHp(hp),
       loadQuestData: (data) => this.loadQuestData(data),
+      setWeaponShopOpen: (open) => {
+        this.weaponShopOpen=Boolean(open);
+        this.inventoryOpen=this.weaponShopOpen;
+        if(this.inventoryPanel)this.inventoryPanel.hidden=true;
+        if(this.inventoryOpen)this.player.setVelocity(0,0);
+      },
       setInventoryOpen: (open) => {
         this.inventoryOpen=Boolean(open);
         if(this.inventoryPanel)this.inventoryPanel.hidden=!this.inventoryOpen;
@@ -1419,7 +1427,7 @@ class WorldScene extends Phaser.Scene {
       this.touchAttackRequested=false;this.touchInteractRequested=false;
       this.player.setVelocity(0,0);
       if(Phaser.Input.Keyboard.JustDown(this.keys.ESC) || Phaser.Input.Keyboard.JustDown(this.keys.I)){
-        window.AetheriaBackend?.closeInventory?.();
+        if(this.weaponShopOpen)window.AetheriaBackend?.closeWeaponShop?.();else window.AetheriaBackend?.closeInventory?.();
       }
       return;
     }
