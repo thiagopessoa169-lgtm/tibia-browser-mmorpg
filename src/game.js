@@ -1,6 +1,15 @@
 (() => {
 "use strict";
 const TILE=32, MAP_W=72, MAP_H=48, WORLD_W=MAP_W*TILE, WORLD_H=MAP_H*TILE;
+const WEAPON_STATS={
+ wooden_sword:{damage:22,range:66,cooldown:620,color:0xd7d5bd,texture:"weapon-wooden"},
+ iron_sword:{damage:42,range:74,cooldown:560,color:0xe2edf2,texture:"weapon-iron"},
+ greatsword:{damage:76,range:98,cooldown:980,color:0xe9b96b,texture:"weapon-greatsword"},
+ oak_staff:{damage:34,range:132,cooldown:720,color:0x83d8ee,texture:"weapon-oak-staff",magic:true},
+ twin_daggers:{damage:28,range:58,cooldown:330,color:0xc9e3e9,texture:"weapon-daggers"},
+ battle_axe:{damage:62,range:84,cooldown:850,color:0xd89a6b,texture:"weapon-axe"},
+ rune_staff:{damage:88,range:145,cooldown:820,color:0x9c8cff,texture:"weapon-rune-staff",magic:true}
+};
 class WorldScene extends Phaser.Scene {
   constructor(){super("WorldScene")}
   getAvatarTexture(appearance){
@@ -35,7 +44,7 @@ class WorldScene extends Phaser.Scene {
   create(data={}){
     this.mapId=["bosque-antigo","ruinas-elyndor"].includes(data.mapId)?data.mapId:"aetheria-village";
     this.mapTransitioning=false;
-    this.createTextures(); this.drawWorld(); this.createPlayer(data.appearance); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.createVillagers(); this.createHerbNodes(); this.createRuneNodes(); this.createMonsters(); this.createPortals();
+    this.createTextures(); this.createWeaponTextures(); this.drawWorld(); this.createPlayer(data.appearance); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.createVillagers(); this.createHerbNodes(); this.createRuneNodes(); this.createMonsters(); this.createPortals();
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
     this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
     const zoomIn=document.getElementById("zoom-in"),zoomOut=document.getElementById("zoom-out");
@@ -110,11 +119,14 @@ class WorldScene extends Phaser.Scene {
     this.inventoryPanel=document.getElementById("inventory-panel");
     this.currentNpcQuestKey=null;
     if(this.questAcceptButton)this.questAcceptButton.addEventListener("click",()=>this.acceptCurrentQuest());
+    this.weaponShopButton=document.getElementById("npc-weapon-shop");
+    if(this.weaponShopButton)this.weaponShopButton.addEventListener("click",()=>window.AetheriaBackend?.openWeaponShop?.());
     const dialogueClose=document.getElementById("npc-dialogue-close");
     if(dialogueClose)dialogueClose.addEventListener("click",()=>this.closeNpcDialog());
     if(this.dialoguePanel)this.dialoguePanel.hidden=true;
     this.wasInArena = false;
     window.AetheriaWorld = {
+      setWeapon: (weaponKey) => this.setEquippedWeapon(weaponKey),
       setAppearance: (appearance) => { this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance; if(this.player?.active){const texture=this.getAvatarTexture(this.playerAppearance);this.playerVisualKey=texture;this.player.setTexture(texture,0).play(texture+"-idle");this.player.setDisplaySize(32,40);} },
       setZoom: (value) => this.setCameraZoom(value),
       setLocalPosition: (x, y) => {
@@ -489,6 +501,84 @@ class WorldScene extends Phaser.Scene {
     else if(this.mapId==="bosque-antigo"){const clearing=this.add.graphics().setDepth(4);clearing.fillStyle(0x293d2d,.42).fillEllipse(36*TILE+16,24*TILE+16,420,300);this.add.text(36*TILE+16,14*TILE,"BOSQUE ANTIGO",{fontFamily:"Georgia,serif",fontSize:"18px",color:"#e0e8c3",stroke:"#263523",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
     else{const plaza=this.add.graphics().setDepth(4);plaza.fillStyle(0x3c4a4b,.5).fillCircle(36*TILE+16,24*TILE+16,190);plaza.lineStyle(5,0x9b9a82,.8).strokeCircle(36*TILE+16,24*TILE+16,155);this.add.text(36*TILE+16,18*TILE,"SANTUÁRIO ESQUECIDO",{fontFamily:"Georgia,serif",fontSize:"18px",color:"#d7d3b8",stroke:"#303b3b",strokeThickness:5,letterSpacing:2}).setOrigin(.5).setDepth(8);}
   }
+  createWeaponTextures(){
+    const specs=[
+      ["weapon-wooden",0x9a7046,"wood"],["weapon-iron",0xb8c6d0,"sword"],
+      ["weapon-greatsword",0xe5c47c,"great"],["weapon-oak-staff",0x7e583c,"staff"],
+      ["weapon-daggers",0xd8e4e9,"daggers"],["weapon-axe",0xb77a55,"axe"],
+      ["weapon-rune-staff",0x9d8bff,"rune"]
+    ];
+    specs.forEach(([key,color,kind])=>{
+      const g=this.make.graphics({x:0,y:0,add:false});
+      g.lineStyle(4,0x392b2c,1);g.lineBetween(16,44,16,12);
+      if(kind==="staff"||kind==="rune"){
+        g.lineStyle(5,color,1);g.lineBetween(16,45,16,10);
+        g.fillStyle(color,1);g.fillCircle(16,8,kind==="rune"?8:6);
+        if(kind==="rune"){g.lineStyle(2,0xe7e3ff,1);g.strokeCircle(16,8,11);}
+      }else if(kind==="axe"){
+        g.lineStyle(5,0x70452f,1);g.lineBetween(16,46,16,10);
+        g.fillStyle(color,1);g.fillTriangle(16,10,31,15,24,29);g.fillTriangle(16,10,5,16,9,28);
+      }else if(kind==="daggers"){
+        g.lineStyle(3,color,1);g.lineBetween(9,43,9,12);g.lineBetween(23,43,23,12);
+        g.fillStyle(0x75503b,1);g.fillRect(5,34,8,9);g.fillRect(19,34,8,9);
+      }else{
+        g.lineStyle(kind==="great"?7:5,color,1);g.lineBetween(16,44,16,8);
+        g.fillStyle(color,1);
+        if(kind==="great"){g.fillTriangle(16,0,5,15,27,15);g.fillTriangle(16,15,8,25,24,25);}
+        else{g.fillTriangle(16,0,8,14,24,14);}
+        g.lineStyle(3,0x654b38,1);g.lineBetween(8,32,24,32);
+      }
+      g.generateTexture(key,32,52);g.destroy();
+    });
+  }
+  setEquippedWeapon(weaponKey){
+    this.weaponKey=WEAPON_STATS[weaponKey]?weaponKey:"wooden_sword";
+    const texture=WEAPON_STATS[this.weaponKey].texture;
+    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true);
+  }
+  playPlayerAttack(time,target){
+    const weapon=WEAPON_STATS[this.weaponKey]||WEAPON_STATS.wooden_sword;
+    this.playerAttackingUntil=time+Math.min(weapon.cooldown,520);
+    this.weaponCombo=(this.weaponCombo||0)+1;
+    const powerStrike=this.weaponCombo%3===0;
+    const dir=this.player.flipX?-1:1;
+    this.tweens.killTweensOf(this.player);
+    this.tweens.add({targets:this.player,scaleX:dir*.9,scaleY:1.08,angle:dir*7,duration:95,yoyo:true,ease:"Quad.easeOut"});
+    if(this.weaponSprite?.active){
+      this.weaponSprite.setVisible(true).setPosition(this.player.x+dir*13,this.player.y+5).setFlipX(dir<0).setAngle(dir*58).setScale(weapon.magic?.62:.78);
+      this.tweens.killTweensOf(this.weaponSprite);
+      this.tweens.add({targets:this.weaponSprite,angle:-dir*72,scale:weapon.magic?.82:.92,duration:Math.min(weapon.cooldown*.42,260),yoyo:true,ease:"Cubic.easeOut",onComplete:()=>this.weaponSprite?.setAngle(0)});
+    }
+    if(weapon.magic){
+      const orb=this.add.circle(this.player.x+dir*15,this.player.y-7,6,powerStrike?0xf1d5ff:weapon.color,.95).setStrokeStyle(2,0xffffff,.9).setDepth(this.player.y+55);
+      this.tweens.add({targets:orb,x:target?.x??this.player.x+dir*weapon.range,y:target?.y??this.player.y-12,scale:powerStrike?2.8:1.8,alpha:0,duration:260,onComplete:()=>orb.destroy()});
+    }else{
+      const arc=this.add.arc(this.player.x+dir*18,this.player.y-1,weapon.range*.48,210,330,false,weapon.color,.32).setStrokeStyle(powerStrike?7:4,weapon.color,.95).setDepth(this.player.y+58);
+      arc.setScale(.45,.65);
+      this.tweens.add({targets:arc,scaleX:1.35,scaleY:1.2,alpha:0,duration:230,onComplete:()=>arc.destroy()});
+    }
+    if(powerStrike&&target){
+      const burst=this.add.circle(target.x,target.y,14,weapon.color,.22).setStrokeStyle(3,weapon.color,.9).setDepth(target.y+65);
+      this.tweens.add({targets:burst,scale:2.8,alpha:0,duration:300,onComplete:()=>burst.destroy()});
+    }
+    return {damage:Math.round(weapon.damage*(powerStrike?1.35:1)),range:weapon.range,cooldown:weapon.cooldown,powerStrike};
+  }
+  animateMonsterAttack(monster){
+    if(!monster?.active||monster.attackAnimating)return;
+    monster.attackAnimating=true;
+    const baseAngle=monster.angle||0;
+    this.tweens.add({targets:monster,angle:baseAngle+(this.player.x<monster.x?-16:16),scaleX:1.18,scaleY:.88,duration:130,yoyo:true,ease:"Quad.easeOut",onComplete:()=>{if(monster.active){monster.setAngle(baseAngle);monster.setScale(1);monster.attackAnimating=false;}}});
+    const slash=this.add.line(monster.x,monster.y-5,monster.x,monster.y-5,this.player.x,this.player.y,0xff9876,.9).setLineWidth(3).setDepth(monster.y+60);
+    this.tweens.add({targets:slash,alpha:0,duration:190,onComplete:()=>slash.destroy()});
+  }
+  animateBossAttack(boss,phase){
+    if(!boss?.sprite?.active)return;
+    const sprite=boss.sprite;
+    this.tweens.killTweensOf(sprite);
+    this.tweens.add({targets:sprite,scaleX:1.13,scaleY:.92,angle:phase===2?-7:-4,duration:360,yoyo:true,hold:180,ease:"Cubic.easeInOut"});
+    const shock=this.add.circle(boss.x,boss.y,phase===2?34:22,phase===2?0x9c79ff:0xffbd75,.2).setStrokeStyle(4,phase===2?0xb9a2ff:0xffd89b,.95).setDepth(boss.y+12);
+    this.tweens.add({targets:shock,scale:phase===2?4:3,alpha:0,duration:760,onComplete:()=>shock.destroy()});
+  }
   setupTouchControls(){
     this.touchAxisX=0;this.touchAxisY=0;this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;
     const pad=document.getElementById("virtual-joystick"),knob=document.getElementById("joystick-knob");
@@ -523,7 +613,7 @@ class WorldScene extends Phaser.Scene {
       {x:39,y:22,name:"Eldrin",role:"Guardião do Bosque",dialogue:"Poucos viajantes encontram o caminho até aqui.\n\nO Bosque Antigo guarda trilhas esquecidas e criaturas mais resistentes. Explore com cuidado e volte à vila pelo portal ao oeste.",look:{skin:"#9a684f",hair:"#d1c18d",hairStyle:"long",outfit:"#55734a",pants:"#4b5540",shoes:"#493b2d",eyes:"#668c75",accessory:"headband"}}
     ]:[
       {x:33,y:22,name:"Mira",role:"Guia de Aetheria",questKey:"slime_hunt",dialogue:"Bem-vindo à Vila de Aetheria!\n\nOs Lodos da Floresta estão se aproximando das estradas. Você pode ajudar a vila derrotando três deles?\n\nAceite a missão para registrar seu progresso e receber uma recompensa.",look:{skin:"#f0c5a2",hair:"#6b3d5a",hairStyle:"curly",outfit:"#547fc2",pants:"#354b70",shoes:"#59445a",eyes:"#557caa",accessory:"headband"}},
-      {x:40,y:26,name:"Ferreiro",role:"Mestre das ferramentas",questKey:"herb_gathering",dialogue:"Saudações, aventureiro! Estou precisando de ervas silvestres para preparar suprimentos.\n\nEncontre e recolha três ervas espalhadas pela vila. Elas ficam marcadas no chão.\n\nAceite a tarefa para começar.",look:{skin:"#bd8568",hair:"#4b3028",hairStyle:"short",outfit:"#b56b4d",pants:"#4c4652",shoes:"#44352d",eyes:"#604c3d",accessory:"glasses"}},
+      {x:40,y:26,name:"Ferreiro",role:"Mestre das ferramentas",questKey:"herb_gathering",shop:true,dialogue:"Saudações, aventureiro! Estou precisando de ervas silvestres para preparar suprimentos.\n\nEncontre e recolha três ervas espalhadas pela vila. Elas ficam marcadas no chão.\n\nAceite a tarefa para começar.",look:{skin:"#bd8568",hair:"#4b3028",hairStyle:"short",outfit:"#b56b4d",pants:"#4c4652",shoes:"#44352d",eyes:"#604c3d",accessory:"glasses"}},
       {x:31,y:27,name:"Guarda",role:"Sentinela da vila",dialogue:"Atenção, aventureiro! A vila é uma zona segura.\n\nOs duelos entre jogadores são permitidos somente dentro da Arena de Aetheria, ao sul. Fique atento aos seus arredores e mantenha sua vida em dia.",look:{skin:"#d9a47e",hair:"#342b2a",hairStyle:"short",outfit:"#54735f",pants:"#34443e",shoes:"#3b342e",eyes:"#405d53",accessory:"crown"}}
     ];
     characters.forEach((data,index)=>{
@@ -777,6 +867,7 @@ class WorldScene extends Phaser.Scene {
     }
     if(this.dialogueTitle)this.dialogueTitle.textContent=data.name+" · "+data.role;
     if(this.dialogueText)this.dialogueText.textContent=data.dialogue;
+    if(this.weaponShopButton)this.weaponShopButton.hidden=!data.shop;
     if(this.dialoguePanel)this.dialoguePanel.hidden=false;
     this.player.setVelocity(0,0);
     this.villagers.getChildren().forEach((villager)=>{
@@ -787,6 +878,7 @@ class WorldScene extends Phaser.Scene {
     this.dialogueOpen=false;
     this.currentNpcQuestKey=null;
     if(this.questAcceptButton)this.questAcceptButton.hidden=true;
+    if(this.weaponShopButton)this.weaponShopButton.hidden=true;
     if(this.dialoguePanel)this.dialoguePanel.hidden=true;
   }
   interactWithNpc(){
@@ -894,7 +986,7 @@ class WorldScene extends Phaser.Scene {
     const boss=this.regionalBoss;
     if(!boss||boss.defeated||this.playerRespawning||time<this.attackCooldownAt)return false;
     if(Phaser.Math.Distance.Between(this.player.x,this.player.y,boss.x,boss.y)>105)return false;
-    this.attackCooldownAt=time+550;
+    const attack=this.playPlayerAttack(time,boss.sprite);this.attackCooldownAt=time+attack.cooldown;
     const backend=window.AetheriaBackend;
     if(!backend?.hasOnlineCharacter?.()){this.showCombatMessage("Entre no jogo para enfrentar o Guardião.");return true;}
     this.showCombatMessage("Golpeando o Guardião...");
@@ -913,6 +1005,7 @@ class WorldScene extends Phaser.Scene {
     if(!boss.attackPending&&time>=boss.nextAttackAt&&distance<155){
       boss.attackPending=true;
       const phase=boss.phase;
+      this.animateBossAttack(boss,phase);
       boss.telegraph.setRadius(phase===2?150:125).setVisible(true).setAlpha(.22);
       boss.telegraph.setStrokeStyle(4,phase===2?0xff7258:0xffc078,.95);
       this.showCombatMessage(phase===2?"O Guardião prepara uma onda rúnica! Afaste-se!":"O Guardião prepara um impacto! Afaste-se!");
@@ -1024,8 +1117,8 @@ class WorldScene extends Phaser.Scene {
     if((!Phaser.Input.Keyboard.JustDown(this.keys.SPACE)&&!touchAttack) || time<this.attackCooldownAt || this.playerRespawning) return;
     if(this.attackNearbyPlayer(time)) return;
     if(this.attackRegionalBoss(time))return;
-    this.attackCooldownAt=time+550;
-    let target=null,nearest=62;
+    const weapon=WEAPON_STATS[this.weaponKey]||WEAPON_STATS.wooden_sword;this.attackCooldownAt=time+weapon.cooldown;
+    let target=null,nearest=weapon.range;
     this.monsters.getChildren().forEach(monster=>{
       if(!monster.active || monster.hp<=0) return;
       const distance=Phaser.Math.Distance.Between(this.player.x,this.player.y,monster.x,monster.y);
@@ -1034,8 +1127,8 @@ class WorldScene extends Phaser.Scene {
     const pulse=this.add.circle(this.player.x,this.player.y,15,0x9bd7a5,.18)
       .setStrokeStyle(2,0xcce9a8,.9).setDepth(this.player.y+60);
     this.tweens.add({targets:pulse,scale:2.1,alpha:0,duration:220,onComplete:()=>pulse.destroy()});
-    if(!target){this.showCombatMessage("Nenhum monstro ao alcance.");return;}
-    target.hp=Math.max(0,target.hp-35);
+    if(!target){this.playPlayerAttack(time);this.showCombatMessage("Nenhum monstro ao alcance.");return;}
+    const hit=this.playPlayerAttack(time,target);target.hp=Math.max(0,target.hp-hit.damage);
     target.setTint(0xffe2a1);
     this.time.delayedCall(110,()=>{if(target.active)target.clearTint();});
     this.drawMonsterBar(target);
@@ -1303,6 +1396,11 @@ class WorldScene extends Phaser.Scene {
         monster.setDisplaySize(monster.visualWidth*squash,monster.visualHeight/squash);
       }
     });
+    if(this.weaponSprite?.active&&this.player?.active){
+      const dir=this.player.flipX?-1:1;
+      this.weaponSprite.setPosition(this.player.x+dir*13,this.player.y+5).setDepth(this.player.y+34);
+      this.weaponSprite.setFlipX(dir<0);
+    }
     if(this.regionalBoss&&!this.regionalBoss.defeated){
       const boss=this.regionalBoss;
       boss.sprite.setDepth(boss.sprite.y+35);
@@ -1363,7 +1461,7 @@ class WorldScene extends Phaser.Scene {
       this.nextPositionSyncAt=time+100;
       window.AetheriaBackend?.sendPosition({x:this.player.x,y:this.player.y,map_id:this.mapId});
     }
-    this.player.setAngle(vx<0?-4:vx>0?4:0);
+    if(time>=this.playerAttackingUntil)this.player.setAngle(vx<0?-4:vx>0?4:0);
   }
 }
 new Phaser.Game({type:Phaser.AUTO,parent:"game",width:960,height:540,backgroundColor:"#527b58",pixelArt:true,antialias:false,roundPixels:true,physics:{default:"arcade",arcade:{debug:false}},scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},render:{powerPreference:"high-performance",pixelArt:true},scene:[WorldScene]});
