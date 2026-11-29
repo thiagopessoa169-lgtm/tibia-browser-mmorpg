@@ -216,6 +216,7 @@
     $("player-level").textContent = "Nível " + currentLevel + " · Aventureiro";
     await connectWorld();
     await loadQuests();
+    await loadInventory();
   }
 
   async function connectWorld() {
@@ -250,7 +251,9 @@
             x: state.character.x,
             y: state.character.y,
             map_id: state.character.map_id,
-            appearance: state.character.appearance
+            appearance: state.character.appearance,
+            equipment: equipmentSnapshot(),
+            weapon_key: equipmentSnapshot().weapon || "wooden_sword"
           });
           syncPresence(channel);
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
@@ -404,6 +407,13 @@
     return persistPosition(position);
   }
 
+  function equipmentSnapshot(){
+    const entries=Array.isArray(state.inventoryData?.equipment)?state.inventoryData.equipment:[];
+    const result={};
+    entries.forEach(entry=>{if(["body","feet","amulet","weapon"].includes(entry.slot)&&typeof entry.item_key==="string")result[entry.slot]=entry.item_key;});
+    return result;
+  }
+
   async function sendPosition(position) {
     if (!state.character || !state.channel || !state.connected || !position) return;
     const now = Date.now();
@@ -414,7 +424,8 @@
     state.lastBroadcastAt = now;
     state.lastX = x;
     state.lastY = y;
-    const payload = { user_id: state.user.id, character_id: state.character.id, name: state.character.name, x: Math.round(x), y: Math.round(y), map_id: state.character.map_id || state.mapId, appearance: state.character.appearance, sent_at: now };
+    const equipped=equipmentSnapshot();
+    const payload = { user_id: state.user.id, character_id: state.character.id, name: state.character.name, x: Math.round(x), y: Math.round(y), map_id: state.character.map_id || state.mapId, appearance: state.character.appearance, equipment: equipped, weapon_key: equipped.weapon || "wooden_sword", sent_at: now };
     try {
       const result = await state.channel.send({ type: "broadcast", event: "position", payload });
       if (result !== "ok" && result?.status !== "ok") console.warn("[Aetheria] Broadcast de posição não confirmado:", result);
@@ -430,7 +441,7 @@
 
   async function changeMap(mapId,x,y){
     if(!state.client||!state.character||!state.user)return {ok:false,message:"Entre no jogo para viajar."};const destination=["aetheria-village","bosque-antigo","ruinas-elyndor"].includes(mapId)?mapId:null;const px=Math.round(Number(x)),py=Math.round(Number(y));if(!destination||!Number.isFinite(px)||!Number.isFinite(py)||px<16||px>2288||py<16||py>1520)return {ok:false,message:"Destino inválido."};
-    const {data,error}=await state.client.from("characters").update({map_id:destination,x:px,y:py,updated_at:new Date().toISOString()}).eq("id",state.character.id).eq("user_id",state.user.id).select("id,map_id,x,y").maybeSingle();if(error||!data)return {ok:false,message:"Não foi possível salvar a região: "+(error?.message||"personagem não encontrado.")};state.character={...state.character,map_id:destination,x:px,y:py};state.mapId=destination;state.lastX=px;state.lastY=py;state.lastPersistAt=Date.now();if(state.channel)Promise.resolve(state.channel.track({user_id:state.user.id,character_id:state.character.id,name:state.character.name,x:px,y:py,map_id:destination,appearance:state.character.appearance})).catch((error)=>console.warn("[Aetheria] Presença não atualizada após trocar de região:",error));loadQuests().catch((error)=>console.warn("[Aetheria] Diário não atualizado após trocar de região:",error));return {ok:true,map_id:destination};
+    const {data,error}=await state.client.from("characters").update({map_id:destination,x:px,y:py,updated_at:new Date().toISOString()}).eq("id",state.character.id).eq("user_id",state.user.id).select("id,map_id,x,y").maybeSingle();if(error||!data)return {ok:false,message:"Não foi possível salvar a região: "+(error?.message||"personagem não encontrado.")};state.character={...state.character,map_id:destination,x:px,y:py};state.mapId=destination;state.lastX=px;state.lastY=py;state.lastPersistAt=Date.now();if(state.channel)Promise.resolve(state.channel.track({user_id:state.user.id,character_id:state.character.id,name:state.character.name,x:px,y:py,map_id:destination,appearance:state.character.appearance,equipment:equipmentSnapshot(),weapon_key:equipmentSnapshot().weapon||"wooden_sword"})).catch((error)=>console.warn("[Aetheria] Presença não atualizada após trocar de região:",error));loadQuests().catch((error)=>console.warn("[Aetheria] Diário não atualizado após trocar de região:",error));return {ok:true,map_id:destination};
   }
 
   async function attackPlayer(targetCharacterId) {
@@ -688,7 +699,10 @@
     if(state.character)state.character={...state.character,gold:Number(data.gold)||0};
     renderInventoryPanel(data);
     const equippedWeapon = (data.equipment || []).find((entry) => entry.slot === "weapon")?.item_key || "wooden_sword";
+    const equipped=equipmentSnapshot();
     window.AetheriaWorld?.setWeapon?.(equippedWeapon);
+    window.AetheriaWorld?.setEquipment?.(equipped);
+    if(state.channel)Promise.resolve(state.channel.track({user_id:state.user.id,character_id:state.character.id,name:state.character.name,x:state.character.x,y:state.character.y,map_id:state.character.map_id,appearance:state.character.appearance,equipment:equipped,weapon_key:equippedWeapon})).catch(error=>console.warn("[Aetheria] Não foi possível atualizar equipamento na presença:",error));
     return data;
   }
 
