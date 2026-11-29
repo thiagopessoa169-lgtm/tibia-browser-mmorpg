@@ -606,10 +606,30 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   animateMonsterAttack(monster){
     if(!monster?.active||monster.attackAnimating)return;
     monster.attackAnimating=true;
-    const baseAngle=monster.angle||0,baseScaleX=monster.scaleX,baseScaleY=monster.scaleY;
-    this.tweens.add({targets:monster,angle:baseAngle+(this.player.x<monster.x?-16:16),scaleX:baseScaleX*1.18,scaleY:baseScaleY*.88,duration:130,yoyo:true,ease:"Quad.easeOut",onComplete:()=>{if(monster.active){monster.setAngle(baseAngle);monster.setScale(baseScaleX,baseScaleY);monster.attackAnimating=false;}}});
-    const slash=this.add.line(monster.x,monster.y-5,monster.x,monster.y-5,this.player.x,this.player.y,0xff9876,.9).setLineWidth(3).setDepth(monster.y+60);
-    this.tweens.add({targets:slash,alpha:0,duration:190,onComplete:()=>slash.destroy()});
+    const dir=this.player.x<monster.x?-1:1,baseAngle=monster.angle||0,baseScaleX=monster.scaleX,baseScaleY=monster.scaleY;
+    const finish=()=>{if(monster.active){monster.setAngle(baseAngle).setScale(baseScaleX,baseScaleY);monster.attackAnimating=false;}};
+    if(monster.enemyType==="rootling"){
+      this.tweens.add({targets:monster,scaleX:baseScaleX*1.35,scaleY:baseScaleY*.72,angle:dir*22,duration:190,yoyo:true,ease:"Back.easeOut",onComplete:finish});
+      const lash=this.add.arc(monster.x+dir*15,monster.y-8,34,dir>0?210:30,dir>0?330:150,false,0xb8e477,.85).setStrokeStyle(5,0xc9ef8b,.95).setDepth(monster.y+62);
+      this.tweens.add({targets:lash,scaleX:1.7,alpha:0,duration:260,onComplete:()=>lash.destroy()});
+    }else if(monster.enemyType==="moss-brute"){
+      this.tweens.add({targets:monster,y:monster.y-15,scaleX:baseScaleX*1.14,scaleY:baseScaleY*1.12,duration:260,yoyo:true,hold:90,ease:"Quad.easeOut",onComplete:finish});
+      const impact=this.add.circle(monster.x,monster.y+8,13,0x829c54,.22).setStrokeStyle(4,0xb6d77b,.95).setDepth(monster.y+58);
+      this.tweens.add({targets:impact,scale:3.2,alpha:0,duration:360,onComplete:()=>impact.destroy()});
+    }else if(monster.enemyType==="spore-wisp"){
+      monster.setAlpha(.35);
+      this.tweens.add({targets:monster,x:monster.x+dir*22,y:monster.y-12,alpha:1,angle:dir*18,duration:260,yoyo:true,ease:"Sine.easeInOut",onComplete:finish});
+      const spores=this.add.circle(monster.x,monster.y,8,0xa7e6c4,.6).setStrokeStyle(2,0xe3ffd5,.9).setDepth(monster.y+60);
+      this.tweens.add({targets:spores,scale:3,alpha:0,duration:320,onComplete:()=>spores.destroy()});
+    }else if(monster.enemyType==="thorn-beast"){
+      this.tweens.add({targets:monster,scaleX:baseScaleX*1.2,scaleY:baseScaleY*.82,angle:dir*28,x:monster.x+dir*10,duration:170,yoyo:true,ease:"Cubic.easeOut",onComplete:finish});
+      const thorns=this.add.star(monster.x+dir*18,monster.y-8,5,4,12,0xc5a66a,.9).setDepth(monster.y+62);
+      this.tweens.add({targets:thorns,angle:dir*145,scale:2.3,alpha:0,duration:300,onComplete:()=>thorns.destroy()});
+    }else{
+      this.tweens.add({targets:monster,angle:baseAngle+dir*16,scaleX:baseScaleX*1.18,scaleY:baseScaleY*.88,duration:160,yoyo:true,ease:"Quad.easeOut",onComplete:finish});
+      const slash=this.add.line(monster.x,monster.y-5,monster.x,monster.y-5,this.player.x,this.player.y,0xff9876,.9).setLineWidth(3).setDepth(monster.y+60);
+      this.tweens.add({targets:slash,alpha:0,duration:190,onComplete:()=>slash.destroy()});
+    }
   }
   animateBossAttack(boss,phase){
     if(!boss?.sprite?.active)return;
