@@ -97,7 +97,7 @@ class WorldScene extends Phaser.Scene {
     updateKeyboardFocus();
     this.physics.world.setBounds(0,0,WORLD_W,WORLD_H);
     this.physics.add.collider(this.player,this.obstacles);
-    this.physics.add.collider(this.player,this.villagers);
+    this.physics.add.overlap(this.player,this.villagers);
     this.physics.add.collider(this.villagers,this.obstacles);
     this.physics.add.collider(this.villagers,this.villagers);
     // Monstros não bloqueiam fisicamente o jogador: evita prendê-lo quando cercado.
@@ -706,7 +706,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       npc.body.setSize(17,17).setOffset(7,19);
       npc.setPushable(false);
       npc.npcData=data;npc.homeX=npc.x;npc.homeY=npc.y;
-      npc.wanderRadius=this.mapId==="bosque-antigo"?82:64;
+      npc.wanderRadius=this.mapId==="bosque-antigo"?48:64;
       npc.wanderSpeed=20+(index%3)*2;
       npc.wanderTarget=null;npc.nextWanderAt=this.time.now+900+index*650;
       npc.lastWanderCheck=this.time.now;npc.lastWanderX=npc.x;npc.lastWanderY=npc.y;
