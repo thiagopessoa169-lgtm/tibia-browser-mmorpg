@@ -46,9 +46,12 @@ class WorldScene extends Phaser.Scene {
     this.mapId=["bosque-antigo","ruinas-elyndor"].includes(data.mapId)?data.mapId:"aetheria-village";
     this.inBossCave=Boolean(data.inBossCave)&&this.mapId==="ruinas-elyndor";
     this.mapTransitioning=false;
-    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createAmbientAtmosphere(); this.createPlayer(data.appearance,data.equipment||{}); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
+    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createAmbientAtmosphere(); this.createAmbientCreatures(); this.createPlayer(data.appearance,data.equipment||{}); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
     this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
+    const audioToggle=document.getElementById("ambient-audio-toggle");
+    if(audioToggle)audioToggle.onclick=()=>this.toggleAmbientAudio();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{if(this.ambientMusicEvent){this.ambientMusicEvent.remove(false);this.ambientMusicEvent=null;}if(this.audioContext){this.audioMaster?.gain?.setTargetAtTime(.0001,this.audioContext.currentTime,.08);this.audioContext.close?.().catch?.(()=>{});this.audioContext=null;}});
     const zoomIn=document.getElementById("zoom-in"),zoomOut=document.getElementById("zoom-out");
     if(zoomIn)zoomIn.onclick=()=>this.adjustCameraZoom(.12);
     if(zoomOut)zoomOut.onclick=()=>this.adjustCameraZoom(-.12);
@@ -338,6 +341,86 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     const tint=this.mapId==="ruinas-elyndor"?0x8bc9c1:this.mapId==="bosque-antigo"?0x9acb83:0xe5d59a;
     const glow=this.add.circle(36*TILE+16,24*TILE+16,250,tint,.035).setDepth(-850);
     this.tweens.add({targets:glow,alpha:.055,scale:1.08,duration:4200,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+  }
+  createAmbientCreatures(){
+    if(this.inBossCave)return;
+    const key="aetheria-ambient-critter";
+    if(!this.textures.exists(key)){
+      const canvas=document.createElement("canvas");canvas.width=64;canvas.height=48;
+      const c=canvas.getContext("2d");
+      c.fillStyle="rgba(8,18,15,.22)";c.beginPath();c.ellipse(32,39,20,4,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#b8a477";c.beginPath();c.ellipse(32,27,15,9,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#d7c69a";c.beginPath();c.ellipse(43,20,8,8,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#8e7656";c.beginPath();c.moveTo(39,14);c.lineTo(39,5);c.lineTo(46,13);c.moveTo(47,14);c.lineTo(54,7);c.lineTo(52,18);c.fill();
+      c.fillStyle="#39443a";c.beginPath();c.arc(46,19,1.4,0,Math.PI*2);c.fill();
+      c.fillStyle="#9c7954";c.beginPath();c.moveTo(19,25);c.quadraticCurveTo(5,17,12,10);c.quadraticCurveTo(22,14,24,23);c.fill();
+      c.strokeStyle="#e4d4ad";c.lineWidth=2;c.beginPath();c.moveTo(24,33);c.lineTo(22,39);c.moveTo(38,33);c.lineTo(40,39);c.stroke();
+      this.textures.addCanvas(key,canvas);
+    }
+    const count=this.mapId==="bosque-antigo"?5:this.mapId==="ruinas-elyndor"?2:3;
+    let seed=this.mapId==="bosque-antigo"?1291:this.mapId==="ruinas-elyndor"?7741:3329;
+    const rand=()=>{seed=(seed*48271)%2147483647;return(seed-1)/2147483646;};
+    this.ambientCreatures=[];
+    for(let i=0;i<count;i++){
+      const x=(10+rand()*50)*TILE,y=(10+rand()*28)*TILE;
+      const creature=this.add.image(x,y,key).setDisplaySize(27,21).setAlpha(.86).setDepth(y+12);
+      creature.setFlipX(rand()>.5);
+      this.ambientCreatures.push(creature);
+      const wander=()=>{
+        if(!creature.active||!this.scene.isActive())return;
+        const nx=Phaser.Math.Clamp(creature.x+(rand()-.5)*190,7*TILE,65*TILE);
+        const ny=Phaser.Math.Clamp(creature.y+(rand()-.5)*130,8*TILE,41*TILE);
+        creature.setFlipX(nx<creature.x);
+        this.tweens.add({targets:creature,x:nx,y:ny,angle:(rand()-.5)*5,duration:2600+rand()*2600,ease:"Sine.easeInOut",onComplete:()=>{if(creature.active)this.time.delayedCall(700+rand()*1800,wander);}});
+      };
+      this.time.delayedCall(450+i*620,wander);
+    }
+  }
+  initAmbientAudio(){
+    if(this.audioContext)return this.audioContext;
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return null;
+    this.audioContext=new AudioCtx();
+    this.audioMaster=this.audioContext.createGain();this.audioMaster.gain.value=.0001;this.audioMaster.connect(this.audioContext.destination);
+    this.audioEnabled=false;return this.audioContext;
+  }
+  toggleAmbientAudio(){
+    const button=document.getElementById("ambient-audio-toggle");
+    const ctx=this.initAmbientAudio();if(!ctx){if(button)button.textContent="Som indisponível";return;}
+    this.audioEnabled=!this.audioEnabled;
+    if(this.audioEnabled){
+      ctx.resume?.();this.audioMaster.gain.setTargetAtTime(.32,ctx.currentTime,.45);
+      this.startAmbientMusic();
+      if(button){button.textContent="♫ Som ligado";button.setAttribute("aria-pressed","true");}
+    }else{
+      this.audioMaster.gain.setTargetAtTime(.0001,ctx.currentTime,.2);
+      if(this.ambientMusicEvent){this.ambientMusicEvent.remove(false);this.ambientMusicEvent=null;}
+      if(button){button.textContent="♫ Som desligado";button.setAttribute("aria-pressed","false");}
+    }
+  }
+  startAmbientMusic(){
+    if(!this.audioEnabled||this.ambientMusicEvent)return;
+    const notes=[196,220,261.63,293.66,261.63,220,174.61,196],ctx=this.audioContext;
+    let index=0;
+    const playNote=()=>{
+      if(!this.audioEnabled||!ctx||ctx.state!=="running")return;
+      const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+      osc.type="sine";osc.frequency.value=notes[index%notes.length];filter.type="lowpass";filter.frequency.value=780;
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.16);gain.gain.exponentialRampToValueAtTime(.0001,now+1.8);
+      osc.connect(filter);filter.connect(gain);gain.connect(this.audioMaster);osc.start(now);osc.stop(now+1.9);index++;
+    };
+    playNote();this.ambientMusicEvent=this.time.addEvent({delay:1750,loop:true,callback:playNote});
+  }
+  playGameSound(kind="hit"){
+    if(!this.audioEnabled||!this.audioContext||this.audioContext.state!=="running")return;
+    const ctx=this.audioContext,now=ctx.currentTime;
+    const presets=kind==="boss"?[110,164.81,220]:kind==="magic"?[440,587.33,783.99]:[220,293.66,369.99];
+    presets.forEach((frequency,i)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i===0?"triangle":"sine";
+      osc.frequency.setValueAtTime(frequency,now);osc.frequency.exponentialRampToValueAtTime(frequency*(kind==="boss"?.72:1.35),now+.22);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="boss"?.11:.055,now+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+.3);
+      osc.connect(gain);gain.connect(this.audioMaster);osc.start(now);osc.stop(now+.32);
+    });
   }
   drawGround(){
     if(this.inBossCave){const key="ground-elyndor-cave";if(!this.textures.exists(key)){const canvas=document.createElement("canvas");canvas.width=WORLD_W;canvas.height=WORLD_H;const ctx=canvas.getContext("2d",{alpha:false});const base=ctx.createLinearGradient(0,0,WORLD_W,WORLD_H);base.addColorStop(0,"#172528");base.addColorStop(.5,"#293b3b");base.addColorStop(1,"#101a20");ctx.fillStyle=base;ctx.fillRect(0,0,WORLD_W,WORLD_H);let seed=8417;const rand=()=>{seed=(seed*48271)%2147483647;return(seed-1)/2147483646;};for(let i=0;i<2600;i++){const x=rand()*WORLD_W,y=rand()*WORLD_H,r=2+rand()*17;ctx.fillStyle=rand()>.5?"rgba(151,171,153,.10)":"rgba(3,12,16,.24)";ctx.beginPath();ctx.ellipse(x,y,r*1.6,r,rand()*Math.PI,0,Math.PI*2);ctx.fill();}const glow=ctx.createRadialGradient(36*TILE+16,34*TILE+16,30,36*TILE+16,34*TILE+16,330);glow.addColorStop(0,"rgba(74,183,164,.19)");glow.addColorStop(1,"rgba(4,12,17,.5)");ctx.fillStyle=glow;ctx.fillRect(0,0,WORLD_W,WORLD_H);this.textures.addCanvas(key,canvas);}this.add.image(0,0,key).setOrigin(0).setDepth(-1000);return;}
@@ -713,6 +796,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     const weapon=WEAPON_STATS[this.weaponKey]||WEAPON_STATS.wooden_sword;
     this.playerAttackingUntil=time+Math.min(weapon.cooldown,520);
     this.weaponCombo=(this.weaponCombo||0)+1;
+    this.playGameSound(weapon.magic?"magic":"hit");
     const powerStrike=this.weaponCombo%3===0;
     const dir=this.player.flipX?-1:1;
     this.tweens.killTweensOf(this.player);
@@ -879,6 +963,12 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
             }
           }
         }else npc.setVelocity(0,0);
+      }
+      if(!npc.nextEmoteAt)npc.nextEmoteAt=time+9000+Math.random()*9000;
+      if(time>=npc.nextEmoteAt&&!this.dialogueOpen){
+        npc.nextEmoteAt=time+14000+Math.random()*15000;
+        const emote=this.add.text(npc.x,npc.y-57,["✦","…","♥"][Math.floor(Math.random()*3)],{fontFamily:"Georgia,serif",fontSize:"15px",color:"#ffe5a3",stroke:"#26352b",strokeThickness:3}).setOrigin(.5).setDepth(npc.y+58);
+        this.tweens.add({targets:emote,y:emote.y-17,alpha:0,duration:1250,ease:"Sine.easeOut",onComplete:()=>emote.destroy()});
       }
       const moving=Math.hypot(npc.body.velocity.x,npc.body.velocity.y)>2;
       const anim=moving?npc.appearanceKey+"-walk":npc.appearanceKey+"-idle";
@@ -1175,6 +1265,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     boss.bar.fillStyle(0x14201d,.94).fillRoundedRect(330,48,width,13,6);
     boss.bar.fillStyle(boss.phase===2?0xd17a55:0x69b9a3,1).fillRoundedRect(332,50,(width-4)*ratio,9,4);
     boss.barLabel.setText("GUARDIÃO DE ELYNDOR · "+boss.hp.toLocaleString("pt-BR")+" / "+boss.maxHp.toLocaleString("pt-BR")+" · FASE "+boss.phase);
+    boss.barLabel.setColor(boss.phase===2?"#ffd2a7":"#f2ead0");
     boss.nameLabel.setText(boss.defeated?"GUARDIÃO DERROTADO":"GUARDIÃO DE ELYNDOR");
     boss.sprite.setAlpha(boss.defeated ? .35 : 1);
     boss.aura.setVisible(!boss.defeated);
@@ -1236,7 +1327,15 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     const bob=Math.sin(time/175)*4,breath=1+Math.sin(time/260)*.025;
     if(!boss.attackPending)boss.sprite.setPosition(boss.x,boss.y+bob).setDisplaySize(198*breath,216/breath).setAngle(Math.sin(time/390)*2.2);
     boss.shadow?.setPosition(boss.x,boss.y+48).setScale(1+Math.sin(time/240)*.045,1);
-    boss.aura.setPosition(boss.x,boss.y).setScale(1+Math.sin(time/310)*.11).setAlpha(.07+Math.sin(time/240)*.035);
+    const auraColor=phase2?0xd17a55:0x4aa69e;
+    boss.aura.setPosition(boss.x,boss.y).setScale(1+Math.sin(time/310)*.11).setAlpha(.08+Math.sin(time/240)*.04).setFillStyle(auraColor,.09).setStrokeStyle(phase2?6:4,phase2?0xffbd82:0x8be1d1,.82);
+    if(boss.visualPhase!==boss.phase){
+      boss.visualPhase=boss.phase;
+      this.cameras.main.shake(420,phase2?.006:.0025);
+      const flash=this.add.circle(boss.x,boss.y,56,phase2?0xd17a55:0x4aa69e,.2).setDepth(boss.y+62);
+      this.tweens.add({targets:flash,scale:4,alpha:0,duration:760,ease:"Cubic.easeOut",onComplete:()=>flash.destroy()});
+      this.showCombatMessage(phase2?"O Guardião desperta sua forma ancestral!":"A energia rúnica do Guardião se intensifica!");
+    }
     boss.nameLabel.setPosition(boss.x,boss.y-84);
     boss.telegraph.setPosition(boss.x,boss.y);
     if(time>=boss.nextSummonAt){const maxMinions=phase2?4:2;if(this.monsters.countActive(true)<maxMinions)this.spawnBossMinions(phase2?2:1);boss.nextSummonAt=time+(phase2?6500:10500);}
@@ -1250,6 +1349,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       boss.telegraph.setVisible(true).setPosition(attackType==="ground_burst"?targetX:boss.x,attackType==="ground_burst"?targetY:boss.y).setRadius(attackType==="ground_burst"?72:attackType==="rune_beam"?Math.max(90,Math.min(230,distance)):radius).setAlpha(.22);
       boss.telegraph.setStrokeStyle(5,attackType==="rune_beam"?0x8ceaff:attackType==="ground_burst"?0xb58cff:0xffa16c,.98);
       this.animateBossAttack(boss,attackType);
+      this.playGameSound("boss");
       const messages={shockwave:"O Guardião concentra energia! Prepare-se para a onda de impacto!",rune_beam:"O Guardião está mirando um raio rúnico! Use as colunas como cobertura!",ground_burst:"O chão está brilhando! Saia das marcas rúnicas!"};
       this.showCombatMessage(messages[attackType]);
       this.tweens.add({targets:boss.telegraph,alpha:.68,duration:360,yoyo:true,repeat:Math.max(1,Math.floor(windup/720))});
