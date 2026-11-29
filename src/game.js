@@ -494,7 +494,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       const building=this.add.image(x,y,key).setOrigin(.5,.72).setDepth(y+34);
       building.setScale(kind==="tower"?.98:kind==="ruin"?1.12:1.02);
       building.setData("structure",kind);
-      this.obstacles.add(building);
+      this.obstacles.add(building);if(building.body)building.body.setSize(66,24).setOffset(31,78);
       const base=this.add.ellipse(x,y+19,kind==="tower"?94:108,19,0x10191b,.23).setDepth(y-2);
       building.setData("shadow",base);
     });
@@ -502,7 +502,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       const px=x*TILE+16,py=y*TILE+16;
       this.add.ellipse(px+3,py+12,key==="tree"?35:27,key==="tree"?12:8,0x101b20,.22).setDepth(py-2);
       const obj=this.add.image(px,py,key).setDepth(py+20);
-      if(key==="tree"){obj.setScale(1.28);const trunk=this.add.rectangle(px,py+24,9,12,0x4c3828).setDepth(py+1);this.obstacles.add(trunk);obj.setDepth(py+42);}
+      if(key==="tree"){obj.setScale(1.28);const trunk=this.add.rectangle(px,py+24,9,12,0x4c3828).setDepth(py+1);this.obstacles.add(trunk);if(trunk.body)trunk.body.setSize(8,10);obj.setDepth(py+42);}
       else if(["house","rock","ruin-wall","ruin-pillar","ruin-crystal"].includes(key))this.obstacles.add(obj);
     });
     // Pontos de vida: arbustos, flores, cogumelos e lanternas variam a silhueta do cenário.
