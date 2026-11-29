@@ -1449,13 +1449,22 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       this.drawMonsterBar(monster);
       if(!monster.active||monster.attackAnimating)return;
       const phase=time/(monster.enemyType==="rune-wisp"?360:520)+(monster.spawnIndex||0)*1.4;
-      if(monster.enemyType==="rune-wisp"){
-        const pulse=1+Math.sin(phase)*.025;
+      if(["rune-wisp","spore-wisp"].includes(monster.enemyType)){
+        const pulse=1+Math.sin(phase)*.035;
         monster.setDisplaySize(monster.visualWidth*pulse,monster.visualHeight*(2-pulse));
-        monster.setAngle(Math.sin(phase*.7)*4);
-      }else if(monster.enemyType==="stone-sentinel"){
-        monster.setDisplaySize(monster.visualWidth,monster.visualHeight);
-        monster.setAngle(Math.sin(phase*.25)*.8);
+        monster.setAngle(Math.sin(phase*.7)*5);
+        if(monster.enemyType==="spore-wisp")monster.setAlpha(.82+Math.sin(phase*1.6)*.16);
+      }else if(["stone-sentinel","moss-brute"].includes(monster.enemyType)){
+        const breath=1+Math.sin(phase*.45)*.012;
+        monster.setDisplaySize(monster.visualWidth*breath,monster.visualHeight*(2-breath));
+        monster.setAngle(Math.sin(phase*.25)*(monster.enemyType==="moss-brute"?1.8:.8));
+      }else if(monster.enemyType==="rootling"){
+        const squash=1+Math.sin(phase*1.3)*.055;
+        monster.setDisplaySize(monster.visualWidth*squash,monster.visualHeight/squash);
+        monster.setAngle(Math.sin(phase*.8)*3);
+      }else if(monster.enemyType==="thorn-beast"){
+        monster.setDisplaySize(monster.visualWidth,monster.visualHeight*(1+Math.sin(phase*.65)*.025));
+        monster.setAngle(Math.sin(phase*.4)*2.2);
       }else{
         const squash=1+Math.sin(phase)*.035;
         monster.setDisplaySize(monster.visualWidth*squash,monster.visualHeight/squash);
