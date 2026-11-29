@@ -103,13 +103,13 @@ class WorldScene extends Phaser.Scene {
     // Monstros não bloqueiam fisicamente o jogador: evita prendê-lo quando cercado.
     this.physics.add.overlap(this.player,this.monsters);
     this.physics.add.collider(this.monsters,this.obstacles);
-    const regionName=this.mapId==="bosque-antigo"?"BOSQUE ANTIGO":this.mapId==="ruinas-elyndor"?"RUÍNAS DE ELYNDOR":"VILA DE AETHERIA";
-    const regionSubtitle=this.mapId==="bosque-antigo"?"Uma floresta esquecida...":this.mapId==="ruinas-elyndor"?"Pedras antigas guardam ecos de outra era...":"Uma nova jornada começa...";
+    const regionName=this.inBossCave?"CAVERNA DE ELYNDOR":this.mapId==="bosque-antigo"?"BOSQUE ANTIGO":this.mapId==="ruinas-elyndor"?"RUÍNAS DE ELYNDOR":"VILA DE AETHERIA";
+    const regionSubtitle=this.inBossCave?"O Guardião desperta nas profundezas...":this.mapId==="bosque-antigo"?"Uma floresta esquecida...":this.mapId==="ruinas-elyndor"?"Pedras antigas guardam ecos de outra era...":"Uma nova jornada começa...";
     this.add.text(18,18,regionName,{fontFamily:"Georgia,serif",fontSize:"13px",color:"#e7e0b9",stroke:"#17251d",strokeThickness:4,letterSpacing:2}).setScrollFactor(0).setDepth(1000);
     this.add.text(18,39,regionSubtitle,{fontFamily:"Arial",fontSize:"10px",color:"#c0d0b9",stroke:"#17251d",strokeThickness:3}).setScrollFactor(0).setDepth(1000);
     this.remotePlayers = new Map();
     this.locationLabel = document.querySelector(".location-card strong");
-    if(this.locationLabel)this.locationLabel.textContent=this.mapId==="bosque-antigo"?"Bosque Antigo":this.mapId==="ruinas-elyndor"?"Ruínas de Elyndor":"Vila de Aetheria";
+    if(this.locationLabel)this.locationLabel.textContent=this.inBossCave?"Caverna de Elyndor":this.mapId==="bosque-antigo"?"Bosque Antigo":this.mapId==="ruinas-elyndor"?"Ruínas de Elyndor":"Vila de Aetheria";
     this.dialoguePanel=document.getElementById("npc-dialogue");
     this.dialogueTitle=document.getElementById("npc-dialogue-title");
     this.dialogueText=document.getElementById("npc-dialogue-text");
@@ -1086,7 +1086,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   }
   updateRegionalBoss(time,delta=16.67){
     const boss=this.regionalBoss;if(!boss||boss.defeated||this.playerRespawning)return;
-    if(time>=boss.nextMoveAt||Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)<7){const angle=Math.random()*Math.PI*2,radius=35+Math.random()*95;boss.targetX=36*TILE+16+Math.cos(angle)*radius;boss.targetY=34*TILE+16+Math.sin(angle)*radius*.58;boss.nextMoveAt=time+1500+Math.random()*1200;}const moveDist=Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)||1;const step=Math.min(moveDist,38*Math.min(delta||16.67,50)/1000);boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;boss.sprite.setPosition(boss.x,boss.y);boss.aura.setPosition(boss.x,boss.y);boss.nameLabel.setPosition(boss.x,boss.y-70);boss.telegraph.setPosition(boss.x,boss.y);
+    if(!boss.attackPending){if(time>=boss.nextMoveAt||Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)<7){const angle=Math.random()*Math.PI*2,radius=35+Math.random()*95;boss.targetX=36*TILE+16+Math.cos(angle)*radius;boss.targetY=34*TILE+16+Math.sin(angle)*radius*.58;boss.nextMoveAt=time+1500+Math.random()*1200;}const moveDist=Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)||1;const step=Math.min(moveDist,38*Math.min(delta||16.67,50)/1000);boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;boss.sprite.setPosition(boss.x,boss.y);}boss.aura.setPosition(boss.sprite.x,boss.sprite.y);boss.nameLabel.setPosition(boss.sprite.x,boss.sprite.y-70);boss.telegraph.setPosition(boss.sprite.x,boss.sprite.y);
     if(time>=boss.nextSummonAt){const maxMinions=boss.phase===2?4:2;if(this.monsters.countActive(true)<maxMinions)this.spawnBossMinions(boss.phase===2?2:1);boss.nextSummonAt=time+(boss.phase===2?7200:11500);}
     const distance=Phaser.Math.Distance.Between(this.player.x,this.player.y,boss.x,boss.y);
     if(!boss.attackPending&&time>=boss.nextAttackAt&&distance<190){
@@ -1097,7 +1097,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       boss.telegraph.setStrokeStyle(4,phase===2?0xff7258:0xffc078,.95);
       this.showCombatMessage(phase===2?"O Guardião prepara uma onda rúnica! Afaste-se!":"O Guardião prepara um impacto! Afaste-se!");
       this.tweens.add({targets:boss.telegraph,alpha:.65,duration:520,yoyo:true,repeat:0});
-      this.time.delayedCall(850,()=>{
+      this.time.delayedCall(1050,()=>{
         if(!this.scene.isActive()||boss.defeated)return;
         boss.telegraph.setVisible(false);
         boss.attackPending=false;boss.nextAttackAt=this.time.now+(boss.phase===2?1650:2150);
