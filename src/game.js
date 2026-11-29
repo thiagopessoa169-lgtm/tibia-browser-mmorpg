@@ -1384,7 +1384,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       if(!monster.active)return;
       const dx=this.player.x-monster.x,dy=this.player.y-monster.y;
       const distance=Math.hypot(dx,dy)||1;
-      if(monster.bossSummon){if(distance>28)monster.setVelocity(dx/distance*monster.speed,dy/distance*monster.speed);else{monster.setVelocity(0,0);if(time>=monster.nextAttackAt){monster.nextAttackAt=time+2800;this.animateMonsterAttack(monster);const backend=window.AetheriaBackend;if(backend?.hasOnlineCharacter?.())Promise.resolve(backend.receiveRegionalBossStrike?.()).then(result=>{if(result?.ok)this.showCombatMessage("Um Serviçal Rúnico atingiu você! -"+result.damage+" HP.");}).catch(()=>{});else this.damagePlayer(4);}}monster.setDepth(monster.y+25);return;}
+      if(monster.bossSummon){if(distance>28)monster.setVelocity(dx/distance*monster.speed,dy/distance*monster.speed);else{monster.setVelocity(0,0);if(time>=monster.nextAttackAt){monster.nextAttackAt=time+2800;this.animateMonsterAttack(monster);const backend=window.AetheriaBackend;if(backend?.hasOnlineCharacter?.())Promise.resolve(backend.receiveMinionStrike?.()).then(result=>{if(result?.ok)this.showCombatMessage("Um Serviçal Rúnico atingiu você! -"+result.damage+" HP.");}).catch(()=>{});else this.damagePlayer(4);}}monster.setDepth(monster.y+25);return;}
       if(this.mapId==="bosque-antigo"&&distance>620){monster.setVelocity(0,0);if(monster.body)monster.body.enable=false;return;}if(monster.body)monster.body.enable=true;
       if(distance<(monster.aggroRange||210)){
         if(distance>29){
