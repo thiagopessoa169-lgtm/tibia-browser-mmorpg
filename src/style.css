@@ -398,3 +398,5 @@ footer{color:#c1d1f2}
   .inventory-panel{max-height:88%;padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .inventory-return{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px #10201988}
 }
+
+.weapon-shop-panel{position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(650px,calc(100% - 28px));max-height:82%;overflow:auto;padding:20px;border:2px solid #e2c6ff;border-radius:18px;background:linear-gradient(145deg,#273d69f7,#14213ff7);box-shadow:0 24px 80px #050b20dd;color:#fff}.weapon-shop-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.weapon-shop-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #c6d7ff66;border-radius:12px;background:#182a4c}.weapon-shop-card strong{color:#ffe5a8}.weapon-shop-card small{color:#d0dcf5;line-height:1.45;min-height:34px}.weapon-shop-card button{align-self:flex-start}@media(max-width:560px){.weapon-shop-panel{padding:13px}.weapon-shop-list{grid-template-columns:1fr}.weapon-shop-card small{min-height:0}}
