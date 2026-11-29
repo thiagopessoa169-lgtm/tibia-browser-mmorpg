@@ -46,7 +46,7 @@ class WorldScene extends Phaser.Scene {
     this.mapId=["bosque-antigo","ruinas-elyndor"].includes(data.mapId)?data.mapId:"aetheria-village";
     this.inBossCave=Boolean(data.inBossCave)&&this.mapId==="ruinas-elyndor";
     this.mapTransitioning=false;
-    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createPlayer(data.appearance); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
+    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createPlayer(data.appearance,data.equipment||{}); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
     this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
     const zoomIn=document.getElementById("zoom-in"),zoomOut=document.getElementById("zoom-out");
@@ -175,7 +175,7 @@ class WorldScene extends Phaser.Scene {
     };
     this.physics.world.setFPS(60);
     if(data.progress)window.AetheriaWorld?.loadProgress?.(data.progress);
-    const loading=document.getElementById("game-loading");if(loading){loading.classList.add("is-hidden");window.setTimeout(()=>loading.remove(),420);}
+    const loading=document.getElementById("game-loading");if(loading){window.setTimeout(()=>{loading.classList.add("is-hidden");const p=loading.querySelector("p"),small=loading.querySelector("small");if(p)p.textContent="Preparando o mundo...";if(small)small.textContent="Carregando cenário e aventureiros";},280);}
   }
   createTextures(){
     const g=this.make.graphics({x:0,y:0,add:false});
@@ -774,9 +774,9 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     const onVisibilityChange=()=>{if(document.hidden){resetStick();this.touchRunning=false;this.touchAttackRequested=false;this.touchInteractRequested=false;}};
     document.addEventListener("visibilitychange",onVisibilityChange);
   }
-  createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(36,46).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;
+  createPlayer(appearance,equipment={}){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;this.equippedItems=equipment&&typeof equipment==="object"?{...equipment}:{};const texture=this.getAvatarTexture(this.playerAppearance,this.equippedItems);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(36,46).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;
     this.weaponKey="wooden_sword";this.weaponCombo=0;this.playerAttackingUntil=0;
-    this.weaponHandOffset={x:8.5,y:7};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,.84).setScale(.54).setAngle(52).setDepth(this.player.y+38);this.equipmentLayers={};this.equippedItems={};}
+    this.weaponHandOffset={x:8.5,y:7};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,.84).setScale(.54).setAngle(52).setDepth(this.player.y+38);this.equipmentLayers={};}
  
   createVillagers(){
     this.villagers=this.physics.add.group({allowGravity:false});
@@ -1269,7 +1269,8 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       {x:63,y:24,target:"ruinas-elyndor",targetX:10,targetY:24,label:"Portal para as Ruínas"}
     ]:[
       {x:8,y:24,target:"bosque-antigo",targetX:60,targetY:24,label:"Portal para o Bosque"},
-      {x:36,y:24,target:"ruinas-elyndor",targetX:36,targetY:29,label:"Entrada da Caverna",inBossCave:true}
+      {x:36,y:24,target:"ruinas-elyndor",targetX:36,targetY:29,label:"Entrada da Caverna",inBossCave:true},
+      {x:63,y:24,target:"aetheria-village",targetX:60,targetY:24,label:"Portal para a Vila Inicial"}
     ];
     this.portals=definitions.map((entry)=>{
       const data={x:entry.x*TILE+16,y:entry.y*TILE+16,target:entry.target,targetX:entry.targetX*TILE+16,targetY:entry.targetY*TILE+16,label:entry.label,inBossCave:Boolean(entry.inBossCave)};
@@ -1300,9 +1301,11 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     if(!portal||this.mapTransitioning)return;
     if(Phaser.Math.Distance.Between(this.player.x,this.player.y,portal.x,portal.y)>160){this.showCombatMessage("Chegue mais perto do portal para viajar.");return;}
     this.mapTransitioning=true;this.player.setVelocity(0,0);this.showCombatMessage("Atravessando o portal...");
+    const loading=document.getElementById("game-loading");
+    if(loading){loading.classList.remove("is-hidden");const p=loading.querySelector("p"),small=loading.querySelector("small");if(p)p.textContent="Viajando para "+portal.label+"...";if(small)small.textContent="Preparando a próxima região";}
     const result=await window.AetheriaBackend?.changeMap?.(portal.target,portal.targetX,portal.targetY);
-    if(!result?.ok){this.mapTransitioning=false;this.showCombatMessage(result?.message||"Não foi possível viajar agora.");return;}
-    this.scene.restart({mapId:portal.target,x:portal.targetX,y:portal.targetY,inBossCave:Boolean(portal.inBossCave),weaponKey:this.weaponKey,appearance:this.playerAppearance,progress:{level:this.playerLevel,hp:this.playerHp,max_hp:this.playerMaxHp,xp:this.playerXp}});
+    if(!result?.ok){this.mapTransitioning=false;if(loading){loading.classList.add("is-hidden");const p=loading.querySelector("p"),small=loading.querySelector("small");if(p)p.textContent="Preparando o mundo...";if(small)small.textContent="Carregando cenário e aventureiros";}this.showCombatMessage(result?.message||"Não foi possível viajar agora.");return;}
+    this.scene.restart({mapId:portal.target,x:portal.targetX,y:portal.targetY,inBossCave:Boolean(portal.inBossCave),weaponKey:this.weaponKey,appearance:this.playerAppearance,equipment:{...this.equippedItems},progress:{level:this.playerLevel,hp:this.playerHp,max_hp:this.playerMaxHp,xp:this.playerXp}});
   }
   isInArena(x,y){if(this.mapId!=="aetheria-village")return false;
     return x>=31*TILE+16 && x<=42*TILE+16
