@@ -343,6 +343,7 @@
       defeat_y: Number(defeatPosition?.y)
     });
     if (result?.ok && result.character) window.AetheriaWorld?.loadProgress?.(result.character);
+    if (result?.ok) await loadInventory();
     return result;
   }
 
@@ -674,6 +675,7 @@
       return { ok: false, message: data?.message || error?.message };
     }
     state.inventoryData = data;
+    if(state.character)state.character={...state.character,gold:Number(data.gold)||0};
     renderInventoryPanel(data);
     const equippedWeapon = (data.equipment || []).find((entry) => entry.slot === "weapon")?.item_key || "wooden_sword";
     window.AetheriaWorld?.setWeapon?.(equippedWeapon);
