@@ -743,13 +743,13 @@
   function openWeaponShop() {
     if(!state.character)return;
     const panel=$("weapon-shop-panel");if(panel)panel.hidden=false;
-    window.AetheriaWorld?.setInventoryOpen?.(true);
+    window.AetheriaWorld?.setWeaponShopOpen?.(true);
     loadWeaponShop();
   }
 
   function closeWeaponShop() {
     const panel=$("weapon-shop-panel");if(panel)panel.hidden=true;
-    window.AetheriaWorld?.setInventoryOpen?.(false);
+    window.AetheriaWorld?.setWeaponShopOpen?.(false);
   }
 
   function openInventory() {
