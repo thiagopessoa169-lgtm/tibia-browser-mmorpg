@@ -574,7 +574,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
   setEquippedWeapon(weaponKey){
     this.weaponKey=WEAPON_STATS[weaponKey]?weaponKey:"wooden_sword";
     const texture=WEAPON_STATS[this.weaponKey].texture;
-    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true).setScale(.54).setAngle(this.player?.flipX?204:-24);
+    if(this.weaponSprite?.active)this.weaponSprite.setTexture(texture).setVisible(true).setScale(.54).setAngle(this.player?.flipX?24:-24);
   }
   playPlayerAttack(time,target){
     const weapon=WEAPON_STATS[this.weaponKey]||WEAPON_STATS.wooden_sword;
@@ -587,7 +587,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     if(this.weaponSprite?.active){
       const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y;this.weaponSprite.setVisible(true).setPosition(handX,handY).setFlipX(dir<0).setOrigin(.5,1);
       this.tweens.killTweensOf(this.weaponSprite);
-      const startAngle=dir<0?24:-24,swingAngle=weapon.magic?(dir<0?35:-35):(dir<0?55:-55);this.weaponSprite.setAngle(startAngle).setScale(.54);this.tweens.add({targets:this.weaponSprite,angle:swingAngle,y:handY-3,scale:weapon.magic?.64:.68,duration:Math.min(weapon.cooldown*.48,300),yoyo:true,ease:"Cubic.easeOut",onComplete:()=>{if(this.weaponSprite?.active)this.weaponSprite.setAngle(startAngle).setScale(.54);}});
+      const startAngle=dir<0?24:-24;const swingByKey={wooden_sword:58,iron_sword:68,greatsword:112,oak_staff:42,twin_daggers:82,battle_axe:105,rune_staff:52};const swing=(swingByKey[this.weaponKey]||58)*dir;this.weaponSprite.setAngle(startAngle).setScale(.54);this.tweens.add({targets:this.weaponSprite,angle:swing,y:handY-(this.weaponKey==="greatsword"||this.weaponKey==="battle_axe"?7:3),scale:weapon.magic?.66:this.weaponKey==="greatsword"?.74:.68,duration:Math.min(weapon.cooldown*(this.weaponKey==="twin_daggers"?.32:.48),360),yoyo:true,ease:this.weaponKey==="greatsword"||this.weaponKey==="battle_axe"?"Back.easeOut":"Cubic.easeOut",onComplete:()=>{if(this.weaponSprite?.active)this.weaponSprite.setAngle(startAngle).setScale(.54);}});
     }
     if(weapon.magic){
       const orb=this.add.circle(this.player.x+dir*15,this.player.y-7,6,powerStrike?0xf1d5ff:weapon.color,.95).setStrokeStyle(2,0xffffff,.9).setDepth(this.player.y+55);
@@ -625,6 +625,18 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       this.tweens.add({targets:monster,scaleX:baseScaleX*1.2,scaleY:baseScaleY*.82,angle:dir*28,x:monster.x+dir*10,duration:170,yoyo:true,ease:"Cubic.easeOut",onComplete:finish});
       const thorns=this.add.star(monster.x+dir*18,monster.y-8,5,4,12,0xc5a66a,.9).setDepth(monster.y+62);
       this.tweens.add({targets:thorns,angle:dir*145,scale:2.3,alpha:0,duration:300,onComplete:()=>thorns.destroy()});
+    }else if(monster.enemyType==="slime"){
+      this.tweens.add({targets:monster,scaleX:baseScaleX*1.42,scaleY:baseScaleY*.58,x:monster.x+dir*9,duration:150,yoyo:true,ease:"Back.easeOut",onComplete:finish});
+      const glob=this.add.circle(monster.x+dir*18,monster.y-4,7,0x9bcb6b,.8).setStrokeStyle(2,0xd7f2a4,.9).setDepth(monster.y+60);
+      this.tweens.add({targets:glob,x:this.player.x,y:this.player.y,scale:1.7,alpha:0,duration:240,onComplete:()=>glob.destroy()});
+    }else if(monster.enemyType==="stone-sentinel"){
+      this.tweens.add({targets:monster,angle:dir*12,scaleX:baseScaleX*1.1,scaleY:baseScaleY*.9,y:monster.y-8,duration:310,yoyo:true,hold:100,ease:"Cubic.easeIn",onComplete:finish});
+      const crack=this.add.line(monster.x,monster.y+9,monster.x-15,monster.y+14,monster.x+15,monster.y+14,0xc4d1c1,.9).setLineWidth(4).setDepth(monster.y+58);
+      this.tweens.add({targets:crack,alpha:0,scaleX:1.8,duration:360,onComplete:()=>crack.destroy()});
+    }else if(monster.enemyType==="rune-wisp"){
+      this.tweens.add({targets:monster,scaleX:baseScaleX*.78,scaleY:baseScaleY*1.18,angle:dir*25,alpha:.55,duration:210,yoyo:true,ease:"Sine.easeInOut",onComplete:finish});
+      const bolt=this.add.circle(monster.x,monster.y,7,0x85e9df,.9).setStrokeStyle(3,0xd8fff5,.95).setDepth(monster.y+60);
+      this.tweens.add({targets:bolt,x:this.player.x,y:this.player.y,scale:2.2,alpha:0,duration:300,onComplete:()=>bolt.destroy()});
     }else{
       this.tweens.add({targets:monster,angle:baseAngle+dir*16,scaleX:baseScaleX*1.18,scaleY:baseScaleY*.88,duration:160,yoyo:true,ease:"Quad.easeOut",onComplete:finish});
       const slash=this.add.line(monster.x,monster.y-5,monster.x,monster.y-5,this.player.x,this.player.y,0xff9876,.9).setLineWidth(3).setDepth(monster.y+60);
