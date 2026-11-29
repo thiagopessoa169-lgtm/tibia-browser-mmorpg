@@ -582,12 +582,20 @@
     guardian_core: { name: "Núcleo do Guardião", type: "Material", description: "Núcleo mineral recuperado das criaturas das ruínas." },
     runic_mantle: { name: "Manto rúnico", type: "Equipamento · Corpo", description: "Manto tecido com símbolos antigos de Elyndor.", action: "equip", actionLabel: "Equipar" },
     stoneguard_boots: { name: "Botas do Guardião", type: "Equipamento · Pés", description: "Botas reforçadas com placas de pedra rúnica.", action: "equip", actionLabel: "Equipar" },
-    elyndor_sigil: { name: "Selo de Elyndor", type: "Equipamento · Amuleto", description: "Selo antigo concedido após a queda do Guardião.", action: "equip", actionLabel: "Equipar" }
+    elyndor_sigil: { name: "Selo de Elyndor", type: "Equipamento · Amuleto", description: "Selo antigo concedido após a queda do Guardião.", action: "equip", actionLabel: "Equipar" },
+    wooden_sword: {"name":"Espada de Madeira","type":"Arma · Espada","description":"Arma inicial equilibrada · 22 de dano.","action":"equip_weapon","actionLabel":"Equipar"},
+    iron_sword: {"name":"Espada de Ferro","type":"Arma · Espada","description":"Lâmina confiável · 42 de dano.","action":"equip_weapon","actionLabel":"Equipar"},
+    greatsword: {"name":"Espadão do Colosso","type":"Arma · Espadão","description":"Golpe pesado e amplo · 76 de dano.","action":"equip_weapon","actionLabel":"Equipar"},
+    oak_staff: {"name":"Cajado de Carvalho","type":"Arma · Cajado","description":"Projétil arcano de médio alcance · 34 de dano.","action":"equip_weapon","actionLabel":"Equipar"},
+    twin_daggers: {"name":"Adagas Gêmeas","type":"Arma · Adagas","description":"Ataques muito rápidos · 28 de dano.","action":"equip_weapon","actionLabel":"Equipar"},
+    battle_axe: {"name":"Machado de Batalha","type":"Arma · Machado","description":"Impacto forte · 62 de dano.","action":"equip_weapon","actionLabel":"Equipar"},
+    rune_staff: {"name":"Cajado Rúnico","type":"Arma · Cajado","description":"Energia antiga e poder elevado · 88 de dano.","action":"equip_weapon","actionLabel":"Equipar"}
   };
   const EQUIPMENT_SLOTS = [
     { key: "body", label: "Corpo" },
     { key: "feet", label: "Pés" },
-    { key: "amulet", label: "Amuleto" }
+    { key: "amulet", label: "Amuleto" },
+    { key: "weapon", label: "Arma equipada" }
   ];
 
   function renderInventoryPanel(data) {
@@ -599,7 +607,7 @@
     equipmentList.replaceChildren();
     const items = Array.isArray(data?.inventory) ? data.inventory : [];
     const total = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
-    if (capacity) capacity.textContent = total + " / 20 itens";
+    if (capacity) capacity.textContent = total + " / 20 itens · " + Number(data?.gold || 0) + " moedas de ouro";
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "inventory-empty";
@@ -667,6 +675,8 @@
     }
     state.inventoryData = data;
     renderInventoryPanel(data);
+    const equippedWeapon = (data.equipment || []).find((entry) => entry.slot === "weapon")?.item_key || "wooden_sword";
+    window.AetheriaWorld?.setWeapon?.(equippedWeapon);
     return data;
   }
 
@@ -695,7 +705,51 @@
       window.AetheriaWorld?.showMessage?.("Equipamento atualizado.");
     } else if (action === "unequip") {
       window.AetheriaWorld?.showMessage?.("Equipamento guardado na bolsa.");
+    } else if (action === "buy_weapon") {
+      window.AetheriaWorld?.showMessage?.("Arma comprada! Ela está na sua bolsa.");
+    } else if (action === "equip_weapon") {
+      window.AetheriaWorld?.showMessage?.("Arma equipada: " + (INVENTORY_ITEMS[itemKey]?.name || itemKey) + ".");
     }
+    await loadInventory();
+    if (!$("weapon-shop-panel")?.hidden) await loadWeaponShop();
+  }
+
+  const WEAPON_SHOP = [
+    {key:"iron_sword",price:120,damage:42,speed:"Média",range:72,style:"Corte equilibrado"},
+    {key:"greatsword",price:310,damage:76,speed:"Lenta",range:96,style:"Impacto amplo"},
+    {key:"oak_staff",price:150,damage:34,speed:"Média",range:132,style:"Projétil arcano"},
+    {key:"twin_daggers",price:180,damage:28,speed:"Muito rápida",range:58,style:"Combo veloz"},
+    {key:"battle_axe",price:240,damage:62,speed:"Lenta",range:84,style:"Golpe pesado"},
+    {key:"rune_staff",price:430,damage:88,speed:"Média",range:145,style:"Explosão rúnica"}
+  ];
+
+  async function loadWeaponShop() {
+    const list=$("weapon-shop-list"),goldLabel=$("weapon-shop-gold");
+    if(!list||!state.character)return;
+    const {data,error}=await state.client.functions.invoke("inventory-action",{body:{action:"list",character_id:state.character.id}});
+    if(error||!data?.ok){list.textContent="Não foi possível carregar a loja.";return;}
+    if(goldLabel)goldLabel.textContent=Number(data.gold||0)+" moedas de ouro";
+    list.replaceChildren();
+    WEAPON_SHOP.forEach((weapon)=>{
+      const card=document.createElement("article");card.className="weapon-shop-card";
+      const title=document.createElement("strong");title.textContent=INVENTORY_ITEMS[weapon.key].name;
+      const detail=document.createElement("small");detail.textContent=weapon.style+" · "+weapon.damage+" dano · "+weapon.speed+" · alcance "+weapon.range;
+      const buy=document.createElement("button");buy.type="button";buy.className="inventory-action";buy.textContent="Comprar · "+weapon.price+" ouro";
+      buy.addEventListener("click",()=>performInventoryAction("buy_weapon",weapon.key));
+      card.append(title,detail,buy);list.append(card);
+    });
+  }
+
+  function openWeaponShop() {
+    if(!state.character)return;
+    const panel=$("weapon-shop-panel");if(panel)panel.hidden=false;
+    window.AetheriaWorld?.setInventoryOpen?.(true);
+    loadWeaponShop();
+  }
+
+  function closeWeaponShop() {
+    const panel=$("weapon-shop-panel");if(panel)panel.hidden=true;
+    window.AetheriaWorld?.setInventoryOpen?.(false);
   }
 
   function openInventory() {
@@ -757,6 +811,7 @@
       event.stopPropagation();
       closeInventory();
     });
+    $("weapon-shop-close")?.addEventListener("click",closeWeaponShop);
     $("inventory-panel")?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-inventory-action]");
       if (!button || button.disabled) return;
@@ -814,6 +869,8 @@
     getQuestState,
     openInventory,
     closeInventory,
+    openWeaponShop,
+    closeWeaponShop,
     isOnline: () => state.connected
   };
   document.addEventListener("DOMContentLoaded", init);
