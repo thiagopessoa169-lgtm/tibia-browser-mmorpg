@@ -504,6 +504,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       building.setData("shadow",base);
     });
     props.forEach(([x,y,key])=>{
+      if(buildingSets.some(([bx,by])=>Math.abs(bx-x)<3&&Math.abs(by-y)<3))return;
       const px=x*TILE+16,py=y*TILE+16;
       this.add.ellipse(px+3,py+12,key==="tree"?35:27,key==="tree"?12:8,0x101b20,.22).setDepth(py-2);
       const obj=this.add.image(px,py,key).setDepth(py+20);
