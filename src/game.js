@@ -206,6 +206,53 @@ class WorldScene extends Phaser.Scene {
     g.fillStyle(0x9b9b83,1);g.fillRect(5,5,22,5);g.fillRect(9,9,14,3);
     g.fillStyle(0x485b55,1);g.fillRect(10,13,12,16);g.fillStyle(0x9ce9df,.55);g.fillRect(13,14,6,12);
     g.generateTexture("ruin-arch",32,32);
+    // Arte aprimorada dos monstros e do Guardião: texturas únicas, sem substituir texturas em uso.
+    const paintVisual=(key,w,h,paint)=>{
+      if(this.textures.exists(key))return;
+      const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+      const c=canvas.getContext("2d");paint(c,w,h);this.textures.addCanvas(key,canvas);
+    };
+    paintVisual("slime-visual",96,72,(c)=>{
+      c.fillStyle="rgba(8,20,15,.3)";c.beginPath();c.ellipse(48,64,34,6,0,0,Math.PI*2);c.fill();
+      const grad=c.createRadialGradient(32,20,3,48,39,39);grad.addColorStop(0,"#e3f4ad");grad.addColorStop(.48,"#91c56b");grad.addColorStop(1,"#416b4a");
+      c.fillStyle=grad;c.beginPath();c.moveTo(12,55);c.quadraticCurveTo(4,31,25,17);c.quadraticCurveTo(47,2,69,17);c.quadraticCurveTo(92,31,84,55);c.quadraticCurveTo(72,68,48,66);c.quadraticCurveTo(22,68,12,55);c.fill();c.strokeStyle="#31583b";c.lineWidth=3;c.stroke();
+      c.fillStyle="rgba(255,255,220,.45)";c.beginPath();c.ellipse(31,23,10,5,-.5,0,Math.PI*2);c.fill();
+      c.fillStyle="#fff4d8";c.beginPath();c.ellipse(35,40,7,9,0,0,Math.PI*2);c.ellipse(61,40,7,9,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#263d30";c.beginPath();c.arc(37,42,3.4,0,Math.PI*2);c.arc(59,42,3.4,0,Math.PI*2);c.fill();
+      c.strokeStyle="#36563c";c.lineWidth=2;c.beginPath();c.arc(48,49,6,.2,Math.PI-.2);c.stroke();
+    });
+    paintVisual("stone-sentinel-visual",96,112,(c)=>{
+      c.fillStyle="rgba(4,12,14,.4)";c.beginPath();c.ellipse(48,103,34,7,0,0,Math.PI*2);c.fill();
+      const grad=c.createLinearGradient(15,15,80,100);grad.addColorStop(0,"#c1c9bb");grad.addColorStop(.5,"#778b82");grad.addColorStop(1,"#344b4a");
+      c.fillStyle=grad;c.beginPath();c.moveTo(25,31);c.lineTo(15,48);c.lineTo(21,88);c.lineTo(35,99);c.lineTo(63,99);c.lineTo(78,86);c.lineTo(82,46);c.lineTo(69,29);c.closePath();c.fill();c.strokeStyle="#304543";c.lineWidth=4;c.stroke();
+      c.fillStyle="#596f68";c.beginPath();c.moveTo(25,35);c.lineTo(33,17);c.lineTo(48,26);c.lineTo(62,15);c.lineTo(73,36);c.lineTo(68,61);c.lineTo(28,61);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#263d40";c.fillRect(29,42,13,9);c.fillRect(54,42,13,9);
+      c.shadowColor="#a9f4dd";c.shadowBlur=12;c.fillStyle="#b6ffdf";c.fillRect(32,44,7,4);c.fillRect(57,44,7,4);c.shadowBlur=0;
+      c.fillStyle="#4b625e";c.beginPath();c.moveTo(20,60);c.lineTo(8,76);c.lineTo(19,91);c.lineTo(34,78);c.closePath();c.fill();c.beginPath();c.moveTo(76,60);c.lineTo(88,76);c.lineTo(77,91);c.lineTo(62,78);c.closePath();c.fill();
+      c.fillStyle="#344744";c.fillRect(31,84,13,17);c.fillRect(52,84,13,17);
+    });
+    paintVisual("rune-wisp-visual",88,104,(c)=>{
+      c.fillStyle="rgba(23,90,99,.2)";c.beginPath();c.ellipse(44,91,25,7,0,0,Math.PI*2);c.fill();
+      c.shadowColor="#64e6df";c.shadowBlur=18;c.fillStyle="rgba(70,203,198,.22)";c.beginPath();c.arc(44,48,34,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      c.fillStyle="#286d78";c.beginPath();c.moveTo(44,4);c.lineTo(76,40);c.lineTo(65,75);c.lineTo(44,91);c.lineTo(23,75);c.lineTo(12,40);c.closePath();c.fill();c.strokeStyle="#a1f4e5";c.lineWidth=3;c.stroke();
+      const core=c.createRadialGradient(33,29,2,44,48,28);core.addColorStop(0,"#f4fff0");core.addColorStop(.4,"#a4f6dc");core.addColorStop(1,"#42aab2");
+      c.fillStyle=core;c.beginPath();c.ellipse(44,48,20,29,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#17434c";c.beginPath();c.ellipse(36,47,3,5,0,0,Math.PI*2);c.ellipse(52,47,3,5,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#b8fff0";[[14,24],[74,61],[20,76],[68,15]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,2.5,0,Math.PI*2);c.fill();});
+    });
+    paintVisual("elyndor-guardian-visual",160,176,(c)=>{
+      c.fillStyle="rgba(3,13,17,.45)";c.beginPath();c.ellipse(80,164,53,8,0,0,Math.PI*2);c.fill();
+      c.shadowColor="#63e2d1";c.shadowBlur=20;c.fillStyle="rgba(64,190,177,.16)";c.beginPath();c.arc(80,82,65,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      const armor=c.createLinearGradient(25,40,135,150);armor.addColorStop(0,"#c1d0bd");armor.addColorStop(.45,"#6d8982");armor.addColorStop(1,"#263f45");
+      c.fillStyle=armor;c.beginPath();c.moveTo(54,48);c.lineTo(27,67);c.lineTo(13,126);c.lineTo(43,151);c.lineTo(80,164);c.lineTo(117,151);c.lineTo(147,126);c.lineTo(133,67);c.lineTo(106,48);c.closePath();c.fill();c.strokeStyle="#1c3b40";c.lineWidth=5;c.stroke();
+      c.fillStyle="#3d6263";c.beginPath();c.moveTo(49,65);c.lineTo(80,54);c.lineTo(111,65);c.lineTo(103,121);c.lineTo(80,143);c.lineTo(57,121);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#a7b8a8";c.beginPath();c.moveTo(29,62);c.lineTo(9,42);c.lineTo(23,24);c.lineTo(55,45);c.lineTo(56,70);c.closePath();c.fill();c.stroke();
+      c.beginPath();c.moveTo(131,62);c.lineTo(151,42);c.lineTo(137,24);c.lineTo(105,45);c.lineTo(104,70);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#607b76";c.beginPath();c.moveTo(51,25);c.lineTo(61,8);c.lineTo(73,19);c.lineTo(80,2);c.lineTo(89,19);c.lineTo(101,8);c.lineTo(109,27);c.lineTo(102,59);c.lineTo(80,70);c.lineTo(58,59);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#203c43";c.fillRect(58,34,44,20);c.shadowColor="#ffb66b";c.shadowBlur=14;c.fillStyle="#ffcc83";c.fillRect(65,40,9,4);c.fillRect(86,40,9,4);c.shadowBlur=0;
+      c.fillStyle="#67d8ca";c.beginPath();c.moveTo(80,61);c.lineTo(91,83);c.lineTo(80,103);c.lineTo(69,83);c.closePath();c.fill();
+      c.fillStyle="#263c42";c.fillRect(48,126,24,35);c.fillRect(88,126,24,35);c.fillStyle="#aab9a8";c.fillRect(42,151,32,11);c.fillRect(86,151,32,11);
+    });
     g.destroy();
   }
   drawGround(){
@@ -273,7 +320,7 @@ class WorldScene extends Phaser.Scene {
         ctx.beginPath();ctx.ellipse(x,y,radius*1.7,radius,rand()*Math.PI,0,Math.PI*2);ctx.fill();
       }
       // Textura granulada discreta para dar escala e quebrar a aparência chapada.
-      for(let i=0;i<6200;i++){
+      for(let i=0;i<(this.mapId==="bosque-antigo"?2600:4200);i++){
         const x=rand()*WORLD_W,y=rand()*WORLD_H;
         ctx.fillStyle=this.mapId==="ruinas-elyndor"?"rgba(225,220,190,.10)":"rgba(232,237,190,.12)";
         ctx.fillRect(x,y,1+rand()*2,1+rand()*2);
@@ -363,7 +410,16 @@ class WorldScene extends Phaser.Scene {
         poly([[24,40],[64,13],[104,40],[96,48],[64,28],[32,48]],"#777f73");
         c.fillStyle="#273b3a";c.fillRect(53,61,22,29);c.fillStyle="#8bd9ce";c.fillRect(59,65,10,15);
       }
-      c.strokeStyle="rgba(255,239,196,.2)";c.lineWidth=2;c.beginPath();c.moveTo(19,44);c.lineTo(64,17);c.lineTo(108,44);c.stroke();
+      // Acabamento final nas fachadas: telhas marcadas, vigas, molduras e detalhes de madeira.
+      if(["house","inn","smith","hut","shop","bakery","apothecary","tailor"].includes(kind)){
+        c.strokeStyle="rgba(255,218,164,.42)";c.lineWidth=1.4;
+        for(let row=0;row<4;row++){const yy=17+row*7;c.beginPath();c.moveTo(25-row*3,yy+17);c.lineTo(64,yy-7);c.lineTo(103+row*3,yy+17);c.stroke();}
+        c.strokeStyle="rgba(45,31,27,.42)";c.lineWidth=1;
+        for(let row=0;row<3;row++){c.beginPath();c.moveTo(35-row*3,18+row*7);c.lineTo(35-row*3,25+row*7);c.moveTo(93+row*3,18+row*7);c.lineTo(93+row*3,25+row*7);c.stroke();}
+        c.strokeStyle="#49372d";c.lineWidth=3;c.beginPath();c.moveTo(20,50);c.lineTo(20,86);c.moveTo(108,50);c.lineTo(108,86);c.stroke();
+        c.fillStyle="rgba(255,229,184,.22)";c.fillRect(23,87,38,2);
+      }
+      c.strokeStyle="rgba(255,239,196,.28)";c.lineWidth=2;c.beginPath();c.moveTo(19,44);c.lineTo(64,17);c.lineTo(108,44);c.stroke();
       this.textures.addCanvas(key,canvas);
     };
     const buildingSets=this.mapId==="aetheria-village"?[
@@ -400,7 +456,7 @@ class WorldScene extends Phaser.Scene {
     // Pontos de vida: arbustos, flores, cogumelos e lanternas variam a silhueta do cenário.
     let decorSeed=this.mapId==="bosque-antigo"?771:this.mapId==="ruinas-elyndor"?338:119;
     const decorRand=()=>{decorSeed=(decorSeed*48271)%2147483647;return(decorSeed-1)/2147483646;};
-    for(let i=0;i<105;i++){
+    for(let i=0;i<(this.mapId==="bosque-antigo"?58:this.mapId==="ruinas-elyndor"?72:85);i++){
       const tx=3+Math.floor(decorRand()*(MAP_W-6)),ty=4+Math.floor(decorRand()*(MAP_H-8));
       if((ty>=22&&ty<=26)||(tx>=34&&tx<=38))continue;
       const px=tx*TILE+8+decorRand()*16,py=ty*TILE+8+decorRand()*16;
@@ -496,7 +552,8 @@ class WorldScene extends Phaser.Scene {
     });
   }
   updateVillagers(time){
-    if(!this.villagers)return;
+    if(!this.villagers||time<(this.nextVillagerUpdateAt||0))return;
+    this.nextVillagerUpdateAt=time+80;
     this.villagers.getChildren().forEach((npc)=>{
       if(!npc.active)return;
       if(this.dialogueOpen){npc.setVelocity(0,0);}
@@ -767,6 +824,9 @@ class WorldScene extends Phaser.Scene {
   }
   spawnMonster(spawn,index){
     const monster=this.monsters.create(spawn.x,spawn.y,spawn.texture||"slime");
+    const visualKey=spawn.texture==="stone-sentinel"?"stone-sentinel-visual":spawn.texture==="rune-wisp"?"rune-wisp-visual":"slime-visual";
+    monster.setTexture(visualKey).setDisplaySize(spawn.texture==="stone-sentinel"?72:spawn.texture==="rune-wisp"?62:62,spawn.texture==="stone-sentinel"?84:spawn.texture==="rune-wisp"?76:50);
+    monster.visualWidth=spawn.texture==="stone-sentinel"?72:62;monster.visualHeight=spawn.texture==="stone-sentinel"?84:spawn.texture==="rune-wisp"?76:50;
     monster.setDepth(monster.y+25).setCollideWorldBounds(true);
     monster.body.setSize(24,18).setOffset(4,12);
     monster.hp=spawn.hp||70;monster.maxHp=monster.hp;monster.speed=spawn.speed||(this.mapId==="bosque-antigo"?68:58);monster.aggroRange=spawn.aggro||210;monster.xpReward=spawn.xp||25;monster.attackDamage=spawn.damage||7;monster.questTracked=Boolean(spawn.questTracked);monster.regionId=this.mapId;monster.enemyType=spawn.texture||"slime";if(spawn.tint)monster.setTint(spawn.tint);
@@ -783,8 +843,7 @@ class WorldScene extends Phaser.Scene {
   createRegionalBoss(){
     const x=36*TILE+16,y=24*TILE+16;
     this.regionalBoss={x,y,hp:2400,maxHp:2400,phase:1,defeated:false,nextAttackAt:0,attackPending:false,syncAt:0,syncInFlight:false};
-    const boss=this.add.image(x,y,"elyndor-guardian").setScale(1.55).setDepth(y+35);
-    boss.setTint(0xc5d6ce);
+    const boss=this.add.image(x,y,"elyndor-guardian-visual").setDisplaySize(140,154).setDepth(y+35);
     this.regionalBoss.sprite=boss;
     this.regionalBoss.aura=this.add.circle(x,y,48,0x4aa69e,.08).setStrokeStyle(3,0x8be1d1,.7).setDepth(y+1);
     this.regionalBoss.nameLabel=this.add.text(x,y-62,"GUARDIÃO DE ELYNDOR",{fontFamily:"Georgia,serif",fontSize:"13px",color:"#e4f2df",stroke:"#18292b",strokeThickness:4,letterSpacing:1}).setOrigin(.5).setDepth(y+70);
@@ -1158,7 +1217,6 @@ class WorldScene extends Phaser.Scene {
         else monster.setVelocity(0,0);
       }
       monster.setDepth(monster.y+25);
-
     });
   }
   updateRemotePlayer(data){
@@ -1229,7 +1287,22 @@ class WorldScene extends Phaser.Scene {
       remote.label.setPosition(nextX, nextY - 28).setDepth(nextY + 50);
     }
     // Mantém barras e nomes alinhados ao movimento físico dos monstros em todos os frames.
-    if(this.monsters) this.monsters.getChildren().forEach(monster=>this.drawMonsterBar(monster));
+    if(this.monsters) this.monsters.getChildren().forEach(monster=>{
+      this.drawMonsterBar(monster);
+      if(!monster.active)return;
+      const phase=time/(monster.enemyType==="rune-wisp"?360:520)+(monster.spawnIndex||0)*1.4;
+      if(monster.enemyType==="rune-wisp"){
+        const pulse=1+Math.sin(phase)*.025;
+        monster.setDisplaySize(monster.visualWidth*pulse,monster.visualHeight*(2-pulse));
+        monster.setAngle(Math.sin(phase*.7)*4);
+      }else if(monster.enemyType==="stone-sentinel"){
+        monster.setDisplaySize(monster.visualWidth,monster.visualHeight);
+        monster.setAngle(Math.sin(phase*.25)*.8);
+      }else{
+        const squash=1+Math.sin(phase)*.035;
+        monster.setDisplaySize(monster.visualWidth*squash,monster.visualHeight/squash);
+      }
+    });
     if(this.regionalBoss&&!this.regionalBoss.defeated){
       const boss=this.regionalBoss;
       boss.sprite.setDepth(boss.sprite.y+35);
