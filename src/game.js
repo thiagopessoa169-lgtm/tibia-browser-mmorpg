@@ -46,7 +46,7 @@ class WorldScene extends Phaser.Scene {
     this.mapId=["bosque-antigo","ruinas-elyndor"].includes(data.mapId)?data.mapId:"aetheria-village";
     this.inBossCave=Boolean(data.inBossCave)&&this.mapId==="ruinas-elyndor";
     this.mapTransitioning=false;
-    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createPlayer(data.appearance,data.equipment||{}); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
+    this.createTextures(); this.createWeaponTextures(); this.createEquipmentTextures(); this.drawWorld(); this.createAmbientAtmosphere(); this.createPlayer(data.appearance,data.equipment||{}); if(Number.isFinite(data.x)&&Number.isFinite(data.y))this.player.setPosition(data.x,data.y); this.setEquippedWeapon(data.weaponKey||"wooden_sword"); if(this.inBossCave){this.villagers=this.physics.add.group();this.herbNodes=[];this.runeNodes=[];}else{this.createVillagers();this.createHerbNodes();this.createRuneNodes();} this.createMonsters(); this.createPortals();
     this.cameras.main.setBounds(0,0,WORLD_W,WORLD_H);
     this.cameras.main.startFollow(this.player,true,.085,.085); this.setCameraZoom(1.25);
     const zoomIn=document.getElementById("zoom-in"),zoomOut=document.getElementById("zoom-out");
@@ -319,6 +319,26 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     });
     g.destroy();
   }
+  createAmbientAtmosphere(){
+    // Pequenos pontos de luz dão escala e movimento ao cenário sem competir com a ação.
+    const seedBase=this.mapId==="bosque-antigo"?731:this.mapId==="ruinas-elyndor"?193:419;
+    let seed=seedBase;
+    const rand=()=>{seed=(seed*48271)%2147483647;return(seed-1)/2147483646;};
+    const palette=this.mapId==="ruinas-elyndor"?[0x9bded0,0xb8c8a0]:this.mapId==="bosque-antigo"?[0xd8e99a,0xb4d8a4]:[0xffe4a0,0xc4e8b0];
+    const motes=this.add.group();
+    for(let i=0;i<22;i++){
+      const x=rand()*WORLD_W,y=rand()*WORLD_H;
+      const radius=1.1+rand()*1.8;
+      const mote=this.add.circle(x,y,radius,palette[i%palette.length],.18+rand()*.2).setDepth(y+2);
+      motes.add(mote);
+      this.tweens.add({targets:mote,y:y-7-rand()*12,alpha:.05+rand()*.2,scale:1.35,duration:2300+rand()*2600,delay:rand()*1800,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+    }
+    this.ambientMotes=motes;
+    // Vinheta de luz muito suave acompanha a região, sem escurecer a área jogável.
+    const tint=this.mapId==="ruinas-elyndor"?0x8bc9c1:this.mapId==="bosque-antigo"?0x9acb83:0xe5d59a;
+    const glow=this.add.circle(36*TILE+16,24*TILE+16,250,tint,.035).setDepth(-850);
+    this.tweens.add({targets:glow,alpha:.055,scale:1.08,duration:4200,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+  }
   drawGround(){
     if(this.inBossCave){const key="ground-elyndor-cave";if(!this.textures.exists(key)){const canvas=document.createElement("canvas");canvas.width=WORLD_W;canvas.height=WORLD_H;const ctx=canvas.getContext("2d",{alpha:false});const base=ctx.createLinearGradient(0,0,WORLD_W,WORLD_H);base.addColorStop(0,"#172528");base.addColorStop(.5,"#293b3b");base.addColorStop(1,"#101a20");ctx.fillStyle=base;ctx.fillRect(0,0,WORLD_W,WORLD_H);let seed=8417;const rand=()=>{seed=(seed*48271)%2147483647;return(seed-1)/2147483646;};for(let i=0;i<2600;i++){const x=rand()*WORLD_W,y=rand()*WORLD_H,r=2+rand()*17;ctx.fillStyle=rand()>.5?"rgba(151,171,153,.10)":"rgba(3,12,16,.24)";ctx.beginPath();ctx.ellipse(x,y,r*1.6,r,rand()*Math.PI,0,Math.PI*2);ctx.fill();}const glow=ctx.createRadialGradient(36*TILE+16,34*TILE+16,30,36*TILE+16,34*TILE+16,330);glow.addColorStop(0,"rgba(74,183,164,.19)");glow.addColorStop(1,"rgba(4,12,17,.5)");ctx.fillStyle=glow;ctx.fillRect(0,0,WORLD_W,WORLD_H);this.textures.addCanvas(key,canvas);}this.add.image(0,0,key).setOrigin(0).setDepth(-1000);return;}
     const key="ground-"+this.mapId;
@@ -389,6 +409,23 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         const x=rand()*WORLD_W,y=rand()*WORLD_H;
         ctx.fillStyle=this.mapId==="ruinas-elyndor"?"rgba(225,220,190,.10)":"rgba(232,237,190,.12)";
         ctx.fillRect(x,y,1+rand()*2,1+rand()*2);
+      }
+      // Pequenos detalhes orgânicos e marcas de material quebram a repetição do piso.
+      const detailCount=this.mapId==="bosque-antigo"?1250:900;
+      for(let i=0;i<detailCount;i++){
+        const x=rand()*WORLD_W,y=rand()*WORLD_H;
+        const onRoad=(y>23*TILE&&y<26*TILE)||(x>35*TILE&&x<38*TILE);
+        if(onRoad&&rand()>.18)continue;
+        if(this.mapId==="ruinas-elyndor"){
+          ctx.save();ctx.translate(x,y);ctx.rotate(rand()*Math.PI);
+          ctx.strokeStyle=rand()>.5?"rgba(222,218,190,.16)":"rgba(25,39,42,.2)";
+          ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(2+rand()*5,1+rand()*3);ctx.stroke();ctx.restore();
+        }else if(rand()>.28){
+          const shade=rand()>.5?"rgba(19,53,31,.28)":"rgba(195,211,129,.22)";
+          ctx.strokeStyle=shade;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y+3);ctx.quadraticCurveTo(x-3,y-2,x-2-rand()*3,y-5);ctx.moveTo(x+2,y+3);ctx.quadraticCurveTo(x+4,y-1,x+3+rand()*3,y-4);ctx.stroke();
+        }else{
+          ctx.fillStyle="rgba(228,215,174,.2)";ctx.beginPath();ctx.ellipse(x,y,1+rand()*2,.8+rand(),rand()*Math.PI,0,Math.PI*2);ctx.fill();
+        }
       }
       // Vinheta suave nas bordas: profundidade sem esconder caminhos ou pontos de interesse.
       const vignette=ctx.createRadialGradient(WORLD_W*.5,WORLD_H*.48,Math.min(WORLD_W,WORLD_H)*.18,WORLD_W*.5,WORLD_H*.48,WORLD_W*.76);
