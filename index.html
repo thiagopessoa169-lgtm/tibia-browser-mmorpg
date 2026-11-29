@@ -134,15 +134,21 @@ window.addEventListener("error",function(event){
   const status=screen.querySelector("p");
   const detail=screen.querySelector("small");
   if(status)status.textContent="Não foi possível iniciar o mundo.";
-  if(detail)detail.textContent="Atualize a página. Se o problema continuar, avise o organizador.";
+  const message=String(event.message||"Erro JavaScript desconhecido").slice(0,180);
+  const source=event.filename?event.filename.split("/").slice(-2).join("/"):"";
+  if(detail)detail.textContent=message+(source?" · "+source+":"+event.lineno:"");
+  console.error("[Aetheria] Falha ao iniciar o mundo:",event.error||event.message,event.filename,event.lineno,event.colno);
 });
-window.addEventListener("unhandledrejection",function(){
+window.addEventListener("unhandledrejection",function(event){
   const screen=document.getElementById("game-loading");
   if(!screen)return;
   const status=screen.querySelector("p");
   const detail=screen.querySelector("small");
-  if(status)status.textContent="Conexão instável ao preparar o mundo.";
-  if(detail)detail.textContent="Verifique a conexão e atualize a página.";
+  if(status)status.textContent="Falha ao preparar o mundo.";
+  const reason=event.reason;
+  const message=String(reason?.stack||reason?.message||reason||"Falha assíncrona desconhecida").split("\n")[0].slice(0,180);
+  if(detail)detail.textContent=message;
+  console.error("[Aetheria] Falha assíncrona ao iniciar o mundo:",reason);
 });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
