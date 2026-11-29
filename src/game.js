@@ -551,9 +551,9 @@ class WorldScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.player);
     this.tweens.add({targets:this.player,scaleX:.92,scaleY:1.08,angle:dir*7,duration:95,yoyo:true,ease:"Quad.easeOut"});
     if(this.weaponSprite?.active){
-      this.weaponSprite.setVisible(true).setPosition(this.player.x+dir*13,this.player.y+5).setFlipX(dir<0).setAngle(dir*58).setScale(weapon.magic?.62:.78);
+      const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y;this.weaponSprite.setVisible(true).setPosition(handX,handY).setFlipX(dir<0).setOrigin(.5,1);
       this.tweens.killTweensOf(this.weaponSprite);
-      this.tweens.add({targets:this.weaponSprite,angle:-dir*72,scale:weapon.magic?.82:.92,duration:Math.min(weapon.cooldown*.42,260),yoyo:true,ease:"Cubic.easeOut",onComplete:()=>this.weaponSprite?.setAngle(0)});
+      const startAngle=dir<0?204:-24,swingAngle=weapon.magic?(dir<0?145:-35):(dir<0?125:-55);this.weaponSprite.setAngle(startAngle).setScale(.54);this.tweens.add({targets:this.weaponSprite,angle:swingAngle,y:handY-3,scale:weapon.magic?.64:.68,duration:Math.min(weapon.cooldown*.48,300),yoyo:true,ease:"Cubic.easeOut",onComplete:()=>{if(this.weaponSprite?.active)this.weaponSprite.setAngle(startAngle).setScale(.54);}});
     }
     if(weapon.magic){
       const orb=this.add.circle(this.player.x+dir*15,this.player.y-7,6,powerStrike?0xf1d5ff:weapon.color,.95).setStrokeStyle(2,0xffffff,.9).setDepth(this.player.y+55);
@@ -611,7 +611,7 @@ class WorldScene extends Phaser.Scene {
   }
   createPlayer(appearance){this.playerAppearance=window.AetheriaAvatar?.sanitize?.(appearance)||appearance||window.AetheriaAvatar?.defaults;const texture=this.getAvatarTexture(this.playerAppearance);this.player=this.physics.add.sprite(36*TILE+16,24*TILE+16,texture,0);this.player.setDisplaySize(32,40).setDepth(this.player.y+30).setCollideWorldBounds(true);this.player.body.setSize(17,17).setOffset(7,19);this.player.speed=145;this.player.play(texture+"-idle");this.playerVisualKey=texture;
     this.weaponKey="wooden_sword";this.weaponCombo=0;this.playerAttackingUntil=0;
-    this.weaponSprite=this.add.image(this.player.x+13,this.player.y+5,WEAPON_STATS.wooden_sword.texture).setOrigin(.12,.82).setScale(.72).setDepth(this.player.y+34);}
+    this.weaponHandOffset={x:7.5,y:7.5};this.weaponSprite=this.add.image(this.player.x+this.weaponHandOffset.x,this.player.y+this.weaponHandOffset.y,WEAPON_STATS.wooden_sword.texture).setOrigin(.5,1).setScale(.54).setAngle(-24).setDepth(this.player.y+38);}
  
   createVillagers(){
     this.villagers=this.physics.add.group({allowGravity:false});
