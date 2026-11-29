@@ -1356,6 +1356,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       if(!monster.active)return;
       const dx=this.player.x-monster.x,dy=this.player.y-monster.y;
       const distance=Math.hypot(dx,dy)||1;
+      if(this.mapId==="bosque-antigo"&&distance>620){monster.setVelocity(0,0);if(monster.body)monster.body.enable=false;return;}if(monster.body)monster.body.enable=true;
       if(distance<(monster.aggroRange||210)){
         if(distance>29){
           monster.setVelocity(dx/distance*monster.speed,dy/distance*monster.speed);
