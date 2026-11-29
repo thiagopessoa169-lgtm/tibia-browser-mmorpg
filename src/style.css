@@ -499,3 +499,15 @@ body{
   .game-shell{border-radius:13px}
   #game canvas{filter:saturate(1.08) contrast(1.025) brightness(1.035)}
 }
+
+/* Som ambiente original e acessível: inicia somente após escolha do jogador */
+.ambient-audio-toggle{
+ position:absolute;z-index:14;left:16px;top:16px;min-height:36px;padding:7px 12px;
+ border:1px solid #d8c895;border-radius:999px;color:#fff0c7;
+ background:linear-gradient(145deg,#25483eeb,#172c30eb);font-size:10px;font-weight:800;
+ box-shadow:0 5px 16px #0006;backdrop-filter:blur(7px);cursor:pointer;touch-action:manipulation;
+}
+.ambient-audio-toggle:hover{filter:brightness(1.15)}
+.ambient-audio-toggle:focus-visible{outline:2px solid #fff2c4;outline-offset:3px}
+@media(max-width:600px){.ambient-audio-toggle{left:8px;top:52px;min-height:38px;padding:7px 10px;font-size:9px}}
+@media(orientation:landscape) and (max-height:520px) and (pointer:coarse){.ambient-audio-toggle{top:8px;left:8px;min-height:32px}}
