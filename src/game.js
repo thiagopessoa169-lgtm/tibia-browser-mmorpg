@@ -6,7 +6,7 @@ const WEAPON_STATS={
  iron_sword:{damage:42,range:74,cooldown:560,color:0xe2edf2,texture:"weapon-iron"},
  greatsword:{damage:76,range:98,cooldown:980,color:0xe9b96b,texture:"weapon-greatsword"},
  oak_staff:{damage:34,range:132,cooldown:720,color:0x83d8ee,texture:"weapon-oak-staff",magic:true},
- twin_daggers:{damage:28,range:58,cooldown:330,color:0xc9e3e9,texture:"weapon-daggers"},
+ twin_daggers:{damage:28,range:58,cooldown:520,color:0xc9e3e9,texture:"weapon-daggers"},
  battle_axe:{damage:62,range:84,cooldown:850,color:0xd89a6b,texture:"weapon-axe"},
  rune_staff:{damage:88,range:145,cooldown:820,color:0x9c8cff,texture:"weapon-rune-staff",magic:true}
 };
@@ -1107,7 +1107,7 @@ class WorldScene extends Phaser.Scene {
     }
     if(!target) return false;
     this.attackCooldownAt=time+1100;
-    this.playPlayerAttack(time);
+    this.playPlayerAttack(time,target.sprite);
     const pulse=this.add.circle(this.player.x,this.player.y,18,0xa7d5e8,.22)
       .setStrokeStyle(2,0xe2f4ff,.95).setDepth(this.player.y+60);
     this.tweens.add({targets:pulse,scale:2.1,alpha:0,duration:220,onComplete:()=>pulse.destroy()});
