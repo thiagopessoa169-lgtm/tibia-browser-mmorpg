@@ -207,6 +207,61 @@ class WorldScene extends Phaser.Scene {
     g.fillStyle(0x485b55,1);g.fillRect(10,13,12,16);g.fillStyle(0x9ce9df,.55);g.fillRect(13,14,6,12);
     g.generateTexture("ruin-arch",32,32);
     g.destroy();
+    // Sprites de monstros redesenhados em alta resolução, preservando as chaves de IA/servidor.
+    const makeArt=(key,w,h,paint)=>{if(this.textures.exists(key))this.textures.remove(key);const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;const c=canvas.getContext("2d");paint(c,w,h);this.textures.addCanvas(key,canvas);};
+    makeArt("slime-visual",80,64,(c)=>{
+      c.fillStyle="rgba(9,22,19,.35)";c.beginPath();c.ellipse(40,57,28,5,0,0,Math.PI*2);c.fill();
+      const grad=c.createRadialGradient(29,22,3,40,34,34);grad.addColorStop(0,"#d8f2a0");grad.addColorStop(.4,"#8fc45e");grad.addColorStop(1,"#426c48");
+      c.fillStyle=grad;c.beginPath();c.moveTo(10,49);c.quadraticCurveTo(5,29,21,19);c.quadraticCurveTo(38,3,57,19);c.quadraticCurveTo(76,30,70,49);c.quadraticCurveTo(61,61,40,59);c.quadraticCurveTo(18,61,10,49);c.fill();
+      c.strokeStyle="#31583b";c.lineWidth=3;c.stroke();
+      c.fillStyle="rgba(239,255,197,.5)";c.beginPath();c.ellipse(29,22,9,5,-.5,0,Math.PI*2);c.fill();
+      c.fillStyle="#f7f1d2";c.beginPath();c.ellipse(29,36,7,9,0,0,Math.PI*2);c.ellipse(51,36,7,9,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#243b30";c.beginPath();c.arc(31,38,3.2,0,Math.PI*2);c.arc(49,38,3.2,0,Math.PI*2);c.fill();
+      c.fillStyle="#fff";c.beginPath();c.arc(32,36,1.2,0,Math.PI*2);c.arc(50,36,1.2,0,Math.PI*2);c.fill();
+      c.strokeStyle="#36563c";c.lineWidth=2;c.beginPath();c.arc(40,43,5,.2,Math.PI-.2);c.stroke();
+      c.fillStyle="#c3e78a";c.beginPath();c.arc(17,44,3,0,Math.PI*2);c.arc(63,45,2.5,0,Math.PI*2);c.fill();
+    });
+    makeArt("stone-sentinel-visual",88,96,(c)=>{
+      c.fillStyle="rgba(5,12,14,.4)";c.beginPath();c.ellipse(44,88,31,6,0,0,Math.PI*2);c.fill();
+      const stone=c.createLinearGradient(12,20,76,80);stone.addColorStop(0,"#b8c1b8");stone.addColorStop(.45,"#788982");stone.addColorStop(1,"#354b4b");
+      c.fillStyle=stone;c.beginPath();c.moveTo(22,29);c.lineTo(13,42);c.lineTo(18,72);c.lineTo(30,82);c.lineTo(59,82);c.lineTo(72,69);c.lineTo(76,40);c.lineTo(64,26);c.closePath();c.fill();c.strokeStyle="#304543";c.lineWidth=4;c.stroke();
+      c.fillStyle="#596d68";c.beginPath();c.moveTo(24,34);c.lineTo(31,20);c.lineTo(58,19);c.lineTo(67,35);c.lineTo(62,58);c.lineTo(26,58);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#87958a";c.beginPath();c.moveTo(31,22);c.lineTo(36,10);c.lineTo(45,18);c.lineTo(53,8);c.lineTo(61,25);c.closePath();c.fill();
+      c.fillStyle="#243c40";c.beginPath();c.moveTo(29,34);c.lineTo(40,30);c.lineTo(39,44);c.lineTo(29,43);c.closePath();c.fill();c.beginPath();c.moveTo(49,30);c.lineTo(60,34);c.lineTo(60,43);c.lineTo(49,44);c.closePath();c.fill();
+      c.shadowColor="#a9f4dd";c.shadowBlur=13;c.fillStyle="#a9f4dd";c.beginPath();c.ellipse(34,38,4,5,0,0,Math.PI*2);c.ellipse(55,38,4,5,0,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      c.fillStyle="#4b625e";c.beginPath();c.moveTo(22,56);c.lineTo(11,67);c.lineTo(17,81);c.lineTo(31,75);c.closePath();c.fill();c.beginPath();c.moveTo(65,55);c.lineTo(77,66);c.lineTo(70,81);c.lineTo(57,75);c.closePath();c.fill();
+      c.fillStyle="#344744";c.fillRect(29,70,12,15);c.fillRect(48,70,12,15);c.fillStyle="#9ba99a";c.fillRect(27,81,17,7);c.fillRect(46,81,17,7);
+      c.strokeStyle="rgba(221,239,214,.5)";c.lineWidth=2;c.beginPath();c.moveTo(21,48);c.lineTo(29,53);c.lineTo(25,64);c.moveTo(64,47);c.lineTo(57,55);c.stroke();
+    });
+    makeArt("rune-wisp-visual",80,88,(c)=>{
+      c.fillStyle="rgba(23,90,99,.18)";c.beginPath();c.ellipse(40,74,24,8,0,0,Math.PI*2);c.fill();
+      c.shadowColor="#64e6df";c.shadowBlur=22;c.fillStyle="rgba(70,203,198,.18)";c.beginPath();c.arc(40,42,31,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      c.fillStyle="#286d78";c.beginPath();c.moveTo(40,3);c.lineTo(68,34);c.lineTo(59,65);c.lineTo(40,80);c.lineTo(21,65);c.lineTo(12,34);c.closePath();c.fill();c.strokeStyle="#a1f4e5";c.lineWidth=3;c.stroke();
+      const core=c.createRadialGradient(32,30,2,40,42,26);core.addColorStop(0,"#f4fff0");core.addColorStop(.35,"#a4f6dc");core.addColorStop(1,"#42aab2");
+      c.fillStyle=core;c.beginPath();c.moveTo(40,14);c.quadraticCurveTo(62,23,57,48);c.quadraticCurveTo(53,67,40,70);c.quadraticCurveTo(27,67,23,48);c.quadraticCurveTo(18,23,40,14);c.fill();
+      c.fillStyle="#17434c";c.beginPath();c.ellipse(32,42,3,5,0,0,Math.PI*2);c.ellipse(48,42,3,5,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#fff";c.beginPath();c.arc(33,40,1.3,0,Math.PI*2);c.arc(49,40,1.3,0,Math.PI*2);c.fill();
+      c.strokeStyle="#e1fff0";c.lineWidth=2;c.beginPath();c.moveTo(40,4);c.lineTo(40,15);c.moveTo(15,31);c.lineTo(22,35);c.moveTo(65,31);c.lineTo(58,35);c.stroke();
+      c.fillStyle="#b8fff0";[[15,19],[64,54],[20,63],[59,13]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();});
+    });
+    makeArt("elyndor-guardian-visual",144,160,(c)=>{
+      c.fillStyle="rgba(3,13,17,.48)";c.beginPath();c.ellipse(72,148,47,8,0,0,Math.PI*2);c.fill();
+      c.shadowColor="#63e2d1";c.shadowBlur=18;c.fillStyle="rgba(64,190,177,.16)";c.beginPath();c.arc(72,77,57,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      // Manto e armadura em placas: silhueta larga, ombreiras e pernas pesadas.
+      const armor=c.createLinearGradient(24,45,119,138);armor.addColorStop(0,"#b5c6b6");armor.addColorStop(.38,"#6d8982");armor.addColorStop(1,"#263f45");
+      c.fillStyle=armor;c.beginPath();c.moveTo(48,47);c.lineTo(25,61);c.lineTo(12,113);c.lineTo(39,132);c.lineTo(72,145);c.lineTo(105,132);c.lineTo(132,113);c.lineTo(119,61);c.lineTo(96,47);c.closePath();c.fill();c.strokeStyle="#1c3b40";c.lineWidth=5;c.stroke();
+      c.fillStyle="#3d6263";c.beginPath();c.moveTo(42,63);c.lineTo(72,52);c.lineTo(102,63);c.lineTo(96,112);c.lineTo(72,130);c.lineTo(48,112);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#879d91";c.beginPath();c.moveTo(22,60);c.lineTo(8,43);c.lineTo(20,27);c.lineTo(48,43);c.lineTo(51,67);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#a7b8a8";c.beginPath();c.moveTo(122,60);c.lineTo(136,43);c.lineTo(124,27);c.lineTo(96,43);c.lineTo(93,67);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#607b76";c.beginPath();c.moveTo(45,20);c.lineTo(53,7);c.lineTo(63,16);c.lineTo(72,2);c.lineTo(82,16);c.lineTo(92,7);c.lineTo(99,22);c.lineTo(94,53);c.lineTo(72,66);c.lineTo(50,53);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#203c43";c.beginPath();c.moveTo(53,29);c.lineTo(72,22);c.lineTo(91,29);c.lineTo(87,48);c.lineTo(72,59);c.lineTo(57,48);c.closePath();c.fill();
+      c.shadowColor="#ffb66b";c.shadowBlur=16;c.fillStyle="#ffcc83";c.beginPath();c.ellipse(62,39,5,3,0,0,Math.PI*2);c.ellipse(82,39,5,3,0,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      c.fillStyle="#d1e3cb";c.beginPath();c.moveTo(72,51);c.lineTo(82,73);c.lineTo(72,91);c.lineTo(62,73);c.closePath();c.fill();c.fillStyle="#67d8ca";c.beginPath();c.moveTo(72,56);c.lineTo(77,73);c.lineTo(72,83);c.lineTo(67,73);c.closePath();c.fill();
+      c.fillStyle="#263c42";c.fillRect(43,111,23,30);c.fillRect(78,111,23,30);c.fillStyle="#879c91";c.fillRect(38,132,29,10);c.fillRect(77,132,29,10);
+      c.strokeStyle="#b9d5c6";c.lineWidth=3;c.beginPath();c.moveTo(26,67);c.lineTo(38,85);c.lineTo(31,105);c.moveTo(118,67);c.lineTo(106,85);c.lineTo(113,105);c.stroke();
+      c.fillStyle="#6ce2d4";c.beginPath();c.moveTo(72,92);c.lineTo(83,111);c.lineTo(72,126);c.lineTo(61,111);c.closePath();c.fill();
+      c.strokeStyle="rgba(228,255,240,.55)";c.lineWidth=2;c.beginPath();c.moveTo(49,58);c.lineTo(39,92);c.moveTo(95,58);c.lineTo(105,92);c.stroke();
+    });
   }
   drawGround(){
     const key="ground-"+this.mapId;
@@ -362,6 +417,48 @@ class WorldScene extends Phaser.Scene {
         poly([[31,40],[64,53],[64,106],[31,91]],"#777d70");poly([[64,53],[97,40],[97,91],[64,106]],"#59665e");
         poly([[24,40],[64,13],[104,40],[96,48],[64,28],[32,48]],"#777f73");
         c.fillStyle="#273b3a";c.fillRect(53,61,22,29);c.fillStyle="#8bd9ce";c.fillRect(59,65,10,15);
+      }
+      if(["house","inn","smith","hut","shop","bakery","apothecary","tailor"].includes(kind)){
+        // Redesenho da fachada: volumes mais legíveis, telhas individuais e madeira envelhecida.
+        c.clearRect(0,0,128,112);
+        c.fillStyle="rgba(9,16,15,.34)";c.beginPath();c.ellipse(64,99,55,10,0,0,Math.PI*2);c.fill();
+        const wallGrad=c.createLinearGradient(0,48,0,101);wallGrad.addColorStop(0,kind==="hut"?"#9b8866":"#d0aa79");wallGrad.addColorStop(.55,wall);wallGrad.addColorStop(1,"#624c3a");
+        c.fillStyle="#4b4034";c.beginPath();c.moveTo(17,48);c.lineTo(64,34);c.lineTo(111,48);c.lineTo(111,91);c.lineTo(64,108);c.lineTo(17,91);c.closePath();c.fill();
+        c.fillStyle=wallGrad;c.beginPath();c.moveTo(20,49);c.lineTo(64,35);c.lineTo(64,101);c.lineTo(20,86);c.closePath();c.fill();
+        c.fillStyle="#9b7654";c.beginPath();c.moveTo(64,35);c.lineTo(108,49);c.lineTo(108,86);c.lineTo(64,101);c.closePath();c.fill();
+        c.fillStyle="rgba(255,230,184,.18)";c.beginPath();c.moveTo(23,52);c.lineTo(61,40);c.lineTo(61,46);c.lineTo(23,59);c.closePath();c.fill();
+        // Telhado alto, com beirais grossos e fileiras de telhas.
+        const roofGrad=c.createLinearGradient(0,8,0,57);roofGrad.addColorStop(0,"#a96c4c");roofGrad.addColorStop(.45,roof);roofGrad.addColorStop(1,"#382f32");
+        c.fillStyle="#332c2b";c.beginPath();c.moveTo(5,48);c.lineTo(63,5);c.lineTo(124,47);c.lineTo(116,59);c.lineTo(64,28);c.lineTo(13,59);c.closePath();c.fill();
+        c.fillStyle=roofGrad;c.beginPath();c.moveTo(8,44);c.lineTo(63,8);c.lineTo(120,44);c.lineTo(112,51);c.lineTo(64,23);c.lineTo(16,52);c.closePath();c.fill();
+        c.strokeStyle="rgba(255,210,158,.35)";c.lineWidth=1.4;
+        for(let row=0;row<4;row++){const yy=17+row*7;c.beginPath();c.moveTo(25-row*3,yy+17);c.lineTo(63,yy-7);c.lineTo(101+row*3,yy+17);c.stroke();}
+        c.strokeStyle="rgba(40,28,28,.38)";c.lineWidth=1;
+        for(let row=0;row<3;row++){c.beginPath();c.moveTo(37-row*3,17+row*7);c.lineTo(37-row*3,24+row*7);c.moveTo(87+row*3,17+row*7);c.lineTo(87+row*3,24+row*7);c.stroke();}
+        // Vigas de sustentação e molduras claras.
+        c.strokeStyle="#4a382d";c.lineWidth=4;c.beginPath();c.moveTo(20,50);c.lineTo(20,88);c.moveTo(64,39);c.lineTo(64,102);c.moveTo(108,51);c.lineTo(108,87);c.stroke();
+        c.strokeStyle="#d5b98b";c.lineWidth=1.5;c.beginPath();c.moveTo(23,53);c.lineTo(60,66);c.moveTo(68,66);c.lineTo(104,53);c.stroke();
+        // Porta de madeira com arco, tábuas e ferragens.
+        c.fillStyle="#3b3029";c.beginPath();c.roundRect(49,68,30,39,4);c.fill();
+        const doorGrad=c.createLinearGradient(49,70,79,105);doorGrad.addColorStop(0,"#93613e");doorGrad.addColorStop(1,"#49352c");c.fillStyle=doorGrad;c.fillRect(52,72,24,33);
+        c.strokeStyle="#c39b68";c.lineWidth=2;c.strokeRect(51,70,26,36);
+        c.strokeStyle="rgba(36,25,20,.65)";c.lineWidth=1;c.beginPath();c.moveTo(60,73);c.lineTo(60,104);c.moveTo(68,73);c.lineTo(68,104);c.stroke();
+        c.fillStyle="#f1cc78";c.beginPath();c.arc(71,89,2,0,Math.PI*2);c.fill();
+        c.fillStyle="#d5b58a";c.beginPath();c.moveTo(46,70);c.lineTo(64,62);c.lineTo(82,70);c.lineTo(79,74);c.lineTo(64,68);c.lineTo(49,74);c.closePath();c.fill();
+        // Janelas profundas, com persianas e reflexo.
+        [[26,60],[84,60]].forEach(([x,y],i)=>{
+          c.fillStyle="#49372b";c.fillRect(x-3,y-3,19,21);c.fillStyle=smith?"#ffb45d":inn?"#f4d08a":kind==="apothecary"?"#a8d7a3":"#8dcbd1";c.fillRect(x,y,13,15);
+          c.fillStyle="rgba(255,255,230,.5)";c.fillRect(x+2,y+2,3,10);c.fillStyle="rgba(30,43,39,.35)";c.fillRect(x+7,y+1,5,13);
+          c.strokeStyle="#e0c394";c.lineWidth=2;c.strokeRect(x-1,y-1,15,17);c.beginPath();c.moveTo(x+6.5,y);c.lineTo(x+6.5,y+15);c.moveTo(x,y+7);c.lineTo(x+13,y+7);c.stroke();
+          c.fillStyle="#725039";c.fillRect(x-5,y-1,3,18);c.fillRect(x+15,y-1,3,18);
+        });
+        // Chaminé, fumaça e letreiro próprio das lojas.
+        c.fillStyle="#55463b";c.fillRect(87,14,11,24);c.fillStyle="#b38c65";c.fillRect(84,12,17,5);c.fillStyle="rgba(225,224,203,.18)";c.beginPath();c.arc(94,8,4,0,Math.PI*2);c.arc(99,4,3,0,Math.PI*2);c.fill();
+        if(shop){const sign=kind==="bakery"?"PADARIA":kind==="apothecary"?"ERVAS":kind==="tailor"?"ATELIÊ":"MERCADO";c.fillStyle="#44352c";c.fillRect(76,43,39,16);c.fillStyle=kind==="apothecary"?"#dce9b5":kind==="tailor"?"#e6c5e2":"#f0d18a";c.fillRect(78,44,35,12);c.strokeStyle="#5a4434";c.lineWidth=1.5;c.strokeRect(78,44,35,12);c.fillStyle="#3e342c";c.font="bold 7px Georgia";c.textAlign="center";c.fillText(sign,95.5,52.5);}
+        if(inn){c.fillStyle="#4b352d";c.fillRect(77,43,37,15);c.fillStyle="#e5c47d";c.fillRect(79,44,33,11);c.fillStyle="#4b392e";c.font="bold 7px Georgia";c.textAlign="center";c.fillText("TAVERNA",95,52);}
+        if(smith){c.fillStyle="#433a34";c.fillRect(82,48,25,9);c.fillStyle="#ffb15b";c.fillRect(85,51,19,4);c.shadowColor="#ff9e4f";c.shadowBlur=7;c.fillStyle="#ff9e4f";c.beginPath();c.arc(95,63,5,0,Math.PI*2);c.fill();c.shadowBlur=0;}
+        if(hut){c.fillStyle="#b7c88a";c.beginPath();c.arc(64,31,5,Math.PI,0);c.fill();}
+        c.fillStyle="rgba(255,224,174,.22)";c.fillRect(21,88,41,2);
       }
       c.strokeStyle="rgba(255,239,196,.2)";c.lineWidth=2;c.beginPath();c.moveTo(19,44);c.lineTo(64,17);c.lineTo(108,44);c.stroke();
       this.textures.addCanvas(key,canvas);
@@ -767,6 +864,8 @@ class WorldScene extends Phaser.Scene {
   }
   spawnMonster(spawn,index){
     const monster=this.monsters.create(spawn.x,spawn.y,spawn.texture||"slime");
+    const visualKey=spawn.texture==="stone-sentinel"?"stone-sentinel-visual":spawn.texture==="rune-wisp"?"rune-wisp-visual":"slime-visual";
+    monster.setTexture(visualKey).setDisplaySize(spawn.texture==="stone-sentinel"?66:spawn.texture==="rune-wisp"?58:58,spawn.texture==="stone-sentinel"?72:spawn.texture==="rune-wisp"?70:48);
     monster.setDepth(monster.y+25).setCollideWorldBounds(true);
     monster.body.setSize(24,18).setOffset(4,12);
     monster.hp=spawn.hp||70;monster.maxHp=monster.hp;monster.speed=spawn.speed||(this.mapId==="bosque-antigo"?68:58);monster.aggroRange=spawn.aggro||210;monster.xpReward=spawn.xp||25;monster.attackDamage=spawn.damage||7;monster.questTracked=Boolean(spawn.questTracked);monster.regionId=this.mapId;monster.enemyType=spawn.texture||"slime";if(spawn.tint)monster.setTint(spawn.tint);
@@ -783,8 +882,7 @@ class WorldScene extends Phaser.Scene {
   createRegionalBoss(){
     const x=36*TILE+16,y=24*TILE+16;
     this.regionalBoss={x,y,hp:2400,maxHp:2400,phase:1,defeated:false,nextAttackAt:0,attackPending:false,syncAt:0,syncInFlight:false};
-    const boss=this.add.image(x,y,"elyndor-guardian").setScale(1.55).setDepth(y+35);
-    boss.setTint(0xc5d6ce);
+    const boss=this.add.image(x,y,"elyndor-guardian-visual").setDisplaySize(126,140).setDepth(y+35);
     this.regionalBoss.sprite=boss;
     this.regionalBoss.aura=this.add.circle(x,y,48,0x4aa69e,.08).setStrokeStyle(3,0x8be1d1,.7).setDepth(y+1);
     this.regionalBoss.nameLabel=this.add.text(x,y-62,"GUARDIÃO DE ELYNDOR",{fontFamily:"Georgia,serif",fontSize:"13px",color:"#e4f2df",stroke:"#18292b",strokeThickness:4,letterSpacing:1}).setOrigin(.5).setDepth(y+70);
@@ -1229,7 +1327,17 @@ class WorldScene extends Phaser.Scene {
       remote.label.setPosition(nextX, nextY - 28).setDepth(nextY + 50);
     }
     // Mantém barras e nomes alinhados ao movimento físico dos monstros em todos os frames.
-    if(this.monsters) this.monsters.getChildren().forEach(monster=>this.drawMonsterBar(monster));
+    if(this.monsters) this.monsters.getChildren().forEach(monster=>{
+      this.drawMonsterBar(monster);
+      if(monster.active){
+        const moving=Math.hypot(monster.body?.velocity?.x||0,monster.body?.velocity?.y||0)>3;
+        const phase=time/(monster.enemyType==="rune-wisp"?360:520)+(monster.spawnIndex||0)*1.4;
+        if(monster.enemyType==="rune-wisp"){monster.y+=Math.sin(phase)*.12;monster.setAngle(Math.sin(phase*.7)*4);}
+        else if(monster.enemyType==="stone-sentinel"){monster.setAngle(moving?Math.sin(phase*.45)*2:Math.sin(phase*.25)*.8);}
+        else {const squash=1+Math.sin(phase)*.035;monster.setScale(squash,1/squash);}
+        monster.nameLabel?.setPosition(monster.x,monster.y-(monster.displayHeight||48)*.58).setDepth(monster.y+50);
+      }
+    });
     if(this.regionalBoss&&!this.regionalBoss.defeated){
       const boss=this.regionalBoss;
       boss.sprite.setDepth(boss.sprite.y+35);
