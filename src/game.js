@@ -1471,11 +1471,15 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       }
     });
     if(this.weaponSprite?.active&&this.player?.active){
-      const dir=this.player.flipX?-1:1;
-      this.weaponSprite.setPosition(this.player.x+dir*13,this.player.y+5).setDepth(this.player.y+34);
-      this.weaponSprite.setFlipX(dir<0);
-    }
-    if(this.regionalBoss&&!this.regionalBoss.defeated){
+       const dir=this.player.flipX?-1:1;
+       const moving=Math.hypot(this.player.body?.velocity?.x||0,this.player.body?.velocity?.y||0)>1;
+       const bob=moving?Math.sin(time/75)*1.1:Math.sin(time/260)*.45;
+       const handX=this.player.x+dir*this.weaponHandOffset.x,handY=this.player.y+this.weaponHandOffset.y+bob;
+       if(time>=this.playerAttackingUntil)this.weaponSprite.setPosition(handX,handY).setFlipX(dir<0).setAngle(dir<0?204:-24).setScale(.54);
+       else this.weaponSprite.setPosition(handX,handY).setFlipX(dir<0);
+       this.weaponSprite.setDepth(this.player.y+38);
+     }
+     if(this.regionalBoss&&!this.regionalBoss.defeated){
       const boss=this.regionalBoss;
       boss.sprite.setDepth(boss.sprite.y+35);
       boss.aura.setPosition(boss.x,boss.y);
