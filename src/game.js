@@ -1054,7 +1054,7 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       const result=await backend.getRegionalBossState?.();
       if(!this.scene.isActive()||this.regionalBoss!==boss||!result?.ok||!result.boss)return;
       const state=result.boss;
-      boss.hp=Number(state.hp)||0;boss.maxHp=Number(state.max_hp)||3200;
+      boss.hp=Number(state.hp)||0;boss.maxHp=Math.max(3200,Number(state.max_hp)||3200);
       boss.phase=Number(state.phase)||1;boss.defeated=Boolean(state.defeated);
       this.drawRegionalBossBar();
       if(state.defeated&&boss.lastDefeatedNotice!==true){
@@ -1084,9 +1084,9 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     }).catch(()=>this.showCombatMessage("Falha ao conectar com o Guardião."));
     return true;
   }
-  updateRegionalBoss(time){
+  updateRegionalBoss(time,delta=16.67){
     const boss=this.regionalBoss;if(!boss||boss.defeated||this.playerRespawning)return;
-    if(time>=boss.nextMoveAt||Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)<7){const angle=Math.random()*Math.PI*2,radius=35+Math.random()*95;boss.targetX=36*TILE+16+Math.cos(angle)*radius;boss.targetY=34*TILE+16+Math.sin(angle)*radius*.58;boss.nextMoveAt=time+1500+Math.random()*1200;}const moveDist=Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)||1;const step=Math.min(moveDist,38*.16);boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;boss.sprite.setPosition(boss.x,boss.y);boss.aura.setPosition(boss.x,boss.y);boss.nameLabel.setPosition(boss.x,boss.y-70);boss.telegraph.setPosition(boss.x,boss.y);
+    if(time>=boss.nextMoveAt||Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)<7){const angle=Math.random()*Math.PI*2,radius=35+Math.random()*95;boss.targetX=36*TILE+16+Math.cos(angle)*radius;boss.targetY=34*TILE+16+Math.sin(angle)*radius*.58;boss.nextMoveAt=time+1500+Math.random()*1200;}const moveDist=Math.hypot(boss.targetX-boss.x,boss.targetY-boss.y)||1;const step=Math.min(moveDist,38*Math.min(delta||16.67,50)/1000);boss.x+=(boss.targetX-boss.x)/moveDist*step;boss.y+=(boss.targetY-boss.y)/moveDist*step;boss.sprite.setPosition(boss.x,boss.y);boss.aura.setPosition(boss.x,boss.y);boss.nameLabel.setPosition(boss.x,boss.y-70);boss.telegraph.setPosition(boss.x,boss.y);
     if(time>=boss.nextSummonAt){const maxMinions=boss.phase===2?4:2;if(this.monsters.countActive(true)<maxMinions)this.spawnBossMinions(boss.phase===2?2:1);boss.nextSummonAt=time+(boss.phase===2?7200:11500);}
     const distance=Phaser.Math.Distance.Between(this.player.x,this.player.y,boss.x,boss.y);
     if(!boss.attackPending&&time>=boss.nextAttackAt&&distance<190){
