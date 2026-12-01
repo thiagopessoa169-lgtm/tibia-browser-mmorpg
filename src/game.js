@@ -1274,7 +1274,9 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
     this.regionalBoss.bar=this.add.graphics().setScrollFactor(0).setDepth(1100);
     this.regionalBoss.barLabel=this.add.text(0,0,"GUARDIÃO DE ELYNDOR · 3.200 / 3.200",{fontFamily:"Arial",fontSize:"12px",color:"#f2ead0",stroke:"#17251d",strokeThickness:4,letterSpacing:1}).setOrigin(.5).setScrollFactor(0).setDepth(1101);
     this.regionalBoss.telegraph=this.add.circle(x,y,132,0xe56a4f,.12).setStrokeStyle(4,0xff9a70,.9).setDepth(y+2).setVisible(false);
-    this.scale.on("resize",()=>this.drawRegionalBossBar());
+    this.bossBarResizeHandler=()=>this.drawRegionalBossBar();
+    this.scale.on("resize",this.bossBarResizeHandler);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>this.scale.off("resize",this.bossBarResizeHandler));
     this.drawRegionalBossBar();this.syncRegionalBoss();
     this.time.addEvent({delay:1000,loop:true,callback:()=>this.syncRegionalBoss()});
   }
