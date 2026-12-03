@@ -605,10 +605,10 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
       if(this.textures.exists(key))return;
       const canvas=document.createElement("canvas");canvas.width=128;canvas.height=112;
       const c=canvas.getContext("2d");
+      const hut=kind==="hut",smith=kind==="smith",inn=kind==="inn",shop=["shop","bakery","apothecary","tailor"].includes(kind);
       c.fillStyle="rgba(7,15,17,.28)";c.beginPath();c.ellipse(64,96,53,11,0,0,Math.PI*2);c.fill();
       const poly=(points,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.fill();};
       if(kind==="house"||kind==="inn"||kind==="smith"||kind==="hut"||kind==="shop"||kind==="bakery"||kind==="apothecary"||kind==="tailor"){
-        const hut=kind==="hut",smith=kind==="smith",inn=kind==="inn",shop=["shop","bakery","apothecary","tailor"].includes(kind);
         const wall=hut?"#76664b":smith?"#916b4d":kind==="bakery"?"#c39b70":kind==="apothecary"?"#8e9a70":kind==="tailor"?"#9b7892":"#b58b63";
         const roof=inn?"#654451":smith?"#3f5054":hut?"#4c6048":kind==="bakery"?"#9b5941":kind==="apothecary"?"#496b57":kind==="tailor"?"#66527f":"#85483d";
         // Base de pedra e paredes com volumes separados para dar leitura de fachada.
