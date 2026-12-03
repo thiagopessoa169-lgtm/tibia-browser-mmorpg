@@ -15,6 +15,9 @@
     // Sombra acompanha a passada, sem deslocar a colisão do personagem.
     ctx.fillStyle="rgba(8,16,25,.27)";ctx.beginPath();ctx.ellipse(32,74,15+(Math.abs(stride)*1.2),3.8,0,0,Math.PI*2);ctx.fill();
     ctx.save();ctx.translate(0,torsoY);
+    // Capa curta e estruturada, inspirada nas silhuetas de aventureiros das referências.
+    ctx.fillStyle="rgba(17,27,39,.88)";ctx.beginPath();ctx.moveTo(18,31);ctx.lineTo(46,31);ctx.lineTo(51,57);ctx.lineTo(43,65);ctx.lineTo(32,60);ctx.lineTo(21,65);ctx.lineTo(13,57);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(204,177,119,.62)";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(18,34);ctx.lineTo(22,57);ctx.lineTo(32,60);ctx.lineTo(42,57);ctx.lineTo(46,34);ctx.stroke();
     // Pernas articuladas no quadril, com passada alternada e botas separadas.
     function leg(x,swing){
       ctx.save();ctx.translate(x,49);ctx.rotate(swing);
@@ -37,6 +40,16 @@
     ctx.fillStyle="rgba(24,34,39,.34)";ctx.beginPath();ctx.roundRect(39,43,8,10,2);ctx.fill();
     ctx.fillStyle="#c5a66c";ctx.fillRect(40,44,6,7);ctx.fillStyle="rgba(255,255,255,.28)";ctx.fillRect(41,45,2,2);
     ctx.fillStyle="rgba(255,255,255,.2)";ctx.fillRect(17,31,8,3);ctx.fillRect(39,31,8,3);
+    // Peitoral, ombreiras e rebites dão leitura de equipamento medieval mesmo em escala pequena.
+    const armorTone="#8c7955",armorLight="#d7c18b",armorShade="#4a4a3d";
+    ctx.fillStyle=armorShade;ctx.beginPath();ctx.moveTo(19,31);ctx.lineTo(32,35);ctx.lineTo(45,31);ctx.lineTo(43,47);ctx.lineTo(32,53);ctx.lineTo(21,47);ctx.closePath();ctx.fill();
+    ctx.fillStyle=armorTone;ctx.beginPath();ctx.moveTo(20,32);ctx.lineTo(32,36);ctx.lineTo(44,32);ctx.lineTo(41,45);ctx.lineTo(32,50);ctx.lineTo(23,45);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=armorLight;ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(22,34);ctx.lineTo(32,38);ctx.lineTo(42,34);ctx.moveTo(32,38);ctx.lineTo(32,48);ctx.stroke();
+    ctx.fillStyle="#e0c98e";[[22,36],[42,36],[25,46],[39,46],[32,40]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,1,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle="#75664d";ctx.beginPath();ctx.moveTo(15,31);ctx.lineTo(20,28);ctx.lineTo(27,33);ctx.lineTo(23,40);ctx.lineTo(16,39);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#b7a077";ctx.beginPath();ctx.moveTo(16,31);ctx.lineTo(20,29);ctx.lineTo(25,33);ctx.lineTo(22,38);ctx.lineTo(17,37);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#75664d";ctx.beginPath();ctx.moveTo(49,31);ctx.lineTo(44,28);ctx.lineTo(37,33);ctx.lineTo(41,40);ctx.lineTo(48,39);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#b7a077";ctx.beginPath();ctx.moveTo(48,31);ctx.lineTo(44,29);ctx.lineTo(39,33);ctx.lineTo(42,38);ctx.lineTo(47,37);ctx.closePath();ctx.fill();
     // Braços balançam em oposição às pernas, com cotovelos arredondados.
     function arm(x,swing){
       ctx.save();ctx.translate(x,35);ctx.rotate(swing);
