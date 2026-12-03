@@ -188,7 +188,7 @@ class WorldScene extends Phaser.Scene {
     [0x527b58,0x587f5d,0x4d7654,0x5c825f].forEach((c,i)=>{g.clear();g.fillStyle(c,1);g.fillRect(0,0,TILE,TILE);g.fillStyle(0xffffff,.035);g.fillRect(2+i,3,9,2);g.fillStyle(0x183c2b,.12);g.fillRect(0,29,TILE,3);g.generateTexture("grass"+i,TILE,TILE)});
     g.clear();g.fillStyle(0xb4a078,1);g.fillRect(0,0,TILE,TILE);g.fillStyle(0x7e6b4c,.22);g.fillRect(4,7,8,2);g.fillRect(20,22,7,2);g.generateTexture("path",TILE,TILE);
     g.clear();g.fillStyle(0x4b493e,1);g.fillRoundedRect(3,7,26,19,5);g.fillStyle(0x77735d,1);g.fillRoundedRect(5,5,22,16,4);g.fillStyle(0x999078,.7);g.fillRect(9,9,5,2);g.generateTexture("rock",TILE,TILE);
-    g.clear();g.fillStyle(0x60452e,1);g.fillRect(13,14,7,16);g.fillStyle(0x315d3c,1);g.fillCircle(16,11,12);g.fillStyle(0x47794a,1);g.fillCircle(10,9,7);g.fillCircle(21,8,7);g.fillStyle(0x8ca56a,.7);g.fillCircle(13,5,3);g.generateTexture("tree",TILE,TILE);
+    g.clear();g.fillStyle(0x17261d,.32);g.fillEllipse(16,28,17,5);g.fillStyle(0x4a3526,1);g.fillRect(13,14,7,16);g.fillStyle(0x79553a,1);g.fillRect(14,15,2,13);g.fillStyle(0x284c34,1);g.fillCircle(16,11,13);g.fillStyle(0x356640,1);g.fillCircle(8,12,8);g.fillCircle(23,11,8);g.fillCircle(16,5,8);g.fillStyle(0x477d49,1);g.fillCircle(9,8,6);g.fillCircle(19,7,7);g.fillCircle(25,14,5);g.fillStyle(0x8cae67,.82);g.fillCircle(12,4,3);g.fillCircle(21,5,3);g.fillCircle(6,12,2);g.fillStyle(0xb6c77c,.42);g.fillCircle(16,1,2);g.generateTexture("tree",TILE,TILE);
     g.clear();g.fillStyle(0x806044,1);g.fillRect(2,10,28,20);g.fillStyle(0x9b7950,1);g.fillRect(0,6,32,8);g.fillStyle(0x604a36,1);g.fillRect(12,18,8,12);g.fillStyle(0x4d6d54,1);g.fillRect(4,8,24,4);g.generateTexture("house",TILE,TILE);
     g.clear();g.fillStyle(0xe4c99a,1);g.fillCircle(16,8,6);g.fillStyle(0x547ba0,1);g.fillRoundedRect(9,14,14,14,4);g.fillStyle(0x293c34,1);g.fillRect(11,25,4,6);g.fillRect(18,25,4,6);g.generateTexture("player",TILE,TILE);
     g.clear();g.fillStyle(0xe2c18b,1);g.fillCircle(16,8,6);g.fillStyle(0x9a7048,1);g.fillRoundedRect(8,14,16,14,4);g.fillStyle(0x3d3429,1);g.fillRect(11,25,4,6);g.fillRect(18,25,4,6);g.generateTexture("villager",TILE,TILE);
@@ -522,6 +522,27 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         }else{
           ctx.fillStyle="rgba(228,215,174,.2)";ctx.beginPath();ctx.ellipse(x,y,1+rand()*2,.8+rand(),rand()*Math.PI,0,Math.PI*2);ctx.fill();
         }
+      }
+      // Acabamento das estradas: pedras irregulares e bordas suavizadas, desenhadas na textura estática.
+      if(this.mapId!=="bosque-antigo"){
+        const roadTone=this.mapId==="ruinas-elyndor"?"rgba(215,211,190,.22)":"rgba(238,222,185,.28)";
+        const roadShade=this.mapId==="ruinas-elyndor"?"rgba(28,39,39,.22)":"rgba(79,65,46,.18)";
+        ctx.save();
+        const drawStones=(x0,y0,w,h,step=18)=>{
+          for(let y=y0+5;y<y0+h-3;y+=step){
+            const offset=((Math.floor(y/step)%2)*8);
+            for(let x=x0+5+offset;x<x0+w-4;x+=step){
+              ctx.fillStyle=roadTone;ctx.beginPath();ctx.roundRect(x,y,10+(Math.floor(x/step)%3)*3,6,2);ctx.fill();
+              ctx.strokeStyle=roadShade;ctx.lineWidth=1;ctx.stroke();
+            }
+          }
+        };
+        drawStones(horizontalStart*TILE,24*TILE,(horizontalEnd-horizontalStart)*TILE,TILE,18);
+        drawStones(36*TILE,verticalStart*TILE,TILE,(verticalEnd-verticalStart)*TILE,18);
+        if(this.mapId==="aetheria-village"){
+          [[5,13,62,2],[5,29,62,2],[5,35,25,1.5],[42,35,25,1.5]].forEach(([x,y,w,h])=>drawStones(x*TILE,y*TILE,w*TILE,h*TILE,20));
+        }
+        ctx.restore();
       }
       // Vinheta suave nas bordas: profundidade sem esconder caminhos ou pontos de interesse.
       const vignette=ctx.createRadialGradient(WORLD_W*.5,WORLD_H*.48,Math.min(WORLD_W,WORLD_H)*.18,WORLD_W*.5,WORLD_H*.48,WORLD_W*.76);
