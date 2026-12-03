@@ -670,6 +670,25 @@ paintVisual("elyndor-guardian-visual",160,176,(c)=>{
         poly([[24,40],[64,13],[104,40],[96,48],[64,28],[32,48]],"#777f73");
         c.fillStyle="#273b3a";c.fillRect(53,61,22,29);c.fillStyle="#8bd9ce";c.fillRect(59,65,10,15);
       }
+      // Novos detalhes arquitetônicos: floreiras, toldos e placas suspensas por suportes.
+      if(shop){
+        const awning=kind==="apothecary"?"#52795b":kind==="tailor"?"#765b83":kind==="bakery"?"#a64f3e":"#3e6680";
+        c.fillStyle="rgba(35,25,22,.45)";c.fillRect(72,57,39,4);
+        c.fillStyle=awning;c.beginPath();c.moveTo(73,55);c.lineTo(111,55);c.lineTo(106,67);c.lineTo(78,67);c.closePath();c.fill();
+        c.strokeStyle="rgba(244,225,190,.65)";c.lineWidth=1.5;c.beginPath();c.moveTo(78,56);c.lineTo(78,65);c.moveTo(88,56);c.lineTo(88,66);c.moveTo(98,56);c.lineTo(98,66);c.moveTo(108,56);c.lineTo(105,65);c.stroke();
+        c.fillStyle="#493a2d";c.fillRect(24,80,20,7);c.fillStyle="#6e4934";c.fillRect(25,81,18,4);
+        c.fillStyle=kind==="apothecary"?"#83ad69":kind==="tailor"?"#c18ca9":"#d59a54";
+        [[28,78],[34,77],[40,79]].forEach(([x,y],i)=>{c.beginPath();c.arc(x,y,2.5+i%2,0,Math.PI*2);c.fill();});
+      }
+      if(inn||smith){
+        c.strokeStyle="#513b2c";c.lineWidth=3;c.beginPath();c.moveTo(105,45);c.lineTo(116,54);c.stroke();
+        c.fillStyle=inn?"#d9b56f":"#c58d54";c.fillRect(105,51,17,12);c.strokeStyle="#6c4c34";c.lineWidth=1.5;c.strokeRect(105,51,17,12);
+        c.fillStyle="#49372d";c.font="bold 7px Georgia";c.textAlign="center";c.fillText(inn?"INN":"FERRO",113.5,59);
+      }
+      // Pedras aparentes na fundação e pequenas luzes junto à entrada.
+      c.strokeStyle="rgba(235,211,166,.34)";c.lineWidth=1;
+      [[18,84,12,5],[32,89,13,5],[82,89,12,5],[98,83,11,5]].forEach(([x,y,w,h])=>{c.strokeRect(x,y,w,h);});
+      c.fillStyle="rgba(255,207,124,.72)";c.beginPath();c.arc(44,93,2,0,Math.PI*2);c.arc(84,93,2,0,Math.PI*2);c.fill();
       // Acabamento final nas fachadas: telhas marcadas, vigas, molduras e detalhes de madeira.
       if(["house","inn","smith","hut","shop","bakery","apothecary","tailor"].includes(kind)){
         c.strokeStyle="rgba(255,218,164,.42)";c.lineWidth=1.4;
